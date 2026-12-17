@@ -1,0 +1,115 @@
+{
+  "": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "Contoso Procurement Request",
+          "weight": "Bolder",
+          "size": "Large",
+          "color": "Accent"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Submit purchase order details for departmental budget validation and manager sign-off.",
+          "isSubtle": true,
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "costCenterId",
+      "label": "Cost Center / Department",
+      "isRequired": true,
+      "errorMessage": "Please select your department cost center.",
+      "choices": [
+        {
+          "title": "CC-1010 : Information Technology",
+          "value": "CC-1010"
+        },
+        {
+          "title": "CC-2020 : Engineering & R&D",
+          "value": "CC-2020"
+        },
+        {
+          "title": "CC-3030 : Human Resources",
+          "value": "CC-3030"
+        },
+        {
+          "title": "CC-4040 : Global Sales & Ops",
+          "value": "CC-4040"
+        },
+        {
+          "title": "CC-5050 : Corporate Marketing",
+          "value": "CC-5050"
+        }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "vendorId",
+      "label": "Approved Vendor",
+      "isRequired": true,
+      "errorMessage": "Please select an approved vendor from the registry.",
+      "choices": [
+        {
+          "title": "VEN-001 : Northwind Solutions LLC",
+          "value": "VEN-001"
+        },
+        {
+          "title": "VEN-002 : Fabrikam Tech Logistics",
+          "value": "VEN-002"
+        },
+        {
+          "title": "VEN-003 : Trey Research Analytics",
+          "value": "VEN-003"
+        },
+        {
+          "title": "VEN-005 : A. Datum Security Group",
+          "value": "VEN-005"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "itemDescription",
+      "label": "Item / Service Description",
+      "placeholder": "E.g., 5x Cloud Architecture Consulting Days",
+      "isRequired": true,
+      "isMultiline": true,
+      "errorMessage": "Description is required."
+    },
+    {
+      "type": "Input.Number",
+      "id": "totalAmountUSD",
+      "label": "Estimated Total Amount (USD)",
+      "min": 1,
+      "max": 100000,
+      "isRequired": true,
+      "errorMessage": "Enter a valid amount between  and ,000."
+    },
+    {
+      "type": "Input.Date",
+      "id": "requiredDeliveryDate",
+      "label": "Required By Date",
+      "isRequired": true,
+      "errorMessage": "Target delivery date required."
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Submit Purchase Requisition",
+      "data": {
+        "action": "submitProcurementPO",
+        "submissionTimestamp": ""
+      }
+    }
+  ]
+}

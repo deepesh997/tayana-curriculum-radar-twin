@@ -1,0 +1,33 @@
+# Contoso Global Enterprise - Corporate Travel & Expense Policy
+Version: 2026.1 | Effective Date: February 1, 2026 | Department: Global Finance & Operations
+
+## 1. Scope & Objective
+This document governs all business travel, meal allowances, lodging expenses, and client entertainment incurred by Contoso employees. All expenditures must be substantiated through the corporate expense management portal within 30 calendar days of trip conclusion.
+
+## 2. Air Travel Regulations
+- **Booking Channel:** All flights must be reserved through the Concur Corporate Travel portal.
+- **Flight Class Eligibility:**
+  - Domestic Flights (under 5 hours nonstop): Standard Coach / Economy Class only.
+  - Transcontinental / International Flights (over 5 hours scheduled airtime): Premium Economy or Business Class eligible with Vice President pre-approval.
+  - First Class: Strictly prohibited under all circumstances without Chief Executive Officer exception approval.
+- **Advance Booking:** Airfare must be ticketed at least 14 days in advance of departure to secure corporate discounted rates.
+
+## 3. Lodging & Hotel Spending Limits
+Employees must book single-occupancy standard rooms at designated preferred corporate hotel partners (Marriott, Hilton, Hyatt).
+- **Nightly Room Rate Caps (Excluding Taxes & Mandatory Resort Fees):**
+  - Tier 1 Cities (New York, San Francisco, London, Tokyo, Zurich): $350 USD / night.
+  - Tier 2 Cities (Chicago, Seattle, Boston, Frankfurt, Sydney): $260 USD / night.
+  - Tier 3 / Standard Locations (All other regional locations): $190 USD / night.
+- **Incidental & Room Service:** Personal movie rentals, minibar consumption, and spa services are non-reimbursable personal expenses.
+
+## 4. Meals & Per Diem Allowances
+Contoso utilizes a daily meal allowance threshold. Receipts are required for all individual meal expenses exceeding $25 USD.
+- **Daily Meal Cap by Tier:**
+  - Tier 1 High-Cost Metro Areas: $100 USD total daily cap (Breakfast: $20, Lunch: $30, Dinner: $50).
+  - Tier 2 & Standard Domestic Areas: $75 USD total daily cap (Breakfast: $15, Lunch: $25, Dinner: $35).
+- **Alcohol Reimbursement:** Moderate alcohol consumption (maximum 2 drinks) is permitted only during business dinners with external clients or authorized team dinners. Standalone bar tabs are strictly non-reimbursable.
+
+## 5. Ground Transportation & Rental Vehicles
+- **Rideshare & Taxis:** Uber, Lyft, and licensed municipal taxis are preferred for airport transit and client meetings. Uber Black / Luxury tiers are non-reimbursable unless standard vehicles are unavailable.
+- **Rental Cars:** Intermediate / Midsize vehicle class is the corporate standard. Pre-paid fuel options must be declined; fuel should be refilled prior to airport return.
+- **Personal Vehicle Mileage:** Reimbursed at the current standard IRS statutory rate ($0.67 per mile) plus road tolls and parking receipts.

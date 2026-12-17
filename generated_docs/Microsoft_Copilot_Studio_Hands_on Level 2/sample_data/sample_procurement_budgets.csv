@@ -1,0 +1,6 @@
+CostCenter,DepartmentName,FiscalYear,AllocatedBudget,CommittedSpend,ActualSpend,AvailableBudget,DepartmentApproverEmail
+CC-1010,Information Technology,2026,1200000.00,450000.00,520000.00,230000.00,it.director@contoso.com
+CC-2020,Engineering & R&D,2026,2500000.00,1100000.00,980000.00,420000.00,vp.engineering@contoso.com
+CC-3030,Human Resources,2026,450000.00,120000.00,210000.00,120000.00,hr.lead@contoso.com
+CC-4040,Global Sales & Ops,2026,1800000.00,750000.00,690000.00,360000.00,sales.vp@contoso.com
+CC-5050,Corporate Marketing,2026,850000.00,320000.00,410000.00,120000.00,marketing.head@contoso.com

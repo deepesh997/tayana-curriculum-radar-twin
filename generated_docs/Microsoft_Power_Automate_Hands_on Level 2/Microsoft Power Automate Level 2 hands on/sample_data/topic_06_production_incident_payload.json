@@ -1,0 +1,6 @@
+{
+  "IncidentID": "INC-7721-CRIT",
+  "Source": "Azure Monitor Alert Service",
+  "Severity": "Critical",
+  "Description": "Production API gateway 502 Bad Gateway response spike (> 25% failure rate across EMEA region)."
+}

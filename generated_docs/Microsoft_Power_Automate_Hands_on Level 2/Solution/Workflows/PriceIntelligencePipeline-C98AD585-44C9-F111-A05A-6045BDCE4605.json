@@ -1,0 +1,338 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "HourlyPricingScheduler": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Hour",
+            "interval": 1,
+            "startTime": "2026-10-16T04:30:00Z"
+          },
+          "metadata": {
+            "operationMetadataId": "ffa3a869-63b4-4951-9cbe-57c5f0fbe55f"
+          }
+        }
+      },
+      "actions": {
+        "FetchProductCatalog": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_productcatalogs"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {},
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "efc3fa72-36bc-4585-a2f4-36afc6faf901"
+          }
+        },
+        "ProcessProducts": {
+          "type": "Foreach",
+          "foreach": "@outputs('FetchProductCatalog')?['body/value']",
+          "actions": {
+            "QueryCompetitorAPI": {
+              "type": "Http",
+              "inputs": {
+                "uri": "https://jsonplaceholder.typicode.com/posts/@{items('ProcessProducts')?['ProductSKU']}",
+                "method": "GET"
+              },
+              "metadata": {
+                "operationMetadataId": "48265543-6692-4f95-bd7d-3e7ad51b96a7"
+              }
+            },
+            "ParseCompetitorResponse": {
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@body('QueryCompetitorAPI')",
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "integer"
+                      },
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "id",
+                      "title",
+                      "body"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {
+                "QueryCompetitorAPI": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "fa279089-b628-4d74-949b-7e7a19ea82b4"
+              }
+            },
+            "ExtractCompetitorPrice": {
+              "type": "Compose",
+              "inputs": "@float(first(body('ParseCompetitorResponse'))?['id'])",
+              "runAfter": {
+                "ParseCompetitorResponse": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "022c3fba-0c2e-49f9-9068-e55077edd819"
+              }
+            },
+            "CalculateDeviationPercentage": {
+              "type": "Compose",
+              "inputs": "@mul(div(outputs('CalculatePriceDifference'),\r\nfloat(items('ProcessProducts')?['crd6a_OurPrice'])), 100)",
+              "runAfter": {
+                "CalculatePriceDifference": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "6f2e02f3-e9b7-4d04-84ea-53d0c86746e6"
+              }
+            },
+            "CalculatePriceDifference": {
+              "type": "Compose",
+              "inputs": "@sub(float(items('ProcessProducts')?['crd6a_ourprice']), outputs('ExtractCompetitorPrice'))",
+              "runAfter": {
+                "ExtractCompetitorPrice": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b03b51cc-0868-431b-8b30-3ff08e674e36"
+              }
+            },
+            "CheckPriceDeviation": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@outputs('CalculatePriceDifference')",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "For_each": {
+                  "type": "foreach",
+                  "foreach": "@outputs('ParseCompetitorResponse')['body']",
+                  "actions": {
+                    "LogCompetitorPriceHistory": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "crd6a_competitorpricehistories",
+                          "item/crd6a_auditid": "@concat('AUD-', guid())",
+                          "item/crd6a_competitorname": "@items('For_each')['title']",
+                          "item/crd6a_competitorprice": "@outputs('ExtractCompetitorPrice')",
+                          "item/crd6a_pricedifference": "@outputs('CalculatePriceDifference')",
+                          "item/crd6a_productsku": "@items('ProcessProducts')?['crd6a_productsku']"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      }
+                    }
+                  }
+                },
+                "RegisterPriceOverageAudit": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_priceintelligencealerts",
+                      "item/crd6a_alertdate": "@utcNow()",
+                      "item/crd6a_alertstatus": 878550001,
+                      "item/crd6a_deviationpercent": "@outputs('CalculateDeviationPercentage')",
+                      "item/crd6a_productsku": "@items('ProcessProducts')?['crd6a_productsku']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "For_each": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "SendPriceDeviationEmail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "emailMessage/To": "aishwarya.s@tayanasolutions.com",
+                      "emailMessage/Subject": "PRICING WARN: Competitor Under-cut detected on SKU @{items('ProcessProducts')?['ProductSKU']}",
+                      "emailMessage/Body": "<p class=\"editor-paragraph\">@{concat('Competitor ', first(body('ParseCompetitorResponse'))?['title'], ' is selling Product ', item()?['crd6a_productname'], ' for ', outputs('ExtractCompetitorPrice'), ', which is cheaper than our price of ', item()?['crd6a_ourprice'], ' (Deviation: ', outputs('CalculateDeviationPercentage'), '%).')}</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "operationId": "SendEmailV2",
+                      "connectionName": "shared_office365"
+                    }
+                  },
+                  "runAfter": {
+                    "RegisterPriceOverageAudit": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "For_each_1": {
+                    "type": "foreach",
+                    "foreach": "@outputs('ParseCompetitorResponse')['body']",
+                    "actions": {
+                      "LogNormalPriceHistory": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "crd6a_competitorpricehistories",
+                            "item/crd6a_auditid": "@items('For_each_1')['id']",
+                            "item/crd6a_competitorname": "@items('For_each_1')['title']",
+                            "item/crd6a_competitorprice": "@outputs('ExtractCompetitorPrice')",
+                            "item/crd6a_pricedifference": 0,
+                            "item/crd6a_productsku": "@items('ProcessProducts')?['crd6a_productsku']"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "CalculateDeviationPercentage": [
+                  "SUCCEEDED"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "FetchProductCatalog": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 15
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "ac5f9905-d90d-4023-a3a0-27fb085842ed"
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Pricing",
+                  "name": "pricing_failures.txt",
+                  "body": "@concat('Pricing Pipeline Crash - Date:',utcNow(), decodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "ProcessProducts": [
+              "TIMEDOUT",
+              "SKIPPED",
+              "FAILED"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

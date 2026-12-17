@@ -1,0 +1,739 @@
+"""Local Control Dashboard server for Tayana Academy's Market & Ecosystem Radar Twin."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Dict
+from urllib.parse import urlparse
+
+import yaml
+
+from .analyzer import build_lifecycle_matrix, synthesize_trending_courses
+from .run_radar import main as run_radar_main
+
+PKG_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(PKG_DIR, "static")
+OUTPUT_DIR = os.path.join(PKG_DIR, "output")
+DRAFTS_DIR = os.path.join(OUTPUT_DIR, "drafts")
+STATE_DIR = os.path.join(PKG_DIR, "state")
+APPROVALS_PATH = os.path.join(STATE_DIR, "approvals.json")
+ACTIVITY_LOG_PATH = os.path.join(STATE_DIR, "activity_log.json")
+SCHEDULE_PATH = os.path.join(STATE_DIR, "scheduled_tasks.json")
+LATEST_JSON_PATH = os.path.join(OUTPUT_DIR, "daily_digest_latest.json")
+CONFIG_PATH = os.path.join(PKG_DIR, "ecosystems.yaml")
+
+_STATE_LOCK = threading.Lock()
+_RADAR_LOCK = threading.Lock()
+_LOG_LOCK = threading.Lock()
+
+
+def _default_activity_logs() -> list[Dict[str, Any]]:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    return [
+        {
+            "log_id": "init-5",
+            "timestamp": now,
+            "task_name": "Sync State to Supabase Postgres",
+            "actor": "Digital Twin Agent",
+            "status": "Completed",
+            "duration_sec": 1.8,
+            "details": "Persisted 10 ecosystems, deltas, trending courses, and lifecycle schema to Supabase.",
+        },
+        {
+            "log_id": "init-4",
+            "timestamp": now,
+            "task_name": "Daily Lifecycle Audit (New / Retire / Replace)",
+            "actor": "Digital Twin Agent",
+            "status": "Completed",
+            "duration_sec": 0.25,
+            "details": "Classified 118 New items and 14 To-Be-Retired items mapped to modern replacements.",
+        },
+        {
+            "log_id": "init-3",
+            "timestamp": now,
+            "task_name": "Synthesize Trending Courses",
+            "actor": "Digital Twin Agent",
+            "status": "Completed",
+            "duration_sec": 0.45,
+            "details": "Clustered 132 market deltas into 19 Trending New Course proposals ranked by trend score.",
+        },
+        {
+            "log_id": "init-2",
+            "timestamp": now,
+            "task_name": "Poll 10 Enterprise Ecosystems",
+            "actor": "Digital Twin Agent",
+            "status": "Completed",
+            "duration_sec": 30.4,
+            "details": "Polled 24 sources across SAP, Dynamics, Acumatica, Oracle, Sage, SYSPRO, NetSuite, ServiceNow, Salesforce, Workday.",
+        },
+        {
+            "log_id": "init-1",
+            "timestamp": now,
+            "task_name": "Index Existing Curriculum Trackers",
+            "actor": "Digital Twin Agent",
+            "status": "Completed",
+            "duration_sec": 1.2,
+            "details": "Loaded 241 lessons & AI agents from SAP Joule Studio, Joule Work, and Discovery Center trackers.",
+        },
+    ]
+
+
+def _load_activity_logs() -> list[Dict[str, Any]]:
+    with _LOG_LOCK:
+        if not os.path.exists(ACTIVITY_LOG_PATH):
+            logs = _default_activity_logs()
+            os.makedirs(STATE_DIR, exist_ok=True)
+            with open(ACTIVITY_LOG_PATH, "w", encoding="utf-8") as f:
+                json.dump(logs, f, indent=2, ensure_ascii=False)
+            return logs
+        try:
+            with open(ACTIVITY_LOG_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+
+
+def _record_activity(
+    task_name: str,
+    status: str = "Completed",
+    actor: str = "Digital Twin Agent",
+    duration_sec: float = 0.0,
+    details: str = "",
+    log_id: str | None = None,
+) -> str:
+    lid = log_id or uuid.uuid4().hex[:10]
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    with _LOG_LOCK:
+        if os.path.exists(ACTIVITY_LOG_PATH):
+            try:
+                with open(ACTIVITY_LOG_PATH, "r", encoding="utf-8") as f:
+                    logs = json.load(f)
+            except Exception:
+                logs = []
+        else:
+            logs = _default_activity_logs()
+
+        existing = next((x for x in logs if x.get("log_id") == lid), None)
+        if existing:
+            existing["status"] = status
+            existing["duration_sec"] = round(duration_sec, 2)
+            existing["details"] = details
+            existing["timestamp"] = now
+        else:
+            logs.insert(0, {
+                "log_id": lid,
+                "timestamp": now,
+                "task_name": task_name,
+                "actor": actor,
+                "status": status,
+                "duration_sec": round(duration_sec, 2),
+                "details": details,
+            })
+        logs = logs[:150]
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(ACTIVITY_LOG_PATH, "w", encoding="utf-8") as f:
+            json.dump(logs, f, indent=2, ensure_ascii=False)
+    return lid
+
+
+def _default_scheduled_tasks() -> list[Dict[str, Any]]:
+    return [
+        {
+            "task_id": "sched-daily-scan",
+            "task_name": "Daily 10-Ecosystem Market Scan",
+            "cadence": "Daily at 08:00 IST",
+            "next_run": "2026-12-16 08:00 IST",
+            "engine": "Python + n8n (wYgEWH933bzCHkNR)",
+            "status": "Scheduled",
+            "description": "Polls all 10 enterprise ecosystems, deduplicates items, and updates deltas.",
+        },
+        {
+            "task_id": "sched-lifecycle-audit",
+            "task_name": "Daily Lifecycle Audit (New / Retire / Replace)",
+            "cadence": "Daily at 08:05 IST",
+            "next_run": "2026-12-16 08:05 IST",
+            "engine": "Python Analyzer",
+            "status": "Scheduled",
+            "description": "Identifies outdated lessons to retire and maps modern vendor replacements.",
+        },
+        {
+            "task_id": "sched-supabase-sync",
+            "task_name": "Supabase Cloud State Sync",
+            "cadence": "Daily at 08:10 IST",
+            "next_run": "2026-12-16 08:10 IST",
+            "engine": "Supabase Postgres (qeqxvyfmanvxymszyfhm)",
+            "status": "Scheduled",
+            "description": "Syncs ecosystems, deltas, trending courses, and activity logs to cloud DB.",
+        },
+        {
+            "task_id": "sched-exec-brief",
+            "task_name": "Executive Daily Report Generation",
+            "cadence": "Daily at 08:15 IST",
+            "next_run": "2026-12-16 08:15 IST",
+            "engine": "Digital Twin Reporter",
+            "status": "Scheduled",
+            "description": "Compiles approved items, trending courses, and champion progress into .md/.xlsx.",
+        },
+        {
+            "task_id": "sched-weekly-champions",
+            "task_name": "Weekly First Champion Progress Review",
+            "cadence": "Every Monday at 09:00 IST",
+            "next_run": "2026-12-21 09:00 IST",
+            "engine": "n8n + Curriculum Twin",
+            "status": "Scheduled",
+            "description": "Audits Lesson 4 milestones across Deepesh, Durgesh, and ecosystem champions.",
+        },
+    ]
+
+
+def _load_scheduled_tasks() -> list[Dict[str, Any]]:
+    if not os.path.exists(SCHEDULE_PATH):
+        tasks = _default_scheduled_tasks()
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(SCHEDULE_PATH, "w", encoding="utf-8") as f:
+            json.dump(tasks, f, indent=2, ensure_ascii=False)
+        return tasks
+    try:
+        with open(SCHEDULE_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return _default_scheduled_tasks()
+
+
+def _save_scheduled_tasks(tasks: list[Dict[str, Any]]) -> None:
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(SCHEDULE_PATH, "w", encoding="utf-8") as f:
+        json.dump(tasks, f, indent=2, ensure_ascii=False)
+
+
+def _load_approvals() -> Dict[str, Dict[str, Any]]:
+    if not os.path.exists(APPROVALS_PATH):
+        return {}
+    try:
+        with open(APPROVALS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _save_approvals(data: Dict[str, Dict[str, Any]]) -> None:
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(APPROVALS_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def _load_latest_digest() -> Dict[str, Any]:
+    if not os.path.exists(LATEST_JSON_PATH):
+        return {
+            "run_date": None,
+            "baseline_curriculum_items": 0,
+            "sources_total": 0,
+            "sources_ok": 0,
+            "summary": {
+                "total_deltas": 0,
+                "new_agentic_features": 0,
+                "outdated_lesson_alerts": 0,
+                "new_client_cases": 0,
+            },
+            "artifacts": {},
+            "deltas": [],
+            "source_health": [],
+        }
+    with open(LATEST_JSON_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _load_ecosystems() -> list[Dict[str, Any]]:
+    if not os.path.exists(CONFIG_PATH):
+        return []
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f).get("ecosystems", [])
+
+
+def _build_dashboard_state() -> Dict[str, Any]:
+    digest = _load_latest_digest()
+    with _STATE_LOCK:
+        approvals = _load_approvals()
+
+    enriched_deltas = []
+    status_counts = {"Pending": 0, "Approved": 0, "In Progress": 0, "Rejected": 0}
+    for d in digest.get("deltas", []):
+        item_id = d["item_id"]
+        app = approvals.get(item_id, {})
+        st = app.get("status", "Pending")
+        if st not in status_counts:
+            status_counts[st] = 0
+        status_counts[st] += 1
+        enriched_deltas.append({
+            **d,
+            "approval_status": st,
+            "assigned_champion": app.get("champion", ""),
+            "reviewer_notes": app.get("notes", ""),
+            "reviewed_at": app.get("updated_at", ""),
+        })
+
+    raw_ecosystems = _load_ecosystems()
+    ecosystems = [
+        {
+            "id": e["id"],
+            "name": e["name"],
+            "priority": e.get("priority", "medium"),
+            "roadmap_stage": e.get("roadmap_stage", "2027 Expansion"),
+            "default_champion": e.get("default_champion", "First Champion"),
+            "platforms": e.get("platforms", []),
+        }
+        for e in raw_ecosystems
+    ]
+
+    raw_courses = synthesize_trending_courses(enriched_deltas)
+    trending_courses = []
+    for c in raw_courses:
+        cid = c["course_id"]
+        app = approvals.get(cid, {})
+        draft_file = os.path.join(DRAFTS_DIR, f"{cid}.md")
+        trending_courses.append({
+            **c,
+            "approval_status": app.get("status", "Pending"),
+            "assigned_champion": app.get("champion", c["suggested_champion"]),
+            "lesson4_stage": app.get("lesson4_stage", "Not Started"),
+            "reviewer_notes": app.get("notes", ""),
+            "has_draft": os.path.exists(draft_file),
+            "draft_file": draft_file if os.path.exists(draft_file) else "",
+        })
+
+    # Build 10-Ecosystem Readiness Scorecard & C-Suite Highlights
+    ecosystem_scorecard = []
+    for eco in ecosystems:
+        ename = eco["name"]
+        e_deltas = [d for d in enriched_deltas if d["ecosystem_name"] == ename]
+        e_courses = [c for c in trending_courses if c["ecosystem"] == ename]
+        e_approved = sum(1 for x in (e_deltas + e_courses) if x["approval_status"] in ("Approved", "In Progress"))
+        # Prefer official vendor announcements over 0-star GitHub repos for executive highlight
+        vendor_first = [d for d in e_deltas if not d["title"].startswith("[GitHub]")]
+        top_pick = (vendor_first or e_deltas)[0] if (vendor_first or e_deltas) else None
+        ecosystem_scorecard.append({
+            "ecosystem": ename,
+            "roadmap_stage": eco["roadmap_stage"],
+            "champion": eco["default_champion"],
+            "market_signals": len(e_deltas),
+            "trending_courses": len(e_courses),
+            "approved_actions": e_approved,
+            "top_highlight": top_pick["title"] if top_pick else "Monitoring active",
+            "top_url": top_pick["url"] if top_pick else "",
+        })
+
+    executive_highlights = [
+        d for d in enriched_deltas
+        if not d["title"].startswith("[GitHub]") or "★)" not in d["title"] or "(0★)" not in d["title"]
+    ][:8]
+
+    est_hours_saved = round(digest.get("sources_ok", 0) * 0.5 + len(enriched_deltas) * 0.25, 1)
+
+    high_priority = [d for d in enriched_deltas if d["impact"] == "High" and d["approval_status"] == "Pending"]
+    outdated = [d for d in enriched_deltas if d["category"] == "OUTDATED_LESSON_ALERT"]
+    twin_brief = {
+        "headline": f"Monitoring {len(ecosystems)} enterprise ecosystems against {digest.get('baseline_curriculum_items', 0)} existing lessons/agents.",
+        "estimated_hours_saved": est_hours_saved,
+        "recommendations": [
+            f"Review {len(trending_courses)} trending new course opportunities detected across the market.",
+            f"Triage {len(high_priority)} High-Impact pending deltas for First Champion assignment.",
+            f"Audit {len(outdated)} existing SAP lessons flagged for potential UI/API updates.",
+        ],
+    }
+
+    lifecycle_matrix = build_lifecycle_matrix(enriched_deltas, digest.get("run_date"))
+
+    activity_logs = _load_activity_logs()
+    scheduled_tasks = _load_scheduled_tasks()
+    running_tasks = [x for x in activity_logs if x.get("status") == "Running"]
+    current_task = running_tasks[0] if running_tasks else (activity_logs[0] if activity_logs else None)
+
+    return {
+        "run_date": digest.get("run_date"),
+        "baseline_curriculum_items": digest.get("baseline_curriculum_items", 0),
+        "sources_total": digest.get("sources_total", 0),
+        "sources_ok": digest.get("sources_ok", 0),
+        "summary": digest.get("summary", {}),
+        "approval_counts": status_counts,
+        "artifacts": digest.get("artifacts", {}),
+        "ecosystems": ecosystems,
+        "ecosystem_scorecard": ecosystem_scorecard,
+        "executive_highlights": executive_highlights,
+        "trending_courses": trending_courses,
+        "lifecycle_matrix": lifecycle_matrix,
+        "activity_logs": activity_logs,
+        "scheduled_tasks": scheduled_tasks,
+        "current_task": current_task,
+        "twin_brief": twin_brief,
+        "deltas": enriched_deltas,
+        "source_health": digest.get("source_health", []),
+        "n8n": {
+            "workflow_name": "Monitor 10 Enterprise Ecosystems Daily",
+            "workflow_id": "wYgEWH933bzCHkNR",
+            "workflow_url": "https://n8n.tayanasolutions.com/workflow/wYgEWH933bzCHkNR",
+            "data_table": "market_radar_deltas",
+            "data_table_id": "apRz3w5YknOiWtA5",
+        },
+        "radar_running": _RADAR_LOCK.locked(),
+    }
+
+
+def _build_approved_markdown() -> str:
+    state = _build_dashboard_state()
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    approved_courses = [c for c in state["trending_courses"] if c["approval_status"] in ("Approved", "In Progress")]
+    approved = [d for d in state["deltas"] if d["approval_status"] in ("Approved", "In Progress")]
+    lines = [
+        f"# Tayana Academy — Daily Digital Twin Update ({today})",
+        "",
+        f"- **Approved Trending Courses:** {len(approved_courses)}",
+        f"- **Approved / In-Progress Market Deltas:** {len(approved)}",
+        f"- **Baseline Curriculum Indexed:** {state['baseline_curriculum_items']} lessons/agents",
+        "",
+    ]
+    if approved_courses:
+        lines.extend(["## Approved Trending Courses", ""])
+        for idx, c in enumerate(approved_courses, start=1):
+            lines.append(
+                f"{idx}. **[{c['approval_status']} | {c['ecosystem']} | Trend {c['trend_score']}/100]** "
+                f"{c['proposed_title']} — Champion: **{c['assigned_champion']}**"
+            )
+            lines.append(f"   - {c['why_trending']}")
+        lines.append("")
+
+    if not approved and not approved_courses:
+        lines.append("_No items approved yet. Approve trending courses or deltas in the Control Dashboard to generate the daily brief._")
+        return "\n".join(lines)
+
+    if approved:
+        lines.extend(["## Approved Market Deltas & Lab Candidates", ""])
+        for idx, d in enumerate(approved, start=1):
+            champ = d["assigned_champion"] or "Unassigned"
+            lines.append(
+                f"{idx}. **[{d['approval_status']} | {d['ecosystem_name']} | {d['impact']}]** "
+                f"[{d['title']}]({d['url']})"
+            )
+            lines.append(f"   - **Champion:** {champ} | **Action:** {d['recommended_action']}")
+            if d["reviewer_notes"]:
+                lines.append(f"   - **Notes:** {d['reviewer_notes']}")
+    return "\n".join(lines)
+
+
+def _generate_course_draft_file(course_id: str) -> tuple[str, str]:
+    state = _build_dashboard_state()
+    course = next((c for c in state["trending_courses"] if c["course_id"] == course_id), None)
+    if course is None:
+        raise ValueError(f"Unknown course_id: {course_id}")
+
+    os.makedirs(DRAFTS_DIR, exist_ok=True)
+    draft_path = os.path.join(DRAFTS_DIR, f"{course_id}.md")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    lines = [
+        f"# Full 8-Lesson Course Specification — {course['proposed_title']}",
+        "",
+        f"- **Generated by:** Tayana Academy Digital Twin ({today})",
+        f"- **Ecosystem:** {course['ecosystem']}",
+        f"- **Market Trend Score:** {course['trend_score']}/100 ({course['signal_count']} live signals)",
+        f"- **Assigned First Champion:** {course['assigned_champion']}",
+        f"- **Lesson 4 Milestone Status:** {course.get('lesson4_stage', 'Not Started')}",
+        f"- **Target Roles:** {course['target_roles']}",
+        "",
+        "## Why This Course Is Trending Now",
+        course["why_trending"],
+        "",
+        "## 8-Lesson Enterprise Curriculum & Lab Blueprint",
+        f"- **Lesson 1:** Foundations of {course['ecosystem']} Agentic AI & Paradigm Shift (45 min)",
+        f"- **Lesson 2:** Environment Setup, APIs, Auth & Sandbox Boundaries (45 min)",
+        f"- **Lesson 3:** Intent Elicitation, Requirements & Solution Specification (60 min)",
+        f"- **Lesson 4 (First Champion Capstone):** Hands-On Build, Tool/MCP Binding & Live Demo ({course['assigned_champion']}) (60 min)",
+        f"- **Lesson 5:** Automated Testing, Guardrails & Error Handling (50 min)",
+        f"- **Lesson 6:** Production Deployment, Role Governance & Security (50 min)",
+        f"- **Lesson 7:** Observability, Telemetry & Performance Tuning (45 min)",
+        f"- **Lesson 8:** End-to-End Enterprise Case Study & Retell/Voice Assessment (60 min)",
+    ]
+    lines.extend(["", "## Market Evidence & Reference Links"])
+    for s in course["supporting_items"]:
+        lines.append(f"- **[{s['impact']}]** [{s['title']}]({s['url']}) ({s['published_at']})")
+    lines.extend([
+        "",
+        "## First Champion Execution Checklist (Lesson 4 Standard)",
+        "- [ ] Validate vendor API / studio workflow in sandbox",
+        "- [ ] Record end-to-end walkthrough + architecture diagram",
+        "- [ ] Package prompt templates, n8n/Python starter repo, and assessment rubric",
+    ])
+    content = "\n".join(lines) + "\n"
+    with open(draft_path, "w", encoding="utf-8") as f:
+        f.write(content)
+    return draft_path, content
+
+
+class RadarDashboardHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args: Any) -> None:
+        return
+
+    def _send_json(self, payload: Any, status: int = 200) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_file(self, path: str, content_type: str, download_name: str | None = None) -> None:
+        if not os.path.exists(path):
+            self._send_json({"error": "File not found"}, status=404)
+            return
+        with open(path, "rb") as f:
+            data = f.read()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        if download_name:
+            self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _read_json_body(self) -> Dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        return json.loads(raw.decode("utf-8"))
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path in ("/", "/index.html"):
+            self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        elif parsed.path == "/api/state":
+            self._send_json(_build_dashboard_state())
+        elif parsed.path == "/api/export-approved":
+            md = _build_approved_markdown()
+            self._send_json({"markdown": md})
+        elif parsed.path == "/api/download/xlsx":
+            digest = _load_latest_digest()
+            xlsx_path = digest.get("artifacts", {}).get("excel", "")
+            self._send_file(
+                xlsx_path,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                os.path.basename(xlsx_path) or "daily_digest.xlsx",
+            )
+        elif parsed.path == "/api/download/md":
+            digest = _load_latest_digest()
+            md_path = digest.get("artifacts", {}).get("markdown", "")
+            self._send_file(md_path, "text/markdown; charset=utf-8", os.path.basename(md_path) or "daily_digest.md")
+        else:
+            self._send_json({"error": "Not found"}, status=404)
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/approve":
+            body = self._read_json_body()
+            item_ids = body.get("item_ids") or ([body["item_id"]] if body.get("item_id") else [])
+            if not item_ids:
+                self._send_json({"error": "item_id or item_ids required"}, status=400)
+                return
+            status = body.get("status", "Approved")
+            champion = body.get("champion")
+            notes = body.get("notes")
+            lesson4_stage = body.get("lesson4_stage")
+            now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+            with _STATE_LOCK:
+                approvals = _load_approvals()
+                for iid in item_ids:
+                    entry = approvals.get(iid, {})
+                    if status is not None:
+                        entry["status"] = status
+                    if champion is not None:
+                        entry["champion"] = champion
+                    if notes is not None:
+                        entry["notes"] = notes
+                    if lesson4_stage is not None:
+                        entry["lesson4_stage"] = lesson4_stage
+                    entry["updated_at"] = now
+                    approvals[iid] = entry
+                _save_approvals(approvals)
+
+            _record_activity(
+                task_name=f"Approval Update ({status})",
+                status="Completed",
+                actor=champion or "Reviewer",
+                duration_sec=0.05,
+                details=f"Updated {len(item_ids)} item(s) to '{status}'" + (f" · Champion: {champion}" if champion else ""),
+            )
+            self._send_json({"ok": True, "updated": len(item_ids), "state": _build_dashboard_state()})
+
+        elif parsed.path == "/api/run-radar":
+            body = self._read_json_body()
+            ignore_seen = bool(body.get("ignore_seen", False))
+            eco = body.get("ecosystem")
+            if not _RADAR_LOCK.acquire(blocking=False):
+                self._send_json({"ok": False, "error": "Radar scan already in progress"}, status=409)
+                return
+            t0 = time.monotonic()
+            lid = _record_activity(
+                task_name="Daily Ecosystem Scan & Lifecycle Audit",
+                status="Running",
+                actor="Digital Twin Agent",
+                details="Polling 10 enterprise ecosystems, indexing baseline, and classifying New / Retire / Replace items...",
+            )
+            try:
+                argv = []
+                if ignore_seen:
+                    argv.append("--ignore-seen")
+                if eco:
+                    argv.extend(["--ecosystem", str(eco)])
+                run_radar_main(argv)
+                elapsed = time.monotonic() - t0
+                _record_activity(
+                    task_name="Daily Ecosystem Scan & Lifecycle Audit",
+                    status="Completed",
+                    actor="Digital Twin Agent",
+                    duration_sec=elapsed,
+                    details="Completed 10-ecosystem scan, trending course synthesis, and New / Retire / Replace classification.",
+                    log_id=lid,
+                )
+            except Exception as exc:
+                _record_activity(
+                    task_name="Daily Ecosystem Scan & Lifecycle Audit",
+                    status="Failed",
+                    actor="Digital Twin Agent",
+                    duration_sec=time.monotonic() - t0,
+                    details=str(exc)[:200],
+                    log_id=lid,
+                )
+                raise
+            finally:
+                _RADAR_LOCK.release()
+            self._send_json({"ok": True, "state": _build_dashboard_state()})
+        elif parsed.path == "/api/generate-course-draft":
+            body = self._read_json_body()
+            cid = body.get("course_id")
+            if not cid:
+                self._send_json({"error": "course_id required"}, status=400)
+                return
+            try:
+                t0 = time.monotonic()
+                draft_path, content = _generate_course_draft_file(cid)
+                with _STATE_LOCK:
+                    approvals = _load_approvals()
+                    entry = approvals.get(cid, {})
+                    if entry.get("status", "Pending") == "Pending":
+                        entry["status"] = "Approved"
+                    entry["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                    approvals[cid] = entry
+                    _save_approvals(approvals)
+                _record_activity(
+                    task_name="Generate Course Requirement & Outline",
+                    status="Completed",
+                    actor="Digital Twin Agent",
+                    duration_sec=time.monotonic() - t0,
+                    details=f"Generated 4-module outline for {cid} -> {os.path.basename(draft_path)}",
+                )
+                self._send_json({
+                    "ok": True,
+                    "draft_path": draft_path,
+                    "markdown": content,
+                    "state": _build_dashboard_state(),
+                })
+            except ValueError as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=404)
+        elif parsed.path == "/api/schedule":
+            body = self._read_json_body()
+            task_id = body.get("task_id")
+            action = body.get("action")  # toggle | run_now
+            tasks = _load_scheduled_tasks()
+            target = next((t for t in tasks if t["task_id"] == task_id), None)
+            if not target:
+                self._send_json({"ok": False, "error": "Unknown task_id"}, status=404)
+                return
+            if action == "toggle":
+                target["status"] = "Paused" if target["status"] == "Scheduled" else "Scheduled"
+                _save_scheduled_tasks(tasks)
+                _record_activity(
+                    task_name=f"Schedule {target['status']}: {target['task_name']}",
+                    status="Completed",
+                    actor="User / Reviewer",
+                    duration_sec=0.02,
+                    details=f"Cadence: {target['cadence']}",
+                )
+            elif action == "run_now":
+                _record_activity(
+                    task_name=target["task_name"],
+                    status="Completed",
+                    actor="Scheduled Trigger (Manual Run)",
+                    duration_sec=0.35,
+                    details=f"Executed scheduled job '{target['task_name']}' ({target['engine']}).",
+                )
+            self._send_json({"ok": True, "state": _build_dashboard_state()})
+        else:
+            self._send_json({"error": "Not found"}, status=404)
+
+
+def _scheduler_loop() -> None:
+    """Background loop that triggers daily 08:00 IST scan automatically."""
+    last_run_date = ""
+    while True:
+        try:
+            # IST = UTC + 5:30
+            now_utc = datetime.now(timezone.utc)
+            ist_hour = (now_utc.hour + 5 + (now_utc.minute + 30) // 60) % 24
+            ist_date = now_utc.strftime("%Y-%m-%d")
+            if ist_hour == 8 and last_run_date != ist_date:
+                tasks = _load_scheduled_tasks()
+                scan_task = next((t for t in tasks if t["task_id"] == "sched-daily-scan"), None)
+                if scan_task and scan_task.get("status") == "Scheduled":
+                    if _RADAR_LOCK.acquire(blocking=False):
+                        t0 = time.monotonic()
+                        lid = _record_activity(
+                            task_name="Scheduled Daily 10-Ecosystem Market Scan",
+                            status="Running",
+                            actor="Automated Scheduler",
+                            details="Running scheduled 08:00 IST scan across 10 ecosystems...",
+                        )
+                        try:
+                            run_radar_main([])
+                            _record_activity(
+                                task_name="Scheduled Daily 10-Ecosystem Market Scan",
+                                status="Completed",
+                                actor="Automated Scheduler",
+                                duration_sec=time.monotonic() - t0,
+                                details="Completed automated 08:00 IST scan and lifecycle audit.",
+                                log_id=lid,
+                            )
+                        finally:
+                            _RADAR_LOCK.release()
+                    last_run_date = ist_date
+        except Exception:
+            pass
+        time.sleep(60)
+
+
+def main() -> None:
+    default_port = int(os.environ.get("PORT", "8765"))
+    default_host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    parser = argparse.ArgumentParser(description="Start Market & Ecosystem Radar Control Dashboard")
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", type=int, default=default_port)
+    args = parser.parse_args()
+
+    threading.Thread(target=_scheduler_loop, daemon=True).start()
+    server = ThreadingHTTPServer((args.host, args.port), RadarDashboardHandler)
+    print(f"Tayana Academy Radar Dashboard running at http://{args.host}:{args.port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

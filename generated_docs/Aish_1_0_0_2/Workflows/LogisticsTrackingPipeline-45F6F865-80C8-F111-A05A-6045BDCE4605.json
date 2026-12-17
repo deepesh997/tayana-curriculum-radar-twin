@@ -1,0 +1,457 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "triggerAuthenticationType": "All",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "ShipmentID": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "Carrier": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "CurrentLocation": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "EventTimestamp": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "e95679af-d147-4b7d-8323-6ff77b116ba6"
+          }
+        }
+      },
+      "actions": {
+        "ParseCarrierJSON": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ShipmentID": {
+                  "type": "string"
+                },
+                "Carrier": {
+                  "type": "string"
+                },
+                "CurrentLocation": {
+                  "type": "string"
+                },
+                "EventTimestamp": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "11c6e561-018c-45eb-9a70-698190b59120"
+          }
+        },
+        "QueryDataverseShipment": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_logisticsshipments",
+              "$filter": "crd6a_shipmentid eq '@{body('ParseCarrierJSON')?['ShipmentID']}'"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "ParseCarrierJSON": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "34c4bc4f-66a9-445d-8f86-e7a55d492400"
+          }
+        },
+        "GetShipmentRow": {
+          "type": "Compose",
+          "inputs": "@\r\nfirst(outputs('QueryDataverseShipment')?['body/value'])",
+          "runAfter": {
+            "QueryDataverseShipment": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fd3b94ae-399f-4809-a227-9de20f2c42fb"
+          }
+        },
+        "CalculateDelayDifference": {
+          "type": "Compose",
+          "inputs": "@div(div(sub(ticks(body('ParseCarrierJSON')?['EventTimestamp']), ticks(outputs('GetShipmentRow')?['crd6a_estimateddeliverydate'])), 10000000), 3600)",
+          "runAfter": {
+            "GetShipmentRow": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "CheckDelayOccurrence": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "less": [
+                  "@outputs('CalculateDelayDifference')",
+                  0
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "UpdateShipmentStatusDelayed": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_logisticsshipments",
+                  "recordId": "@outputs('GetShipmentRow')?['crd6a_logisticsshipmentid']",
+                  "item/crd6a_currentstatus": 878550001,
+                  "item/crd6a_trackinglocation": "@body('ParseCarrierJSON')?['CurrentLocation']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            },
+            "RegisterExceptionAudit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_shipmentexceptionaudits",
+                  "item/crd6a_exceptionstatus": 878550001,
+                  "item/crd6a_delaydurationhours": "@outputs('CalculateDelayDifference')",
+                  "item/crd6a_shipmentid": "@body('ParseCarrierJSON')?['ShipmentID']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "UpdateShipmentStatusDelayed": [
+                  "SUCCEEDED"
+                ]
+              }
+            },
+            "For_each_1": {
+              "type": "foreach",
+              "foreach": "@outputs('QueryDataverseShipment')?['body/value']",
+              "actions": {
+                "SendDelayAlertEmail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "emailMessage/To": "@items('For_each_1')?['crd6a_customeremail']",
+                      "emailMessage/Subject": "Delay Notification - Order @{outputs('GetShipmentRow')?['OrderID']}",
+                      "emailMessage/Body": "<p class=\"editor-paragraph\">Your package has experienced a delay of @{outputs('CalculateDelayDifference')}hours at location @{body('ParseCarrierJSON')?['CurrentLocation']}</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "operationId": "SendEmailV2",
+                      "connectionName": "shared_office365"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "RegisterExceptionAudit": [
+                  "SUCCEEDED"
+                ]
+              }
+            },
+            "CheckCriticalException": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "less": [
+                      "@-229",
+                      24
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "EscalateCriticalShipment": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_logisticsshipments",
+                      "recordId": "@outputs('GetShipmentRow')?['crd6a_logisticsshipmentid']",
+                      "item/crd6a_currentstatus": 878550004
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                },
+                "RegisterCriticalAudit": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_shipmentexceptionaudits",
+                      "item/crd6a_exceptionstatus": 878550002,
+                      "item/crd6a_delaydurationhours": "@outputs('RegisterExceptionAudit')?['body/crd6a_delaydurationhours']",
+                      "item/crd6a_shipmentid": "@body('ParseCarrierJSON')?['ShipmentID']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "EscalateCriticalShipment": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "PostEscalationToLogisticsTeams": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "aishwarya.s@tayanasolutions.com",
+                      "body/messageBody": "<p class=\"editor-paragraph\">LOGISTICS ESCALATION: Shipment @{body('ParseCarrierJSON')?['ShipmentID']} is delayed @{outputs('CalculateDelayDifference')} hours. Location: @{body('ParseCarrierJSON')?['CurrentLocation']}</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams"
+                    }
+                  },
+                  "runAfter": {
+                    "RegisterCriticalAudit": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "For_each_1": [
+                  "SUCCEEDED"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "UpdateShipmentStatusOnTime": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_logisticsshipments",
+                    "recordId": "@outputs('GetShipmentRow')?['crd6a_logisticsshipmentid']",
+                    "item/crd6a_currentstatus": 878550000,
+                    "item/crd6a_trackinglocation": "@body('ParseCarrierJSON')?['CurrentLocation']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                }
+              },
+              "RegisterNormalShipmentAudit": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_shipmentexceptionaudits",
+                    "item/crd6a_exceptionstatus": 878550000,
+                    "item/crd6a_delaydurationhours": 0,
+                    "item/crd6a_shipmentid": "@body('ParseCarrierJSON')?['ShipmentID']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "UpdateShipmentStatusOnTime": [
+                    "SUCCEEDED"
+                  ]
+                }
+              },
+              "For_each": {
+                "type": "foreach",
+                "foreach": "@outputs('QueryDataverseShipment')?['body/value']",
+                "actions": {
+                  "SendOnTimeStatusEmail": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "emailMessage/To": "@items('For_each')?['crd6a_customeremail']",
+                        "emailMessage/Subject": "Shipment Update - Order @{outputs('GetShipmentRow')?['OrderID']}",
+                        "emailMessage/Body": "<p class=\"editor-paragraph\">Your shipment has arrived at <br>@{body('ParseCarrierJSON')?['CurrentLocation']}. Status: On Time</p>",
+                        "emailMessage/Importance": "Normal"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                        "operationId": "SendEmailV2",
+                        "connectionName": "shared_office365"
+                      }
+                    }
+                  }
+                },
+                "runAfter": {
+                  "RegisterNormalShipmentAudit": [
+                    "SUCCEEDED"
+                  ]
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CalculateDelayDifference": [
+              "SUCCEEDED"
+            ]
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Logistics",
+                  "name": "transit_failures.txt",
+                  "body": "@concat('Transit Log Error - Shipment: ', body('ParseCarrierJSON')['ShipmentID'], ' - Timestamp: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CheckDelayOccurrence": [
+              "TIMEDOUT",
+              "SKIPPED",
+              "FAILED"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

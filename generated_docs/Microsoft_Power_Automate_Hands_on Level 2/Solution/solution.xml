@@ -1,0 +1,118 @@
+<ImportExportXml version="9.2.26102.122" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26102.122" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26102.00122">
+  <SolutionManifest>
+    <UniqueName>Aish</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Aish" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0.0.2</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>Aishwarya</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Aishwarya" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>mrs</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>86622</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="crd6a_aisupportaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_competitorpricehistory" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_dailycloudcosts" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_devopsroster" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_failedtransaction" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_finopsalertlog" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_fraudalertlog" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_fraudriskprofile" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_fulfillments" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_githubauditlogs" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_githubopsaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_incidentescalationaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_knowledgebasearticle" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_logisticsshipment" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_orderaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_paymentrecoveryaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_priceintelligencealert" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_productcatalog" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_productinventory" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_productionincident" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_saassubscription" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_shipmentexceptionaudit" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_supportticket" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_transactionledger" behavior="0" />
+      <RootComponent type="1" schemaName="crd6a_usageoverageaudit" behavior="0" />
+      <RootComponent type="29" id="{01325e14-4ec6-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{361b2f6f-20c7-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{45f6f865-80c8-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{7ddab5a0-b8c8-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{7eaaae65-75c9-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{84472fd3-5fc2-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{c744dc67-8ac1-f111-aaad-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{c98ad585-44c9-f111-a05a-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{e9ad8ee3-9bc1-f111-aaad-6045bdce4605}" behavior="0" />
+      <RootComponent type="29" id="{edad6f02-13c7-f111-a05a-6045bdce4605}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

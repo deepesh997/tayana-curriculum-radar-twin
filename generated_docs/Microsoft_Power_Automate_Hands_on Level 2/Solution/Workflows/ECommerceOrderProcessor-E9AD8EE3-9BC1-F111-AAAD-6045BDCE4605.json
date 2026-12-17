@@ -1,0 +1,420 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "triggerAuthenticationType": "All",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "OrderID": {
+                  "type": "string"
+                },
+                "ProductID": {
+                  "type": "string"
+                },
+                "Quantity": {
+                  "type": "integer"
+                },
+                "CustomerEmail": {
+                  "type": "string"
+                },
+                "TotalPrice": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "OrderID",
+                "ProductID",
+                "Quantity",
+                "CustomerEmail",
+                "TotalPrice"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "bb3221f3-7831-424c-804c-4d5c4fa71394"
+          }
+        }
+      },
+      "actions": {
+        "QueryInventoryStock": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_productinventories",
+              "$filter": "crd6a_productid eq '@{body('ParseOrderJSON')?['ProductID']}'"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "ParseOrderJSON": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c0731d83-9b4a-40b6-b289-ed31a8ea2d30"
+          }
+        },
+        "ParseOrderJSON": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "OrderID": {
+                  "type": "string"
+                },
+                "ProductID": {
+                  "type": "string"
+                },
+                "Quantity": {
+                  "type": "integer"
+                },
+                "CustomerEmail": {
+                  "type": "string"
+                },
+                "TotalPrice": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "7e3727ba-4b28-4134-850c-04a999faa5ba"
+          }
+        },
+        "EvaluateInventoryStatus": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "greaterOrEquals": [
+                  "@first(outputs('QueryInventoryStock')?['body/value'])?['crd6a_StockQuantity']",
+                  "@5"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "ValidateCustomerPayment": {
+              "type": "Http",
+              "inputs": {
+                "uri": "https://dummyjson.com/c/b4f3-f78e-4688-b58b",
+                "method": "GET"
+              },
+              "metadata": {
+                "operationMetadataId": "72a1a16e-a151-4067-bd5a-83eaf9ef528b"
+              }
+            },
+            "EvaluatePaymentResponse": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@outputs('ValidateCustomerPayment')['statusCode']",
+                  200
+                ]
+              },
+              "actions": {
+                "__CreateFulfillmentEntry": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_fulfillmentses",
+                      "item/crd6a_fulfillmentid": "@concat('FUL-',guid())",
+                      "item/crd6a_shippingstatus": 878550000
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "974b803f-bf8f-469a-b13a-0cf36e7df206"
+                  }
+                },
+                "DeductInventoryStock": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_productinventories",
+                      "recordId": "@first(outputs('QueryInventoryStock')?['body/value'])?['crd6a_productinventoryid']",
+                      "item/crd6a_stockquantity": "@sub(first(outputs('QueryInventoryStock')?['body/value'])?['crd6a_stockquantity'], body('ParseOrderJSON')?['Quantity'])"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "__CreateFulfillmentEntry": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "RegisterSuccessAudit": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_orderaudits",
+                      "item/crd6a_customeremail": "@body('ParseOrderJSON')?['CustomerEmail']",
+                      "item/crd6a_fulfillmentstatus": 878550000,
+                      "item/crd6a_orderid": "@body('ParseOrderJSON')?['OrderID']",
+                      "item/crd6a_total": "@body('ParseOrderJSON')?['TotalPrice']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "DeductInventoryStock": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "SendConfirmationEmail": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "emailMessage/To": "@body('ParseOrderJSON')?['CustomerEmail']",
+                      "emailMessage/Subject": "Order Confirmed & Shipping - @{body('ParseOrderJSON')?['OrderID']}",
+                      "emailMessage/Body": "<p class=\"editor-paragraph\">Thank you for Shipping - @{body('ParseOrderJSON')?['OrderID']}. your purchase. Your Tracking ID is @{outputs('__CreateFulfillmentEntry')?['body/crd6a_fulfillmentid']}</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "operationId": "SendEmailV2",
+                      "connectionName": "shared_office365"
+                    }
+                  },
+                  "runAfter": {
+                    "RegisterSuccessAudit": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "RegisterPaymentFailedAudit": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "crd6a_orderaudits",
+                        "item/crd6a_fulfillmentstatus": 878550002,
+                        "item/crd6a_orderid": "order"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "201cb07c-b6e5-431f-8ad7-d45081cb8fb7"
+                    }
+                  },
+                  "SendPaymentFailedEmail": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "emailMessage/To": "@body('ParseOrderJSON')?['CustomerEmail']",
+                        "emailMessage/Subject": "Payment Transaction Failed - Order @{body('ParseOrderJSON')?['OrderID']}.",
+                        "emailMessage/Body": "<p>Your payment transaction check failed. We cannot release this order.</p>",
+                        "emailMessage/Importance": "Normal"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                        "operationId": "SendEmailV2",
+                        "connectionName": "shared_office365"
+                      }
+                    },
+                    "runAfter": {
+                      "RegisterPaymentFailedAudit": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "536ec93b-09f5-45bc-bb3b-6575ad6a5ad2"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "ValidateCustomerPayment": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "1d7d55c2-94c4-426e-9384-bd66677d8012"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "RegisterOutOfStockAudit": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_orderaudits",
+                    "item/crd6a_fulfillmentstatus": 878550001
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "metadata": {
+                  "operationMetadataId": "3e490740-aaf2-48e9-b00e-dea4b02a79ed"
+                }
+              },
+              "SendOutOfStockEmail": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "emailMessage/To": "@outputs('RegisterOutOfStockAudit')?['body/crd6a_customeremail']",
+                    "emailMessage/Subject": "Inventory Shortage Notice - Order @{body('ParseOrderJSON')?['OrderID']}",
+                    "emailMessage/Body": "<p>&nbsp;We apologize. The item ID @{body('ParseOrderJSON')?['ProductID']} is out of stock. We have cancelled<br>\nthis transaction.</p>",
+                    "emailMessage/Importance": "Normal"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                    "operationId": "SendEmailV2",
+                    "connectionName": "shared_office365"
+                  }
+                },
+                "runAfter": {
+                  "RegisterOutOfStockAudit": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "1e2ff137-37e7-48a7-9aeb-87d506bf8f4e"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "QueryInventoryStock": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "981afe9d-0e7f-4fa6-aab3-b094a1f15a59"
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/SyncLogs",
+                  "name": "order_failures.txt",
+                  "body": "@concat('Pipeline Crash - OrderID: ', body('ParseOrderJSON')?['OrderID'], ' - Error\r\nTimestamp: ', utcNow(), ' - Action Run Exception Details logged.',\r\ndecodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "RegisterSystemErrorAudit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_orderaudits",
+                  "item/crd6a_customeremail": "@body('ParseOrderJSON')?['CustomerEmail']",
+                  "item/crd6a_fulfillmentstatus": 878550003,
+                  "item/crd6a_orderid": "@body('ParseOrderJSON')?['OrderID']",
+                  "item/crd6a_total": "@body('ParseOrderJSON')?['TotalPrice']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "LogPipelineException": [
+                  "SUCCEEDED"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "EvaluateInventoryStatus": [
+              "TIMEDOUT",
+              "SKIPPED",
+              "FAILED"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

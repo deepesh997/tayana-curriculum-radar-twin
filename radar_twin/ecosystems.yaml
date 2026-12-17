@@ -1,0 +1,207 @@
+# Tayana Academy — Market & Ecosystem Radar Twin
+# Configuration for all 10 Enterprise Ecosystems
+
+ecosystems:
+  - id: sap
+    name: SAP
+    priority: high
+    roadmap_stage: "Production (2026)"
+    default_champion: "Durgesh & Deepesh"
+    platforms: ["SAP Joule Studio", "SAP Joule Work", "SAP BTP", "SAP S/4HANA", "SAP Discovery Center"]
+    keywords: ["joule", "agent", "agentic", "btp", "ai core", "mcp", "fastmcp", "s/4hana", "odata", "copilot", "generative ai"]
+    sources:
+      - name: SAP News Center
+        type: rss
+        url: https://news.sap.com/feed/
+      - name: SAP Community AI & Joule
+        type: rss
+        url: https://community.sap.com/khhcw49343/rss/Category?category.id=technology-blog-posts
+      - name: GitHub SAP-samples AI/Agentic Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=org:SAP-samples+agent+OR+joule+OR+ai&sort=updated&order=desc&per_page=10
+
+  - id: microsoft_dynamics
+    name: Microsoft Dynamics
+    priority: high
+    roadmap_stage: "Augmenting (2026)"
+    default_champion: "Deepesh (Low-Code)"
+    platforms: ["Dynamics 365", "Copilot Studio", "Power Platform", "Dataverse"]
+    keywords: ["dynamics", "copilot", "copilot studio", "autonomous agent", "agent", "agentic", "power automate", "dataverse", "erp", "crm"]
+    sources:
+      - name: Microsoft Dynamics 365 Blog
+        type: rss
+        url: https://www.microsoft.com/en-us/dynamics-365/blog/feed/
+      - name: Microsoft Copilot Studio Blog
+        type: rss
+        url: https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/feed/
+      - name: GitHub Microsoft Copilot/Dynamics Agent Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=dynamics+copilot+agent+in:name,description&sort=updated&order=desc&per_page=8
+
+  - id: acumatica
+    name: Acumatica
+    priority: high
+    roadmap_stage: "Augmenting (2026)"
+    default_champion: "First Champion (Assign)"
+    platforms: ["Acumatica Cloud ERP", "Acumatica AI", "xRP Platform"]
+    keywords: ["acumatica", "ai", "agent", "automation", "erp", "anomaly", "copilot", "workflow", "api"]
+    sources:
+      - name: Acumatica Blog
+        type: rss
+        url: https://www.acumatica.com/blog/feed/
+      - name: GitHub Acumatica Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=acumatica+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=8
+
+  - id: oracle
+    name: Oracle
+    priority: medium
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["Oracle Fusion Cloud ERP", "OCI Generative AI", "Oracle AI Agents"]
+    keywords: ["oracle", "fusion", "ai agent", "agentic", "oci", "generative ai", "erp", "scm", "hcm", "copilot"]
+    sources:
+      - name: Oracle AI & Fusion News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=Oracle+Fusion+Cloud+AI+Agent+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub Oracle Agentic Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=org:oracle-samples+agent+OR+ai&sort=updated&order=desc&per_page=8
+
+  - id: sage
+    name: Sage
+    priority: medium
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["Sage Intacct", "Sage X3", "Sage Copilot"]
+    keywords: ["sage", "copilot", "ai", "agent", "intacct", "x3", "automation", "accounting", "erp"]
+    sources:
+      - name: Sage Advice Blog
+        type: rss
+        url: https://www.sage.com/en-us/blog/feed/
+      - name: GitHub Sage AI/ERP Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=sage+intacct+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6
+
+  - id: syspro
+    name: SYSPRO
+    priority: medium
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["SYSPRO ERP", "SYSPRO AI", "Manufacturing ERP"]
+    keywords: ["syspro", "ai", "agent", "manufacturing", "erp", "automation", "supply chain", "copilot"]
+    sources:
+      - name: SYSPRO Blog
+        type: rss
+        url: https://www.syspro.com/blog/feed/
+      - name: GitHub SYSPRO Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=syspro+erp+OR+ai+OR+api&sort=updated&order=desc&per_page=6
+
+  - id: netsuite
+    name: NetSuite
+    priority: medium
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["Oracle NetSuite", "SuiteCloud", "NetSuite AI"]
+    keywords: ["netsuite", "suitecloud", "suitescript", "ai", "agent", "generative ai", "erp", "text enhance", "mcp"]
+    sources:
+      - name: NetSuite AI & ERP News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=Oracle+NetSuite+AI+SuiteCloud+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub NetSuite AI/MCP Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=netsuite+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=8
+
+  - id: servicenow
+    name: ServiceNow
+    priority: high
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["ServiceNow Now Assist", "ServiceNow AI Agent Studio", "Workflow Data Fabric"]
+    keywords: ["servicenow", "now assist", "ai agent", "agentic", "agent studio", "itsm", "workflow", "orchestration"]
+    sources:
+      - name: ServiceNow Now Assist & AI News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=ServiceNow+Now+Assist+AI+Agent+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub ServiceNow Agentic Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=servicenow+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
+
+  - id: salesforce
+    name: Salesforce
+    priority: high
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["Salesforce Agentforce", "Data Cloud", "MuleSoft", "Einstein"]
+    keywords: ["salesforce", "agentforce", "agent", "agentic", "einstein", "data cloud", "mulesoft", "flow", "mcp"]
+    sources:
+      - name: Salesforce Engineering Blog
+        type: rss
+        url: https://engineering.salesforce.com/feed/
+      - name: Salesforce News & Agentforce
+        type: rss
+        url: https://www.salesforce.com/news/feed/
+      - name: GitHub Salesforce Agentforce Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=agentforce+OR+salesforce+agent+mcp&sort=updated&order=desc&per_page=8
+
+  - id: workday
+    name: Workday
+    priority: medium
+    roadmap_stage: "2027 Expansion"
+    default_champion: "2027 Cohort"
+    platforms: ["Workday Illuminate", "Workday AI", "Workday Extend"]
+    keywords: ["workday", "illuminate", "ai", "agent", "agentic", "extend", "hcm", "finance", "assistant"]
+    sources:
+      - name: Workday Illuminate & AI News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=Workday+Illuminate+AI+Agent+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub Workday AI/MCP Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=workday+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6
+
+  - id: foundation_models_mcp
+    name: Foundation Models & MCP
+    priority: high
+    roadmap_stage: "Production (2026)"
+    default_champion: "Durgesh & Deepesh"
+    platforms: ["Claude", "OpenAI", "Gemini", "Model Context Protocol (MCP)"]
+    keywords: ["claude", "anthropic", "openai", "gemini", "mcp", "model context protocol", "fastmcp", "tool use", "agent", "reasoning", "multimodal"]
+    sources:
+      - name: Foundation AI & MCP News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=(Anthropic+Claude+OR+OpenAI+OR+Google+Gemini+OR+%22Model+Context+Protocol%22)+agent+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub Official MCP Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=org:modelcontextprotocol&sort=updated&order=desc&per_page=8
+
+  - id: lowcode_voice_ai
+    name: Low-Code & Voice AI
+    priority: high
+    roadmap_stage: "Production (2026)"
+    default_champion: "Deepesh (Low-Code)"
+    platforms: ["n8n AI Agents", "Retell AI", "Dify", "Voice Agents"]
+    keywords: ["n8n", "retell", "voice agent", "low-code", "workflow", "dify", "automation", "ai agent", "webhook", "mcp"]
+    sources:
+      - name: Low-Code & Voice AI News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22voice+AI+agent%22)+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub n8n & Low-Code AI Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
+
+  - id: procode_agent_frameworks
+    name: Pro-Code Agent Frameworks
+    priority: high
+    roadmap_stage: "Production (2026)"
+    default_champion: "Durgesh (Pro-Code)"
+    platforms: ["LangGraph", "CrewAI", "AutoGen", "PydanticAI", "RAG & Evals"]
+    keywords: ["langgraph", "langchain", "crewai", "autogen", "pydantic", "multi-agent", "rag", "evals", "python", "sdk"]
+    sources:
+      - name: LangChain & Agentic Engineering Blog
+        type: rss
+        url: https://blog.langchain.dev/rss/
+      - name: GitHub Agent Frameworks (LangGraph/CrewAI)
+        type: github_search
+        url: https://api.github.com/search/repositories?q=langgraph+OR+crewai+agent+template&sort=updated&order=desc&per_page=8

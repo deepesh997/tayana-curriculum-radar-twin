@@ -1,0 +1,11 @@
+Date,Product,Region,Customer,Quantity,Sales Amount
+2026-01-05,Laptop,North,Customer A,2,1600
+2026-01-12,Mouse,South,Customer B,5,125
+2026-02-03,Keyboard,North,Customer C,3,210
+2026-02-15,Laptop,West,Customer D,1,800
+2026-03-01,Monitor,East,Customer E,4,1200
+2026-03-10,Laptop,North,Customer F,3,2400
+2026-03-22,Mouse,East,Customer G,10,250
+2026-04-05,Keyboard,West,Customer H,6,420
+2026-04-18,Monitor,South,Customer I,2,600
+2026-05-02,Laptop,East,Customer J,2,1600

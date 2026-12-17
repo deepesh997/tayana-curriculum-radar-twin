@@ -1,0 +1,10 @@
+{
+  "ShipmentID": "SHP-88301-FDX",
+  "OrderID": "ORD-2026-5502",
+  "CarrierName": "FedEx Freight",
+  "TrackingLocation": "Memphis Logistics Superhub, TN",
+  "EstimatedDeliveryDate": "2026-10-24T18:00:00Z",
+  "CurrentStatus": "Delayed",
+  "DelayReason": "Severe weather transit disruption across Midwest Corridor",
+  "CustomerEmail": "operations@retailpartner.com"
+}

@@ -1,0 +1,785 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "triggerAuthenticationType": "All"
+          },
+          "metadata": {
+            "operationMetadataId": "62453414-c3a0-4cda-b7f7-c26965d38d66"
+          }
+        }
+      },
+      "actions": {
+        "ExtractGitHubEventHeader": {
+          "type": "Compose",
+          "inputs": "@triggerOutputs()?['headers']?['x-github-event']",
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "f69d2180-8ab3-4040-98e6-2fd89ce989a2"
+          }
+        },
+        "RouteGitHubEvent": {
+          "type": "Switch",
+          "expression": "@outputs('ExtractGitHubEventHeader')",
+          "default": {
+            "actions": {
+              "RegisterIgnoredOpsAudit": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_githubopsaudits",
+                    "item/crd6a_status": 878550001
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                }
+              }
+            }
+          },
+          "cases": {
+            "Case_pull_request": {
+              "actions": {
+                "ParsePRPayload": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@triggerBody()",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "properties": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "number": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "pull_request": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "properties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "merged": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "user": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "properties": {
+                                          "type": "object",
+                                          "properties": {
+                                            "login": {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "repository": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "properties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "13fa8c5b-4c8d-4ab8-9c94-2ec7b2bba3a7"
+                  }
+                },
+                "QueryPRDeveloper": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_devopsrosters",
+                      "$filter": "crd6a_devemail eq '@{body('ParsePRPayload')?['pull_request']?['user']?['login']}@dev.com'"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "ParsePRPayload": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "948153ca-5774-4031-9a3a-9a0c3bfb3bde"
+                  }
+                },
+                "GetPRDeveloperRow": {
+                  "type": "Compose",
+                  "inputs": "@first(outputs('QueryPRDeveloper')?['body/value'])",
+                  "runAfter": {
+                    "QueryPRDeveloper": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "97776a99-e217-47c8-bdb8-c7d9291022a9"
+                  }
+                },
+                "CheckPRAction": {
+                  "type": "If",
+                  "expression": {
+                    "equals": [
+                      "@body('ParsePRPayload')?['properties']?['action']",
+                      "opened"
+                    ]
+                  },
+                  "actions": {
+                    "Apply_to_each": {
+                      "type": "Foreach",
+                      "foreach": "@outputs('QueryPRDeveloper')?['body/value']",
+                      "actions": {
+                        "IncrementActivePRs": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "parameters": {
+                              "entityName": "crd6a_devopsrosters",
+                              "recordId": "@items('Apply_to_each')?['crd6a_devopsrosterid']",
+                              "item/crd6a_activeprscount": "@add(int(outputs('GetPRDeveloperRow')?['ActivePRsCount']), 1)"
+                            },
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "connectionName": "shared_commondataserviceforapps"
+                            }
+                          },
+                          "metadata": {
+                            "operationMetadataId": "09785e6c-6885-478e-8baa-26bbd33d84c4"
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "operationMetadataId": "3c4ca726-6591-45aa-9ace-cd3ca6debe62"
+                      }
+                    },
+                    "PostPROpenedToTeams": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/recipient": "aishwarya.s@tayanasolutions.com;",
+                          "body/messageBody": "<p>PR Opened by @{body('ParsePRPayload')?['pull_request']?['user']?['login']} in Repo @{body('ParsePRPayload')?['repository']?['name']}. Title: @{body('ParsePRPayload')?['pull_request']?['title']}</p>"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "operationId": "PostMessageToConversation",
+                          "connectionName": "shared_teams"
+                        }
+                      },
+                      "runAfter": {
+                        "Apply_to_each": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "8343cc0a-6e4a-4f82-b18b-63f0d0d1e503"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "CheckPRMerged": {
+                        "type": "If",
+                        "expression": {
+                          "equals": [
+                            "@body('ParsePRPayload')?['properties']?['pull_request']?['properties']?['merged']",
+                            true
+                          ]
+                        },
+                        "actions": {
+                          "Apply_to_each_2": {
+                            "type": "Foreach",
+                            "foreach": "@outputs('QueryPRDeveloper')?['body/value']",
+                            "actions": {
+                              "DecrementActiveIncrementMerged": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "parameters": {
+                                    "entityName": "crd6a_devopsrosters",
+                                    "recordId": "@items('Apply_to_each_2')?['crd6a_devopsrosterid']",
+                                    "item/crd6a_activeprscount": "@sub(int(outputs('GetPRDeveloperRow')?['ActivePRsCount']), 1)",
+                                    "item/crd6a_mergedprscount": "@add(int(outputs('GetPRDeveloperRow')?['MergedPRsCount']), 1)"
+                                  },
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                    "operationId": "UpdateOnlyRecord",
+                                    "connectionName": "shared_commondataserviceforapps"
+                                  }
+                                },
+                                "metadata": {
+                                  "operationMetadataId": "eeb04830-a610-4749-999f-c35e0c472ec0"
+                                }
+                              }
+                            },
+                            "metadata": {
+                              "operationMetadataId": "13a38e60-0779-4599-9f8a-f7bd3775e77d"
+                            }
+                          },
+                          "PostPRMergedToTeams": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "parameters": {
+                                "poster": "Flow bot",
+                                "location": "Chat with Flow bot",
+                                "body/recipient": "aishwarya.s@tayanasolutions.com;",
+                                "body/messageBody": "<p>PR Merged by @{body('ParsePRPayload')?['pull_request']?['user']?['login']}</p>"
+                              },
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                                "operationId": "PostMessageToConversation",
+                                "connectionName": "shared_teams"
+                              }
+                            },
+                            "runAfter": {
+                              "Apply_to_each_2": [
+                                "Succeeded"
+                              ]
+                            },
+                            "metadata": {
+                              "operationMetadataId": "0c95d02d-cd79-4f21-8ec0-0409d295270a"
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {}
+                        },
+                        "metadata": {
+                          "operationMetadataId": "a6e8f159-1e0e-4b20-9bb6-f303f86026eb"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "GetPRDeveloperRow": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "9754e4cc-e035-4052-9a81-ea5a06099e7a"
+                  }
+                },
+                "LogPRCheckHistory": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_githubauditlogses",
+                      "item/crd6a_action": "@body('ParsePRPayload')?['properties']?['action']",
+                      "item/crd6a_actor": "@body('ParsePRPayload')?['properties']?['pull_request']?['properties']?['user']?['properties']?['login']",
+                      "item/crd6a_eventid": "@concat('EVT-', guid())",
+                      "item/crd6a_eventtype": "@body('ParsePRPayload')?['properties']?['pull_request']",
+                      "item/crd6a_repository": "@body('ParsePRPayload')?['properties']?['repository']?['properties']?['name']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "CheckPRAction": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "76c4d9d5-f089-4770-aee4-97f2590a5dfd"
+                  }
+                },
+                "RegisterPROpsAudit": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_githubopsaudits",
+                      "item/crd6a_actiontimestamp": "@utcNow()",
+                      "item/crd6a_eventtype": "@body('ParsePRPayload')?['properties']?['pull_request']",
+                      "item/crd6a_repositoryname": "@body('ParsePRPayload')?['properties']?['repository']?['properties']?['name']",
+                      "item/crd6a_status": 878550000
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "LogPRCheckHistory": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "case": "pull_request"
+            },
+            "release": {
+              "actions": {
+                "ParsereleasePayload": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@triggerBody()",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string"
+                        },
+                        "release": {
+                          "type": "object",
+                          "properties": {
+                            "tag_name": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "repository": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Postreleasepayload": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "aishwarya.s@tayanasolutions.com",
+                      "body/messageBody": "<p class=\"editor-paragraph\">Payload released</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams"
+                    }
+                  },
+                  "runAfter": {
+                    "ParsereleasePayload": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "releaselogauditentry": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_githubauditlogses",
+                      "item/crd6a_repository": "@body('ParsereleasePayload')?['release']?['name']",
+                      "item/statuscode": 1,
+                      "item/crd6a_timestamp": "@utcNow()"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "Postreleasepayload": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              },
+              "case": "release"
+            },
+            "issues": {
+              "actions": {
+                "ParseIssuesPayload": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@triggerBody()",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "properties": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "issue": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "properties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "number": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "title": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "user": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "properties": {
+                                          "type": "object",
+                                          "properties": {
+                                            "login": {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "repository": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "properties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "QueryIssueDeveloper": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_productionincidents",
+                      "recordId": "crd6a_devemail eq '<login>@dev.com'"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "GetItem",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "ParseIssuesPayload": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "GetIssueDeveloperRow": {
+                  "type": "Compose",
+                  "inputs": "@first(outputs('QueryIssueDeveloper')?['body/value'])",
+                  "runAfter": {
+                    "QueryIssueDeveloper": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                },
+                "Condition": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@body('ParseIssuesPayload')?['properties']?['action']",
+                          "opened"
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "IncrementOpenedIssues": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "crd6a_devopsrosters",
+                          "recordId": "@outputs('GetIssueDeveloperRow')?['crd6a_devopsrosterid']",
+                          "item/crd6a_openedissuescount": "@add(int(outputs('GetIssueDeveloperRow')?['OpenedIssuesCount']), 1)"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "UpdateOnlyRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      }
+                    },
+                    "PostIssueOpenedToTeams": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/recipient": "aishwarya.s@tayanasolutions.com",
+                          "body/messageBody": "<p class=\"editor-paragraph\">Increment in Opened Issues</p>"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "operationId": "PostMessageToConversation",
+                          "connectionName": "shared_teams"
+                        }
+                      },
+                      "runAfter": {
+                        "IncrementOpenedIssues": [
+                          "SUCCEEDED"
+                        ]
+                      }
+                    },
+                    "logauditentries": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "entityName": "crd6a_githubauditlogses",
+                          "item/crd6a_repository": "@outputs('IncrementOpenedIssues')?['body/crd6a_devname']"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "connectionName": "shared_commondataserviceforapps"
+                        }
+                      },
+                      "runAfter": {
+                        "PostIssueOpenedToTeams": [
+                          "SUCCEEDED"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "GetIssueDeveloperRow": [
+                      "SUCCEEDED"
+                    ]
+                  }
+                }
+              },
+              "case": "issues"
+            }
+          },
+          "runAfter": {
+            "ExtractGitHubEventHeader": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "02d722a2-bb87-45d1-94c1-297ef825f815"
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Github",
+                  "name": "git_failures.txt",
+                  "body": "@concat('GitHub Pipeline Error Date: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "RegisterSystemErrorAudit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_githubopsaudits",
+                  "item/crd6a_status": 878550002
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "LogPipelineException": [
+                  "SUCCEEDED"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "RouteGitHubEvent": [
+              "TIMEDOUT",
+              "SKIPPED",
+              "FAILED"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

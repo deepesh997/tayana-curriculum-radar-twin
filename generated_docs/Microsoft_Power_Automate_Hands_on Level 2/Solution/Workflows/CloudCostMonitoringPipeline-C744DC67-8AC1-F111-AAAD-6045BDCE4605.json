@@ -1,0 +1,378 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "DailyFinOpsScheduler": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "startTime": "2026-10-06T13:30:00Z"
+          },
+          "metadata": {
+            "operationMetadataId": "9e538de4-0216-41ff-8c1d-8e8406cd0f3b"
+          }
+        }
+      },
+      "actions": {
+        "FetchCloudUsageMetrics": {
+          "type": "Http",
+          "inputs": {
+            "uri": "https://jsonplaceholder.typicode.com/todos/1",
+            "method": "GET"
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "122b993d-7e71-4324-a439-7633fdccee98"
+          }
+        },
+        "ParseCloudMetrics": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@body('FetchCloudUsageMetrics')",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "integer"
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "completed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "FetchCloudUsageMetrics": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d21bea6f-a831-4b13-8dd2-3dd0acc0cf33"
+          }
+        },
+        "FetchRollingAverage": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_dailycloudcostses",
+              "$orderby": "crd6a_logdate desc"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "ParseCloudMetrics": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b8ba98f0-722e-447b-b8b4-de3d575b70aa"
+          }
+        },
+        "GetRollingAverageRow": {
+          "type": "Compose",
+          "inputs": "@first(outputs('FetchRollingAverage')?['body/value'])",
+          "runAfter": {
+            "FetchRollingAverage": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "55a1c3b8-c2c6-4774-a1f0-2145149eebe3"
+          }
+        },
+        "CalculateCurrentDayCost": {
+          "type": "Compose",
+          "inputs": "@add(mul(float(body('ParseCloudMetrics')?['id']), 50.0), 25.5)",
+          "runAfter": {
+            "GetRollingAverageRow": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "abe099e7-a300-426a-aab4-39d977902c8b"
+          }
+        },
+        "CalculateCostDeviation": {
+          "type": "Compose",
+          "inputs": "@mul(div(sub(float(outputs('CalculateCurrentDayCost')), coalesce(float(outputs('GetRollingAverageRow')?['crd6a_totalcostdecimal']), 0.0)), coalesce(float(outputs('GetRollingAverageRow')?['crd6a_totalcostdecimal']), 1.0)), 100.0)",
+          "runAfter": {
+            "CalculateCurrentDayCost": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "56f85fb8-2d0c-4611-9bbc-de2af5d5d191"
+          }
+        },
+        "EvaluateFinOpsThresholds": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@or(greater(outputs('CalculateCurrentDayCost'), 500.0),\r\ngreater(outputs('CalculateCostDeviation'), 150.0))",
+              "@true"
+            ]
+          },
+          "actions": {
+            "LogDailyCostAnomaly": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_dailycloudcostses",
+                  "item/crd6a_anomalyflag": true,
+                  "item/crd6a_logdate": "@utcNow()",
+                  "item/crd6a_networkoutgb": 250,
+                  "item/crd6a_storagebytes": 1000000000,
+                  "item/crd6a_totalcostdecimal": "@outputs('CalculateCurrentDayCost')",
+                  "item/crd6a_vmcount": "@body('ParseCloudMetrics')?['id']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "08908a95-709b-4256-9257-622407d2cf8c"
+              }
+            },
+            "RegisterFinOpsAnomalyAudit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_finopsalertlogs",
+                  "item/crd6a_alertstatus": 878550001,
+                  "item/crd6a_baselineamount": "@outputs('GetRollingAverageRow')",
+                  "item/crd6a_costamount": "@outputs('CalculateCurrentDayCost')",
+                  "item/crd6a_deviationpercent": "@outputs('CalculateCostDeviation')",
+                  "item/crd6a_logdate": "@utcNow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "LogDailyCostAnomaly": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "280fe224-4230-4fda-9068-de76166a84a2"
+              }
+            },
+            "SendFinOpsAlertEmail": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "emailMessage/To": "aishwarya.s@tayanasolutions.com",
+                  "emailMessage/Subject": " FINOPS ALERT: Cloud Cost Anomaly Detected - Deviation: @{outputs('CalculateCostDeviation')}",
+                  "emailMessage/Body": "<p>Daily Cloud Cost reached @{outputs('CalculateCurrentDayCost')}<br>\nexceeding baseline @{outputs('GetRollingAverageRow')}<br>\nDeviation: @{outputs('CalculateCostDeviation')}<br>\nAnomaly has been flagged.</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "operationId": "SendEmailV2",
+                  "connectionName": "shared_office365"
+                }
+              },
+              "runAfter": {
+                "RegisterFinOpsAnomalyAudit": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "c7522f20-0775-413c-9acd-b64436575260"
+              }
+            },
+            "PostAnomalyToFinOpsTeams": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "aishwarya.s@tayanasolutions.com;",
+                  "body/messageBody": "<p>FINOPS WARNING: Cloud cost spiked to @{outputs('CalculateCurrentDayCost')}<br>\nBaseline: @{outputs('GetRollingAverageRow')}<br>\nDeviation: @{outputs('CalculateCostDeviation')}</p>"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "connectionName": "shared_teams"
+                }
+              },
+              "runAfter": {
+                "SendFinOpsAlertEmail": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "cf5eb91a-0d9a-4be5-bdde-1bbe95f545f2"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "_LogDailyCostNormal": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_dailycloudcostses",
+                    "item/crd6a_anomalyflag": false,
+                    "item/crd6a_logdate": "@utcNow()",
+                    "item/crd6a_networkoutgb": 260,
+                    "item/crd6a_storagebytes": 1080000000,
+                    "item/crd6a_totalcostdecimal": "@outputs('CalculateCurrentDayCost')",
+                    "item/crd6a_vmcount": "@body('ParseCloudMetrics')?['id']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "metadata": {
+                  "operationMetadataId": "74154de1-ea4f-410e-ab49-2424cadd301d"
+                }
+              },
+              "RegisterFinOpsNormalAudit": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_finopsalertlogs",
+                    "item/crd6a_alertstatus": 878550000,
+                    "item/crd6a_baselineamount": 400,
+                    "item/crd6a_costamount": 550,
+                    "item/crd6a_deviationpercent": 13,
+                    "item/crd6a_logdate": "@utcNow()"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "_LogDailyCostNormal": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "d8156ea7-3762-446a-8873-4f5b8510455d"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CalculateCostDeviation": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "440ad568-e13c-4529-b7b5-9f2eb8264230"
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "Create_file": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/SyncLogs",
+                  "name": "finops_failures.txt",
+                  "body": "@ concat('FinOps Pipeline Error - Date: ', utcNow(), \r\ndecodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "45634ad5-73b1-4545-a7bd-1e782ad39af9"
+              }
+            }
+          },
+          "runAfter": {
+            "EvaluateFinOpsThresholds": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "3a19d57f-b7e2-4557-8652-fbd58bcff5c9"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

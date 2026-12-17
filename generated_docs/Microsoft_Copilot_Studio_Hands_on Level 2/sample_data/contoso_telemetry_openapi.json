@@ -1,0 +1,78 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Contoso Enterprise Utility API",
+    "description": "Enterprise telemetry and operational health microservice for Contoso datacenter infrastructure.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.contoso-telemetry.com",
+      "description": "Production Contoso Datacenter Telemetry Gateway"
+    }
+  ],
+  "paths": {
+    "/api/telemetry/status": {
+      "get": {
+        "summary": "GetServerClusterStatus",
+        "description": "Retrieves real-time operational health, CPU load percentage, active node count, and region for an enterprise datacenter cluster by its cluster ID.",
+        "operationId": "GetServerClusterStatus",
+        "parameters": [
+          {
+            "name": "clusterId",
+            "in": "query",
+            "required": true,
+            "description": "The alphanumeric identifier of the datacenter cluster (e.g., CLUSTER-US-EAST-01, CLUSTER-EU-WEST-02).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful retrieval of cluster operational metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clusterId": {
+                      "type": "string",
+                      "description": "The queried cluster identifier."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Current health status: Healthy, Degraded, or Critical."
+                    },
+                    "cpuLoadPct": {
+                      "type": "number",
+                      "description": "Current average CPU utilization percentage (0 to 100)."
+                    },
+                    "activeNodes": {
+                      "type": "integer",
+                      "description": "Number of healthy online server nodes currently active in the cluster."
+                    },
+                    "datacenterLocation": {
+                      "type": "string",
+                      "description": "Geographic datacenter region hosting the cluster."
+                    },
+                    "lastCheckedUtc": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC timestamp of the telemetry reading."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cluster ID not found in inventory."
+          },
+          "500": {
+            "description": "Internal server telemetry service error."
+          }
+        }
+      }
+    }
+  }
+}

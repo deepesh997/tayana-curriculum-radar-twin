@@ -1,0 +1,7 @@
+EmployeeID,FullName,WorkEmail,Department,JobTitle,ManagerEmail,OnboardingStatus,PTO_Balance_Days,AssignedAssets
+EMP-8821,Sarah Jenkins,sjenkins@contoso.com,Engineering,Senior Cloud Architect,jdoe@contoso.com,Completed,18,HW-102;HW-103
+EMP-8822,David Kim,dkim@contoso.com,Sales,Enterprise Account Executive,mthompson@contoso.com,Completed,12,HW-101
+EMP-8823,Elena Rostova,erostova@contoso.com,Human Resources,People Operations Lead,cwhite@contoso.com,Completed,24,HW-101
+EMP-8824,Marcus Vance,mvance@contoso.com,Finance,Financial Controller,jdoe@contoso.com,Completed,15,HW-101
+EMP-9001,Priya Sharma,psharma@contoso.com,Engineering,AI Systems Engineer,sjenkins@contoso.com,Day 3 In-Progress,0,HW-102
+EMP-9002,Liam O'Connor,loconnor@contoso.com,Marketing,Content Strategist,mthompson@contoso.com,Pre-Boarding,0,Pending Shipment

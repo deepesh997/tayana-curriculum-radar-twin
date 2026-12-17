@@ -1,0 +1,599 @@
+=== PAGE 1 ===
+30 n8n Workflow Templates Mapped to the SAP Joule Studio and n8n Training
+Template details checked on the n8n.io workflow library and its public template data on 21 November 2026.
+PROVISIONAL MAPPING. The topic matches below use the course outline for the SAP Joule Studio and n8n courses (Knowledge Universe topics 6 to 13 and the Hands-on enterprise scenarios).
+It has not been confirmed that this outline is the training actually delivered to the associates, so every training match is provisional until the delivered syllabus is checked.
+Each template is a public community template from n8n.io. Each item name links to its template page. 27 are practical candidates for implementation after validation and 3 are building blocks
+(utility or error/audit patterns that support other workflows, which can be deployed). Five further templates that were study-only (RAG basics, MCP server, agent evaluation, a very large
+procurement orchestration, a multi-agent email system) are listed separately and are not counted in the 30.
+'Production-ready' is not claimed for any template. Template authors' descriptions are marketing-level; none of these templates was installed or run. The Controls column lists only what is visible in
+the template file itself. The Gaps column lists what must be added or validated before use with business data.
+Training outline used (provisional, delivery to associates not confirmed)
+ Knowledge Universe topic 6
+n8n workflow architecture for SAP orchestration
+Topic 7
+Exposing n8n workflows as Joule skills (webhook contracts, sub-workflows, MCP)
+Topic 8
+Enterprise n8n pipelines: data transformation, enrichment, multi-system sync
+Topic 9
+Grounding: knowledge graph, vector engine, RAG
+Topic 10
+Event-driven automation with event mesh and n8n
+Topic 11
+Human-in-the-loop governance, approval workflows, risk mitigation
+Topic 12
+Multi-agent collaboration, supervisor agents
+Topic 13
+Agent simulation, prompt evaluation, observability
+Hands-on scenarios
+AP, AR, procurement, supply chain, HCM, sales and service, platform operations agents
+Pre-deployment checklist (applies to every template)
+1. Run first in a sandbox or test tenant with sample data; never first against live SAP or customer data.
+2. Use dedicated least-privilege credentials stored in n8n credentials, not in node fields.
+3. Authenticate every webhook (secret, signature or IP restriction).
+4. Add idempotency or duplicate checks wherever a record is created or a message is sent.
+5. Keep a human approval step before financial postings, outbound customer email, access provisioning or supplier commitments.
+6. Set an error workflow on every production workflow and alert an owner.
+7. Define retries, timeouts and what happens to failed or unanswered items.
+8. Review what personal or confidential data is sent to AI model providers and approve it.
+9. Log who triggered what and keep logs with a defined retention period.
+10. Pin n8n and community-node versions and export workflows to version control.
+
+=== PAGE 2 ===
+11. Have an owner for each workflow and a documented rollback.
+Study-only templates (not counted in the 30)
+RAG Starter Template using Simple Vector Stores, Form trigger and OpenAI: Topic 9 (RAG basics). In-memory vector store, learning only.
+Build your own N8N workflows MCP server: Topic 7 (exposing workflows as tools). Needs hardening before real use.
+Evaluate tool usage accuracy in multi-agent AI workflows using evaluation nodes: Topic 13 (evaluation). Test method, not a business workflow.
+Orchestrate procurement risk workflows and approvals with OpenAI, Slack and ERP data: Topics 7 and 12. 77 nodes, better as design study.
+Build a multi-agent system with n8n, Qdrant, Gmail and OpenAI: Topic 12 (supervisor and sub-agents). Email agent needs approval controls.
+
+=== PAGE 3 ===
+1. Automated invoice processing with Telegram, GPT-4o, OCR and SAP integration
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Accounts Payable orchestration; Topic 6 (n8n for SAP orchestration)
+What it does
+Invoices sent to a Telegram bot are read with OCR, structured by an LLM, logged to Google Sheets and optionally posted to SAP Business One.
+Systems needed
+Google Sheets, HTTP/API calls, LLM chain, OpenAI, Structured output, Telegram
+Controls in template
+No error-trigger node in template; Wait or send-and-wait node(s): 1; Sticky-note documentation: 2
+Gaps to close
+Telegram is an informal intake channel; add sender allow-list, duplicate-invoice check and a posting approval step. SAP posting needs a sandbox company and a
+least-privilege Service Layer user. Add retries and an error workflow.
+Source
+Author raquelgiugliano (verified creator: Yes), published 2025-06-10, 31055 template views.
+https://n8n.io/workflows/4849-automated-invoice-processing-with-telegram-gpt-4o-ocr-and-sap-integration/
+2. Automated PDF invoice processing & approval flow using OpenAI and Google Sheets
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: AP Exception / invoice approval; Topic 11 (approval workflows)
+What it does
+Invoices arriving by email, Drive or form are extracted by an AI agent, logged in Sheets and sent through an approval step before filing.
+Systems needed
+AI agent, File extraction, Gmail, Google Drive, Google Sheets, OpenAI, Structured output, n8n Form
+Controls in template
+No error-trigger node in template; Wait or send-and-wait node(s): 1; Sticky-note documentation: 4
+Gaps to close
+Define approval thresholds and approver ownership. Add duplicate detection and extraction-confidence checks. Replace the Sheets log with a system of record if volumes
+grow.
+Source
+Author billy (verified creator: Yes), published 2025-05-28, 14357 template views.
+https://n8n.io/workflows/4452-automated-pdf-invoice-processing-and-approval-flow-using-openai-and-google-sheets/
+3. Track and approve expense receipts with Gmail, Google Gemini, Sheets and Slack
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: AP / Accounting Accruals support; Topic 11 (approvals and risk)
+What it does
+Receipt and invoice emails are read with Gemini, validated, logged to Sheets, flagged in Slack when over a limit and confirmed by email.
+Systems needed
+Gmail, Google Gemini, Google Sheets, Slack
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 5
+Gaps to close
+Set the expense limit and policy rules. Mailbox access scope must be limited. Add duplicate receipt check, PII handling for receipts and an error workflow.
+Source
+Author weblineindia (verified creator: Yes), published 2026-10-12, 3 template views.
+https://n8n.io/workflows/20785-track-and-approve-expense-receipts-with-gmail-google-gemini-sheets-and-slack/
+
+=== PAGE 4 ===
+4. Sync SAP Business One OData records with Google Sheets daily
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 6 and 8: n8n for SAP orchestration; data transformation and sync
+What it does
+Daily sync of SAP Business One Business Partners (OData Service Layer) into Google Sheets, handling SAP's page limit and upserting rows.
+Systems needed
+Google Sheets, HTTP/API calls
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 5
+Gaps to close
+Business Partner data is personal data: restrict the Sheet. Needs Service Layer credentials and a read-only SAP user. Add error notification and run-failure alerting. Confirm
+the SAP B1 version matches the endpoints used.
+Source
+Author taseeb17 (verified creator: Yes), published 2026-06-17, 82 template views.
+https://n8n.io/workflows/16468-sync-sap-business-one-odata-records-with-google-sheets-daily/
+5. Send SAP Business One order and invoice alerts via WhatsApp Cloud API
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 10: event-driven automation; Hands-on: Sales order / AR support
+What it does
+Polls SAP Business One every 15 minutes for updated Sales Orders and AR Invoices and sends WhatsApp alerts, with a Data Table timestamp to avoid duplicates.
+Systems needed
+HTTP/API calls, n8n Data Tables
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 6
+Gaps to close
+Polling, not true events. Needs WhatsApp Cloud API approved templates and opted-in recipients. Add failure alerting and a replay plan for missed windows.
+Source
+Author taseeb17 (verified creator: Yes), published 2026-06-24, 122 template views.
+https://n8n.io/workflows/16589-send-sap-business-one-order-and-invoice-alerts-via-whatsapp-cloud-api/
+6. Automating SAP B1 journal entries using JSON, Google Sheets, and GPT-4o
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 6 and 8: SAP orchestration; data transformation
+What it does
+Creates SAP Business One journal entries from JSON (webhook) or Google Sheets input, with GPT-4o used to shape the data.
+Systems needed
+Google Sheets, HTTP/API calls, OpenAI, Webhook
+Controls in template
+No error-trigger node in template; Continue-on-error set on 3 node(s); Sticky-note documentation: 4
+Gaps to close
+Financial postings: add authentication on the webhook, schema validation, balanced-entry check, idempotency key and an approval step. Test only in a SAP sandbox
+company first.
+Source
+Author raquelgiugliano (verified creator: Yes), published 2025-06-26, 520 template views.
+https://n8n.io/workflows/5378-automating-sap-b1-journal-entries-using-json-google-sheets-and-gpt-4o/
+
+=== PAGE 5 ===
+7. Flexible currency rate uploads for SAP B1 with AI validation & multiple sources
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 8: data transformation, enrichment and multi-system sync
+What it does
+Uploads currency exchange rates into SAP Business One from JSON, SQL Server, Google Sheets or manual input, with AI validation and logging.
+Systems needed
+Google Sheets, HTTP/API calls, OpenAI, SQL Server, Webhook
+Controls in template
+No error-trigger node in template; Continue-on-error set on 4 node(s); Sticky-note documentation: 0
+Gaps to close
+Rates feed financial postings: define the approved rate source, tolerance limits and who can trigger the webhook. Needs SQL Server and OpenAI credentials only if those
+branches are kept.
+Source
+Author raquelgiugliano (verified creator: Yes), published 2025-06-14, 2271 template views.
+https://n8n.io/workflows/4931-flexible-currency-rate-uploads-for-sap-b1-with-ai-validation-and-multiple-sources/
+8. Sap service layer login
+Use category
+Building block (supports other workflows)
+Training match
+(provisional)
+Topic 6 and 7: reusable sub-workflow for SAP calls
+What it does
+Minimal utility that logs in to the SAP Business One Service Layer and returns the session ID, usable as a shared sub-workflow.
+Systems needed
+HTTP/API calls
+Controls in template
+No error-trigger node in template; Continue-on-error set on 1 node(s); Sticky-note documentation: 0
+Gaps to close
+Utility only. Store credentials in n8n credentials, never in node fields. Add session reuse and expiry handling, and avoid logging the session ID.
+Source
+Author raquelgiugliano (verified creator: Yes), published 2025-06-14, 3172 template views. https://n8n.io/workflows/4932-sap-service-layer-login/
+9. Generate and email daily AI-powered HR changes digest from SAP SuccessFactors EC with GPT-4o-mini and Gmail
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Employee data integration (HCM / SuccessFactors)
+What it does
+Daily digest of employee-record changes pulled from SAP SuccessFactors Employee Central, summarised by AI and emailed.
+Systems needed
+Gmail, HTTP/API calls
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 8
+Gaps to close
+HR data is sensitive: restrict recipients, review what is sent to the LLM provider and confirm data-processing approval. Needs an OData API user with limited scope. Add
+failure alerting.
+Source
+Author chris27 (verified creator: Yes), published 2026-05-02, 189 template views.
+https://n8n.io/workflows/15439-generate-and-email-daily-ai-powered-hr-changes-digest-from-sap-successfactors-ec-with-gpt-4o-mini-and-gmail/
+
+=== PAGE 6 ===
+10. Send overdue invoice reminders and aging reports from Google Sheets with Gmail
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Accounts Receivable and DSO insight
+What it does
+Weekday run that reads open invoices from Google Sheets, sends staged overdue reminders or escalations by Gmail and a weekly ageing report, logging each reminder.
+Systems needed
+Gmail, Google Sheets
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 4
+Gaps to close
+Customer emails go out automatically: add a test mode, approval for escalation emails and a suppression list. Sheets must be the controlled source of truth. Add error
+alerting.
+Source
+Author cohenistleo (verified creator: No), published 2026-09-29, 51 template views.
+https://n8n.io/workflows/20173-send-overdue-invoice-reminders-and-aging-reports-from-google-sheets-with-gmail/
+11. Send tiered overdue invoice reminders with Xero, Gmail, Slack, and Google Sheets
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Accounts Receivable orchestration; DSO insight
+What it does
+Daily pull of unpaid invoices from Xero, tiered Gmail reminders and Slack alerts, with a Sheets log to prevent duplicate follow-ups.
+Systems needed
+Gmail, Google Sheets, Slack, Xero
+Controls in template
+No error-trigger node in template; Continue-on-error set on 1 node(s); Sticky-note documentation: 7
+Gaps to close
+Needs Xero OAuth with read scope. Run in dry-run first because it emails customers. Confirm tiers and tone with finance.
+Source
+Author intuz (verified creator: Yes), published 2026-09-28, 8 template views.
+https://n8n.io/workflows/20015-send-tiered-overdue-invoice-reminders-with-xero-gmail-slack-and-google-sheets/
+12. Route purchase order approvals and budget alerts with Gmail, Slack and Sheets
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Commercial procurement request; Topic 11 (approvals)
+What it does
+Purchase order requests arrive by webhook, are validated, routed by spend tier to an approver by Gmail, checked against department budgets in Sheets, with Slack budget
+warnings.
+Systems needed
+Gmail, Google Sheets, Slack, Webhook
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 4
+Gaps to close
+Secure the webhook (shared secret or signature). Approver mapping and budgets must be owned by finance. Add error workflow and a way to expire unanswered approvals.
+Source
+Author itechnotion (verified creator: Yes), published 2026-06-16, 43 template views.
+https://n8n.io/workflows/16404-route-purchase-order-approvals-and-budget-alerts-with-gmail-slack-and-sheets/
+
+=== PAGE 7 ===
+13. Run procurement approvals with Google Sheets, Gmail, Google Docs, and Slack
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Commercial procurement request; Topic 11 (multi-level approval)
+What it does
+Form-based purchase requests go through vendor, budget and duplicate checks, L1 to L3 approvals by amount, then a purchase order document and audit trail in Sheets.
+Systems needed
+Gmail, Google Docs, Google Sheets, Slack, Webhook, n8n Form
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 6
+Gaps to close
+Large template (38 nodes): read every node before use. Confirm approval limits and delegation rules. Sheets audit trail is editable, so protect it. Add error workflow.
+Source
+Author ali-abdullahx1 (verified creator: Yes), published 2026-10-24, 22 template views.
+https://n8n.io/workflows/21653-run-procurement-approvals-with-google-sheets-gmail-google-docs-and-slack/
+14. Run multi-agent procurement approvals with Anthropic Claude, Slack and Postgres
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 12: multi-agent collaboration; Hands-on: procurement agents
+What it does
+Procurement request by webhook; Claude agents plan, negotiate, validate and decide on supplier offers; Slack escalation; offers and decisions stored in Postgres.
+Systems needed
+HTTP/API calls, Postgres, Slack, Webhook
+Controls in template
+No error-trigger node in template; Continue-on-error set on 6 node(s); Wait or send-and-wait node(s): 1; Sticky-note documentation: 5
+Gaps to close
+Agents influence spend decisions: keep a human approval for any commitment and set hard limits outside the prompts. Needs Anthropic key, Postgres and Slack. Test with
+sample offers before any real supplier data.
+Source
+Author oneclick-ai (verified creator: Yes), published 2026-09-29, 31 template views.
+https://n8n.io/workflows/20121-run-multi-agent-procurement-approvals-with-anthropic-claude-slack-and-postgres/
+15. Automate purchase order form submissions from Outlook Excel attachments with AI
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Central purchase contract / PO intake
+What it does
+Reads purchase order forms attached to Outlook emails as Excel, extracts structured data with AI and outputs it.
+Systems needed
+File extraction, Information extractor, Microsoft Outlook, OpenAI
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 6
+Gaps to close
+Output step is a starting point: connect to the ERP or a staging table and add validation, duplicate check and human review of extractions. Needs Outlook OAuth and OpenAI.
+Source
+Author jimleuk (verified creator: Yes), published 2025-04-14, 4342 template views.
+https://n8n.io/workflows/3545-automate-purchase-order-form-submissions-from-outlook-excel-attachments-with-ai/
+
+=== PAGE 8 ===
+16. Forecast inventory and route purchase orders with Google Sheets, OpenAI, Telegram, Slack, and Gmail
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Cycle count / inventory and component availability
+What it does
+Daily SKU demand forecast from Sheets data, AI-drafted PO justification, Telegram review for critical items, Slack alerts and Gmail, with decisions written back to Sheets.
+Systems needed
+Gmail, Google Sheets, OpenAI, Slack, Telegram
+Controls in template
+Error trigger node present; Sticky-note documentation: 8
+Gaps to close
+Forecast logic is simple and must be validated against real demand. Keep the human review step. Needs Telegram bot, Slack, Gmail, OpenAI. Includes an error trigger;
+confirm where it notifies.
+Source
+Author rahul08 (verified creator: Yes), published 2026-07-31, 57 template views.
+https://n8n.io/workflows/17683-forecast-inventory-and-route-purchase-orders-with-google-sheets-openai-telegram-slack-and-gmail/
+17. Track purchase order delivery status and amount variances with GoHighLevel
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 10: event-driven automation; Hands-on: Delivery status and variance
+What it does
+Receives Purchase Order update webhooks from GoHighLevel, calculates delivery status and amount variance and writes results back with an alert.
+Systems needed
+HTTP/API calls, Webhook
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 5
+Gaps to close
+Tied to GoHighLevel custom objects: replicating the idea for SAP needs a different source system. Secure the webhook and add error alerting.
+Source
+Author rahul08 (verified creator: Yes), published 2026-09-02, 16 template views.
+https://n8n.io/workflows/19083-track-purchase-order-delivery-status-and-amount-variances-with-gohighlevel/
+18. Monitor vendor compliance documents and expiries with Google Drive, OpenAI, Sheets, Gmail, and Slack
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Contract leakage / vendor compliance; Topic 11 (governance)
+What it does
+Watches a Drive folder for vendor compliance PDFs, classifies and extracts fields with OpenAI, tracks expiry in Sheets, flags uncertain items in Slack and sends daily
+compliance emails.
+Systems needed
+File extraction, Gmail, Google Drive, Google Sheets, Information extractor, OpenAI, Slack
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 12
+Gaps to close
+Extraction accuracy must be sampled. Vendor documents may be confidential: review what is sent to the LLM provider. Large template (38 nodes).
+Source
+Author javediqbal (verified creator: Yes), published 2026-10-02, 2 template views.
+https://n8n.io/workflows/20324-monitor-vendor-compliance-documents-and-expiries-with-google-drive-openai-sheets-gmail-and-slack/
+
+=== PAGE 9 ===
+19. Process store webhook orders with supplier, shipping, CRM and ERP APIs
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 10 and 8: event-driven, multi-system sync (ERP APIs)
+What it does
+Paid-order webhooks are signature-verified, supplier stock is checked, then the order routes through supplier purchasing, shipping, customer email, CRM and ERP inventory
+updates.
+Systems needed
+HTTP/API calls, Webhook
+Controls in template
+Error trigger node present; Retry-on-fail set on 3 node(s); Sticky-note documentation: 2
+Gaps to close
+Closest template to production controls here (signature check, retries, error trigger) but all endpoints are generic HTTP calls to be mapped to your systems. Add idempotency
+keys and test in sandboxes only.
+Source
+Author hamza-finamatik (verified creator: No), published 2026-09-10, 31 template views.
+https://n8n.io/workflows/19447-process-store-webhook-orders-with-supplier-shipping-crm-and-erp-apis/
+20. Orchestrate employee onboarding via webhook across HR, IAM, IT and SaaS
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 6 and 7: orchestration across systems; Hands-on: HCM
+What it does
+New-hire POST triggers sequential calls to HR, identity, IT provisioning and SaaS APIs, then returns a consolidated status.
+Systems needed
+HTTP/API calls, Webhook, Webhook response
+Controls in template
+No error-trigger node in template; Continue-on-error set on 4 node(s); Wait or send-and-wait node(s): 4; Sticky-note documentation: 4
+Gaps to close
+Provisioning access is high risk: authenticate the webhook, require approval from HR/manager, and add rollback for partial failures. All APIs are generic HTTP calls to be
+mapped.
+Source
+Author oneclick-ai (verified creator: Yes), published 2026-10-07, 23 template views.
+https://n8n.io/workflows/20584-orchestrate-employee-onboarding-via-webhook-across-hr-iam-it-and-saas/
+21. Automate support ticket triage and resolution with JIRA and AI
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Case management orchestration (Service)
+What it does
+Scheduled run triages new Jira tickets with an LLM, classifies and drafts resolution, with duplicate removal.
+Systems needed
+Duplicate removal, Jira, LLM chain, OpenAI, Structured output
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 5
+Gaps to close
+Define categories and escalation. Review any automatic ticket updates before enabling write actions. Add error workflow.
+Source
+Author jimleuk (verified creator: Yes), published 2025-05-05, 9879 template views.
+https://n8n.io/workflows/3868-automate-support-ticket-triage-and-resolution-with-jira-and-ai/
+
+=== PAGE 10 ===
+22. Answer multi-channel support queries with OpenAI RAG and Supabase
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 9: grounding with RAG; Hands-on: Case management
+What it does
+Answers customer questions on email, chat, WhatsApp, Slack and Discord from your documentation via a Supabase vector store, escalating ungrounded or negative cases
+to a human.
+Systems needed
+AI agent, Discord, Document loader, Duplicate removal, Google Sheets, IMAP email, LLM chain, OpenAI, OpenAI embeddings, Postgres, SMTP email, Slack, Webhook,
+Webhook response, WhatsApp, slackTrigger, supabase, textSplitterRecursiveCharacterTextSplitter, vectorStoreSupabase, whatsApp, zendesk
+Controls in template
+Error trigger node present; Continue-on-error set on 3 node(s); Retry-on-fail set on 18 node(s); Sticky-note documentation: 14
+Gaps to close
+Large (91 nodes) with retries and an error trigger. Needs your own knowledge base, Supabase/Postgres and several channel credentials. Test answer accuracy and privacy
+of customer messages before use.
+Source
+Author tuguidragos (verified creator: Yes), published 2025-12-15, 9622 template views.
+https://n8n.io/workflows/11807-answer-multi-channel-support-queries-with-openai-rag-and-supabase/
+23. Error handling system with PostgreSQL logging and rate-limited notifications
+Use category
+Building block (supports other workflows)
+Training match
+(provisional)
+Topic 13: observability; error handling pattern
+What it does
+Central error workflow that logs errors to PostgreSQL and rate-limits email and Pushover notifications to avoid floods.
+Systems needed
+Postgres, Pushover, SMTP email
+Controls in template
+Error trigger node present; Continue-on-error set on 1 node(s); Sub-workflow/tool calls: 1; Sticky-note documentation: 3
+Gaps to close
+Needs Postgres and notification channels. Attach it as the error workflow on each production workflow; it does nothing by itself.
+Source
+Author frkr (verified creator: Yes), published 2025-05-05, 764 template views.
+https://n8n.io/workflows/3882-error-handling-system-with-postgresql-logging-and-rate-limited-notifications/
+24. Log errors and audit events with n8n Data Tables
+Use category
+Building block (supports other workflows)
+Training match
+(provisional)
+Topic 13: observability and audit logging
+What it does
+Reusable pattern that writes error and audit events to two n8n Data Tables for use across workflows.
+Systems needed
+n8n Data Tables
+Controls in template
+Error trigger node present; Sticky-note documentation: 5
+Gaps to close
+Data Tables availability depends on the n8n version. Define retention and who can read logs. Attach to each workflow.
+Source
+Author vvrr22042026 (verified creator: Yes), published 2026-04-28, 97 template views. https://n8n.io/workflows/15347-log-errors-and-audit-events-with-n8n-data-tables/
+
+=== PAGE 11 ===
+25. A very simple "Human in the Loop" email response system using AI and IMAP
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Topic 11: human-in-the-loop governance
+What it does
+Incoming emails are summarised, an AI reply is drafted and a human approves it before it is sent.
+Systems needed
+AI agent, IMAP email, Markdown, OpenAI, SMTP email, Summarisation
+Controls in template
+No error-trigger node in template; Wait or send-and-wait node(s): 1; Sticky-note documentation: 6
+Gaps to close
+Needs IMAP/SMTP and OpenAI. Define who approves and what happens to unanswered drafts. Good base for any approval-gated workflow.
+Source
+Author n3witalia (verified creator: Yes), published 2025-02-14, 40523 template views.
+https://n8n.io/workflows/2907-a-very-simple-human-in-the-loop-email-response-system-using-ai-and-imap/
+26. Approve employee expense receipts with Gmail, Google Sheets, and OpenAI
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: AP / Accounting Accruals; Topic 11 (approvals)
+What it does
+Expense receipts emailed to Gmail are extracted with OpenAI, checked against rules and history in Sheets, routed for manager or finance approval, with a weekly payout run.
+Systems needed
+File extraction, Gmail, Google Sheets, HTTP/API calls, Information extractor, OpenAI
+Controls in template
+Error trigger node present; Continue-on-error set on 1 node(s); Sticky-note documentation: 18
+Gaps to close
+Includes a payout step: keep it disabled until finance signs off on rules and limits. Duplicate and fraud checks need validation with real data. Large (67 nodes): read every
+node. Receipts contain personal data.
+Source
+Author lucatito94 (verified creator: Yes), published 2026-09-28, 12 template views.
+https://n8n.io/workflows/20104-approve-employee-expense-receipts-with-gmail-google-sheets-and-openai/
+27. Extract purchase order line items from PDFs with easybits and Google Sheets
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Central purchase contract / PO intake
+What it does
+Purchase order PDFs uploaded through an n8n form are extracted (header fields and line items) with the easybits Extractor and written one row per article to Google Sheets,
+with a completeness summary.
+Systems needed
+Google Sheets, easybitsExtractor, form, n8n Form
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 9
+Gaps to close
+Depends on a third-party extraction service and its plan limits. Sample extraction accuracy on your own PO layouts before use. Sheets is a staging area, not an ERP posting.
+Source
+Author easybits (verified creator: Yes), published 2026-07-01, 14 template views.
+https://n8n.io/workflows/16775-extract-purchase-order-line-items-from-pdfs-with-easybits-and-google-sheets/
+
+=== PAGE 12 ===
+28. Orchestrate employee onboarding with Google Sheets, Drive, Jira, Gmail, and Slack
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Employee data integration (HCM); Topic 6 (orchestration)
+What it does
+New-hire details arrive by webhook, are logged to Sheets, an onboarding folder is created in Drive, Jira work items opened and the employee and teams notified by Gmail
+and Slack.
+Systems needed
+Gmail, Google Drive, Google Sheets, Jira, Slack, Webhook
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 8
+Gaps to close
+Authenticate the webhook. HR data is sensitive: restrict Sheet and Drive access. Add duplicate-hire check and error alerting.
+Source
+Author weblineindia (verified creator: Yes), published 2026-05-27, 100 template views.
+https://n8n.io/workflows/15975-orchestrate-employee-onboarding-with-google-sheets-drive-jira-gmail-and-slack/
+29. Send weekly AR ageing reports with Invoice Ninja, PDFMint and Gmail
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Accounts Receivable and DSO insight
+What it does
+Every Monday pulls active invoices from Invoice Ninja, builds an AR ageing summary PDF with PDFMint and emails it.
+Systems needed
+Gmail, invoiceNinja, pdfMint
+Controls in template
+No error-trigger node in template; Sticky-note documentation: 8
+Gaps to close
+Needs Invoice Ninja and PDFMint accounts (free-plan limits apply). Read-only reporting, so lower risk. Confirm the recipient list and add error alerting.
+Source
+Author fstandhartinger (verified creator: Yes), published 2026-09-03, 30 template views.
+https://n8n.io/workflows/19112-send-weekly-ar-ageing-reports-with-invoice-ninja-pdfmint-and-gmail/
+30. Route equipment requests to Procurement with manager approval via Gmail
+Use category
+Practical candidate (after validation)
+Training match
+(provisional)
+Hands-on: Commercial procurement request; Topic 11 (manager approval)
+What it does
+Employees submit equipment requests through a form; the workflow validates the employee in MySQL, finds the manager, requests approval by Gmail and routes approved
+requests to Procurement.
+Systems needed
+Gmail, LLM chain, OpenAI, Structured output, form, mySql, n8n Form
+Controls in template
+No error-trigger node in template; Wait or send-and-wait node(s): 1; Sticky-note documentation: 25
+Gaps to close
+Requires an employee table in MySQL matching the template schema. Define behaviour when no manager exists or approval is not answered. Review what is sent to
+OpenAI.
+Source
+Author gabrielhmsantos (verified creator: Yes), published 2025-09-18, 721 template views.
+https://n8n.io/workflows/8728-route-equipment-requests-to-procurement-with-manager-approval-via-gmail/

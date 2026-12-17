@@ -1,0 +1,316 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "DailyUsageScheduler": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "startTime": "2026-10-16T04:30:00Z"
+          },
+          "metadata": {
+            "operationMetadataId": "3f632dda-8082-40e0-8c24-da071fa372ab"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "FetchActiveSubscriptions": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "be963bb6-d696-4684-9e29-da300195123f"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crd6a_saassubscriptions",
+              "$filter": "crd6a_subscriptionid ne null"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          }
+        },
+        "ProcessSubscriptionUsage": {
+          "foreach": "@outputs('FetchActiveSubscriptions')?['body/value']",
+          "actions": {
+            "QueryUsageMetricsAPI": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "3dbd40ca-413a-4dc9-b856-cc39b26daf2d"
+              },
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "https://jsonplaceholder.typicode.com/todos/1"
+              }
+            },
+            "ParseAPIUsageResponse": {
+              "runAfter": {
+                "QueryUsageMetricsAPI": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "0259e4e8-7155-48b6-adbc-c6c205686f35"
+              },
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@body('QueryUsageMetricsAPI')",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "completed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "ExtractCurrentUsage": {
+              "runAfter": {
+                "ParseAPIUsageResponse": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "911ad8dd-1713-44b1-a7e3-4ee1783819ac"
+              },
+              "type": "Compose",
+              "inputs": "@mul(int(body('ParseAPIUsageResponse')?['id']), 12500)"
+            },
+            "EvaluateUsageOverage": {
+              "actions": {
+                "MarkOverageStatus": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "89785af1-c5cd-4a2d-9607-8d17b6e0f4e3"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crd6a_saassubscriptions",
+                      "recordId": "@items('ProcessSubscriptionUsage')?['crd6a_saassubscriptionid']",
+                      "item/crd6a_billingstatus": 878550001,
+                      "item/crd6a_currentusage": "@outputs('ExtractCurrentUsage')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "RegisterOverageAudit": {
+                  "runAfter": {
+                    "MarkOverageStatus": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "ffbd46b7-56d9-4a2d-ad53-a6a8d7dd9b53"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crd6a_usageoverageaudits",
+                      "item/crd6a_overageamount": "@sub(outputs('ExtractCurrentUsage'), int(items('ProcessSubscriptionUsage')?['crd6a_usagelimit']))",
+                      "item/crd6a_subscriptionid": "@items('ProcessSubscriptionUsage')?['crd6a_subscriptionid']",
+                      "item/crd6a_warningsentdate": "@utcNow()"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "SendOverageAlertEmail": {
+                  "runAfter": {
+                    "RegisterOverageAudit": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "a719dbaa-a771-41d3-8b14-7dd7146fcd88"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@outputs('MarkOverageStatus')?['body/crd6a_customeremail']",
+                      "emailMessage/Subject": "URGENT: SaaS Plan Overage Alert - Subscription @{items('ProcessSubscriptionUsage')?['crd6a_subscriptionid']}",
+                      "emailMessage/Body": "<p>Your account usage has reached @{outputs('ExtractCurrentUsage')} units, exceeding your plan limit of @{items('ProcessSubscriptionUsage')?['crd6a_usagelimit']}. Overage rates will apply</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "ExtractCurrentUsage": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "UpdateCurrentUsageNormal": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "e6946442-c249-4adc-9baf-675a0363897e"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "UpdateOnlyRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "crd6a_saassubscriptions",
+                        "recordId": "@items('ProcessSubscriptionUsage')?['crd6a_saassubscriptionid']",
+                        "item/crd6a_billingstatus": 878550000,
+                        "item/crd6a_currentusage": "@outputs('ExtractCurrentUsage')"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "greater": [
+                  "@outputs('ExtractCurrentUsage')",
+                  "@int(items('ProcessSubscriptionUsage')?['crd6a_usagelimit'])"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "37c823be-0971-4d8e-8775-6c99bb27286c"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "FetchActiveSubscriptions": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "63b75228-ab9c-4acd-a88f-50f2925100e3"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 20
+            }
+          }
+        },
+        "Catch_Exception_Scope": {
+          "actions": {
+            "LogPipelineException": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "409048c8-6066-4269-9149-20ef98ddd61e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/SaaS",
+                  "name": "usage_check_failures.txt",
+                  "body": "@concat('Usage Check Crash - Date: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "ProcessSubscriptionUsage": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "69505a48-8ff4-4913-911d-da14667444a2"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

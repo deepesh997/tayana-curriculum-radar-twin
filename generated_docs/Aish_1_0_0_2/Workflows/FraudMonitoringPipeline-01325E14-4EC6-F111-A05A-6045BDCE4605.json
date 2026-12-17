@@ -1,0 +1,427 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "a23d415d-7148-42e1-8eb6-5674dfc690d8"
+          },
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "TransactionID": {
+                  "type": "string"
+                },
+                "CardNumber": {
+                  "type": "string"
+                },
+                "Amount": {
+                  "type": "number"
+                },
+                "CountryCode": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "TransactionID",
+                "CardNumber",
+                "Amount",
+                "CountryCode"
+              ]
+            },
+            "triggerAuthenticationType": "All"
+          }
+        }
+      },
+      "actions": {
+        "ParseTransactionJSON": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "5f429232-4611-4ea1-8c27-5ea56c6d4cf7"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "TransactionID": {
+                  "type": "string"
+                },
+                "CardNumber": {
+                  "type": "string"
+                },
+                "Amount": {
+                  "type": "integer"
+                },
+                "CountryCode": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "QueryRiskProfile": {
+          "runAfter": {
+            "ParseTransactionJSON": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "424228a2-3d05-43e3-a68f-b81d7a1e2183"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crd6a_fraudriskprofiles",
+              "$filter": "crd6a_cardnumber eq '@{body('ParseTransactionJSON')?['CardNumber']}'"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "GetProfileRow": {
+          "runAfter": {
+            "QueryRiskProfile": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5accdf9c-0975-4f90-abe8-7371172b80b1"
+          },
+          "type": "Compose",
+          "inputs": "@first(outputs('QueryRiskProfile')?['body/value'])"
+        },
+        "EvaluateLocationMismatch": {
+          "runAfter": {
+            "GetProfileRow": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4ec3f02f-5877-46c3-b1d1-58e6eb527ae5"
+          },
+          "type": "Compose",
+          "inputs": "@not(equals(body('ParseTransactionJSON')?['CountryCode'],\r\noutputs('GetProfileRow')?['CountryCode']))"
+        },
+        "EvaluateLimitBreach": {
+          "runAfter": {
+            "EvaluateLocationMismatch": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8a0234c8-16bf-4961-b381-2121222458cf"
+          },
+          "type": "Compose",
+          "inputs": "@greater(body('ParseTransactionJSON')?['Amount'], float(coalesce(outputs('GetProfileRow')?['crd6a_dailyamountlimit'], outputs('GetProfileRow')?['crd6a_dailyamountlimit'], 0)))"
+        },
+        "EvaluateRiskScore": {
+          "runAfter": {
+            "EvaluateLimitBreach": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e7fc04d5-9580-4786-b734-f35c5e5d56a1"
+          },
+          "type": "Compose",
+          "inputs": "@greater(int(coalesce(outputs('GetProfileRow')?['RiskScore'], 0)), 80)"
+        },
+        "CheckFraudRiskRules": {
+          "actions": {
+            "LogDeclinedTransaction": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "fa14cbf9-9e9d-4f7d-82f3-8e1dfc7e278e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crd6a_transactionledgers",
+                  "item/crd6a_flaggedreason": "@if(outputs('EvaluateLocationMismatch'), 'Location Mismatch',\r\nif(outputs('EvaluateLimitBreach'), 'Limit Breach', 'High Profile Risk'))"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Apply_to_each": {
+              "foreach": "@outputs('QueryRiskProfile')?['body/value']",
+              "actions": {
+                "RegisterFraudAudit": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "29572d6e-a164-4f2f-b387-14cbfdf99b9a"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crd6a_fraudalertlogs",
+                      "item/crd6a_auditstatus": 878550001,
+                      "item/crd6a_riskfactorscore": "@items('Apply_to_each')?['crd6a_riskscore']",
+                      "item/crd6a_transactionid": "@body('ParseTransactionJSON')?['TransactionID']",
+                      "item/crd6a_triggeredrules": "@outputs('LogDeclinedTransaction')?['body/crd6a_flaggedreason']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "LogDeclinedTransaction": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "05e052df-0b25-4156-b644-96d44e01f307"
+              },
+              "type": "Foreach"
+            },
+            "Apply_to_each_2": {
+              "foreach": "@outputs('QueryRiskProfile')?['body/value']",
+              "actions": {
+                "SendCardBlockedEmail": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "7086a0d2-7dee-422a-810f-a3ea7bd0c124"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@items('Apply_to_each_2')?['crd6a_customeremail']",
+                      "emailMessage/Subject": " URGENT: Transaction Declined & Card Blocked - ID @{body('ParseTransactionJSON')?['TransactionID']}.",
+                      "emailMessage/Body": "<p>&nbsp;We detected suspicious activity on your card. Transaction for @{body('ParseTransactionJSON')?['Amount']} in @{body('ParseTransactionJSON')?['CountryCode']} was declined. We have blocked your card.</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "Apply_to_each": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b642fc29-a70f-4f68-8ccd-0bf18e6d3cdd"
+              },
+              "type": "Foreach"
+            },
+            "Post_message_in_a_chat_or_channel": {
+              "runAfter": {
+                "Apply_to_each_2": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "da8f1ee1-8806-4d6f-a9a8-335013cb74dd"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                },
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "aishwarya.s@tayanasolutions.com;",
+                  "body/messageBody": "<p>FRAUD ALERT: Card @{body('ParseTransactionJSON')?['CardNumber']} declined. Reason: @{if(outputs('EvaluateLocationMismatch'), 'Location Mismatch', if(outputs('EvaluateLimitBreach'), 'Limit Breach', 'High Profile Risk'))}. Amount: @{body('ParseTransactionJSON')?['Amount']}.</p>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "EvaluateRiskScore": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "LogApprovedTransaction": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "10c24483-e996-4453-87a5-dfa6ac390f33"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "crd6a_transactionledgers",
+                    "item/crd6a_flaggedreason": "None",
+                    "item/crd6a_transactionstatus": 878550000
+                  },
+                  "authentication": "@parameters('$authentication')"
+                }
+              },
+              "Apply_to_each_3": {
+                "foreach": "@outputs('QueryRiskProfile')?['body/value']",
+                "actions": {
+                  "RegisterApprovedAudit": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "9da9eb1c-4af8-4329-be0b-074bb9457d21"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "crd6a_fraudalertlogs",
+                        "item/crd6a_auditstatus": 878550000,
+                        "item/crd6a_riskfactorscore": "@items('Apply_to_each_3')?['crd6a_riskscore']",
+                        "item/crd6a_transactionid": "@body('ParseTransactionJSON')?['TransactionID']",
+                        "item/crd6a_triggeredrules": "None"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  }
+                },
+                "runAfter": {
+                  "LogApprovedTransaction": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "05a84319-c8b4-44f2-8c1f-76b7c4a1e8e2"
+                },
+                "type": "Foreach"
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@or(or(outputs('EvaluateLocationMismatch'), outputs('EvaluateLimitBreach')),\r\noutputs('EvaluateRiskScore'))",
+              true
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a1ce2c71-d964-4933-be2f-afc380f0bcf6"
+          },
+          "type": "If"
+        },
+        "Catch_Exception_Scope": {
+          "actions": {
+            "LogPipelineException": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "628ca6b3-99ac-4c62-8564-a9bca72312e2"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Fraud logs",
+                  "name": "fraud_failures.txt",
+                  "body": "@concat('Fraud Check Error - Transaction: ', body('ParseTransactionJSON')?['TransactionID'], ' - Timestamp: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CheckFraudRiskRules": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f928b126-99ca-4801-ad25-73cae3c5c965"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

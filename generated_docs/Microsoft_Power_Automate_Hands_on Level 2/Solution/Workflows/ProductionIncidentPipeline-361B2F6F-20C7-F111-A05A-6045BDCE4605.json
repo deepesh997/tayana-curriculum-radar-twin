@@ -1,0 +1,427 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "triggerAuthenticationType": "All",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "IncidentID": {
+                  "type": "string"
+                },
+                "Source": {
+                  "type": "string"
+                },
+                "Severity": {
+                  "type": "string"
+                },
+                "Description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "IncidentID",
+                "Source",
+                "Severity",
+                "Description"
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "df882e2a-2b83-4665-8edd-6d058d5230c2"
+          }
+        }
+      },
+      "actions": {
+        "ParseIncidentJSON": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "IncidentID": {
+                  "type": "string"
+                },
+                "Source": {
+                  "type": "string"
+                },
+                "Severity": {
+                  "type": "string"
+                },
+                "Description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "6acfef74-3b07-485b-a275-04d00a182884"
+          }
+        },
+        "CreateDataverseTicket": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_productionincidents",
+              "item/crd6a_assignedengineer": "Unassigned",
+              "item/crd6a_description": "@body('ParseIncidentJSON')?['Description']",
+              "item/crd6a_incidentid": "@body('ParseIncidentJSON')?['IncidentID']",
+              "item/crd6a_incidentstatus": 878550004,
+              "item/crd6a_severity": 878550000,
+              "item/crd6a_source": "@body('ParseIncidentJSON')?['Source']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "ParseIncidentJSON": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ed438a3a-be39-45ad-9378-16fb15443713"
+          }
+        },
+        "ClassifySeverity": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('ParseIncidentJSON')?['Severity']",
+                  "Critical"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "AssignCriticalEngineer": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_productionincidents",
+                  "recordId": "@outputs('CreateDataverseTicket')?['body/crd6a_productionincidentid']",
+                  "item/crd6a_assignedengineer": "On-Call Lead"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            },
+            "Post_message_in_a_chat_or_channel_1": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "aishwarya.s@tayanasolutions.com",
+                  "body/messageBody": "<p class=\"editor-paragraph\">CRITICAL OUTAGE DETECTED: Ticket @{body('ParseIncidentJSON')?['IncidentID']} is assigned to On-Call Lead. SLA timer initiated.</p>"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "connectionName": "shared_teams"
+                }
+              },
+              "runAfter": {
+                "AssignCriticalEngineer": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "StartSLATimer": {
+              "type": "Wait",
+              "inputs": {
+                "interval": {
+                  "count": 30,
+                  "unit": "Second"
+                }
+              },
+              "runAfter": {
+                "Post_message_in_a_chat_or_channel_1": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "CheckTicketResolutionState": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_productionincidents",
+                  "recordId": "@outputs('CreateDataverseTicket')?['body/crd6a_productionincidentid']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "StartSLATimer": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "EvaluateResolutionState": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('CheckTicketResolutionState')?['body/crd6a_incidentstatus']",
+                      "New"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "MarkIncidentEscalated": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_productionincidents",
+                      "recordId": "@outputs('CreateDataverseTicket')?['body/crd6a_productionincidentid']",
+                      "item/crd6a_incidentstatus": 878550003
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                },
+                "RegisterEscalationAudit": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "crd6a_incidentescalationaudits",
+                      "item/crd6a_actiontimestamp": "@utcNow()",
+                      "item/crd6a_assignedmanager": "Operations Lead",
+                      "item/crd6a_escalationstatus": 878550001,
+                      "item/crd6a_incidentid": "@body('ParseIncidentJSON')?['IncidentID']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  },
+                  "runAfter": {
+                    "MarkIncidentEscalated": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "EscalateToManagement": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "emailMessage/To": "aishwarya.s@tayanasolutions.com",
+                      "emailMessage/Subject": "CRITICAL SLA BREACH: Incident @{body('ParseIncidentJSON')?['IncidentID']} Escalated.",
+                      "emailMessage/Body": "<p class=\"editor-paragraph\">Incident ID @{body('ParseIncidentJSON')?['IncidentID']} has breached SLA limits. Assigned Engineer: On-Call Lead. Status is Escalated.</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "operationId": "SendEmailV2",
+                      "connectionName": "shared_office365"
+                    }
+                  },
+                  "runAfter": {
+                    "RegisterEscalationAudit": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "RegisterResolvedAudit": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "crd6a_incidentescalationaudits",
+                        "item/crd6a_escalationstatus": 878550000,
+                        "item/crd6a_incidentid": "@body('ParseIncidentJSON')?['IncidentID']"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "CheckTicketResolutionState": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "AssignStandardEngineer": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_productionincidents",
+                    "recordId": "@outputs('CreateDataverseTicket')?['body/crd6a_productionincidentid']",
+                    "item/crd6a_assignedengineer": "Queue Engineer"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                }
+              },
+              "Post_message_in_a_chat_or_channel": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Chat with Flow bot",
+                    "body/recipient": "aishwarya.s@tayanasolutions.com",
+                    "body/messageBody": "<p class=\"editor-paragraph\">Standard incident logged: Ticket @{body('ParseIncidentJSON')?['IncidentID']} is assigned to Queue Engineer.</p>"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                    "operationId": "PostMessageToConversation",
+                    "connectionName": "shared_teams"
+                  }
+                },
+                "runAfter": {
+                  "AssignStandardEngineer": [
+                    "Succeeded"
+                  ]
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CreateDataverseTicket": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Incidents",
+                  "name": "incident_failures.txt",
+                  "body": "@concat('Incident Pipeline Error - TicketID: ', body('ParseIncidentJSON')?['IncidentID'], ' - Timestamp: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "RegisterSystemErrorAudit": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_incidentescalationaudits",
+                  "item/crd6a_escalationstatus": 878550002,
+                  "item/crd6a_incidentid": "@body('ParseIncidentJSON')?['IncidentID']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "LogPipelineException": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "ClassifySeverity": [
+              "TimedOut",
+              "Skipped",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,577 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedteams_92351"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "072293b9-3100-4ba2-bbf7-a34ec9c08959"
+          },
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "TransactionID": {
+                  "type": "string"
+                },
+                "OrderID": {
+                  "type": "string"
+                },
+                "Amount": {
+                  "type": "number"
+                },
+                "CustomerEmail": {
+                  "type": "string"
+                },
+                "FailureReason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "TransactionID",
+                "OrderID",
+                "Amount",
+                "CustomerEmail",
+                "FailureReason"
+              ]
+            },
+            "triggerAuthenticationType": "All"
+          }
+        }
+      },
+      "actions": {
+        "ParseFailurePayload": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "f2aec207-46a6-4adf-a885-386d5b6f90cf"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "TransactionID": {
+                  "type": "string"
+                },
+                "OrderID": {
+                  "type": "string"
+                },
+                "Amount": {
+                  "type": "number"
+                },
+                "CustomerEmail": {
+                  "type": "string"
+                },
+                "FailureReason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "TransactionID",
+                "OrderID",
+                "Amount",
+                "CustomerEmail",
+                "FailureReason"
+              ]
+            }
+          }
+        },
+        "LogInitialFailure": {
+          "runAfter": {
+            "ParseFailurePayload": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5ff13e74-11e8-4e69-8bc9-74c54c5d787d"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crd6a_failedtransactions",
+              "item/crd6a_amount": "@body('ParseFailurePayload')?['Amount']",
+              "item/crd6a_customeremail": "@body('ParseFailurePayload')?['CustomerEmail']",
+              "item/crd6a_orderid": "@body('ParseFailurePayload')?['OrderID']",
+              "item/crd6a_retrycount": 0,
+              "item/crd6a_transactionid": "@body('ParseFailurePayload')?['TransactionID']",
+              "item/crd6a_transactionstatus": 878550001
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "InitializeRetryCounter": {
+          "runAfter": {
+            "LogInitialFailure": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "46900d5f-20ff-411a-a3cb-eeb19f235138"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "RetryCounter",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "InitializeResolvedFlag": {
+          "runAfter": {
+            "InitializeRetryCounter": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "affa370e-c4bb-4bd4-a3d2-1b1bc336ed1f"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "IsPaymentResolved",
+                "type": "boolean",
+                "value": "@false"
+              }
+            ]
+          }
+        },
+        "RetryTransactionLoop": {
+          "actions": {
+            "RetryPaymentCharge": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "6e64ca82-dbee-40ca-a0a3-5b70317862b8"
+              },
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "https://jsonplaceholder.typicode.com/posts",
+                "body": {
+                  "TransactionID": "@{body('ParseFailurePayload')?['TransactionID']}",
+                  "Amount": "@body('ParseFailurePayload')?['Amount']"
+                }
+              }
+            },
+            "CheckRetryResponse": {
+              "actions": {
+                "SetResolvedFlagToTrue": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "5dc7804c-33c9-4a86-8b27-2593e839716b"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "IsPaymentResolved",
+                    "value": true
+                  }
+                },
+                "MarkTransactionRecovered": {
+                  "runAfter": {
+                    "SetResolvedFlagToTrue": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "c829be16-6bc6-4ca3-b044-664e2d47038d"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crd6a_failedtransactions",
+                      "recordId": "@outputs('LogInitialFailure')?['body/crd6a_failedtransactionid']",
+                      "item/crd6a_retrycount": "@variables('RetryCounter')",
+                      "item/crd6a_transactionstatus": 878550002
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "RegisterSuccessRecoveryAudit": {
+                  "runAfter": {
+                    "MarkTransactionRecovered": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "96f51afb-d2ef-42c0-9fe6-2dc2bf2ac095"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "crd6a_paymentrecoveryaudits",
+                      "item/crd6a_attempts": "@variables('RetryCounter')",
+                      "item/crd6a_outcome": 878550000,
+                      "item/crd6a_transactionid": "@body('ParseFailurePayload')?['TransactionID']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "SendRecoverySuccessEmail": {
+                  "runAfter": {
+                    "RegisterSuccessRecoveryAudit": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "16639793-474c-4913-a2a0-b037976a6437"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@body('ParseFailurePayload')?['CustomerEmail']",
+                      "emailMessage/Subject": "Invoice Payment Successful - Order @{body('ParseFailurePayload')?['OrderID']}",
+                      "emailMessage/Body": "<p>Your payment transaction was recovered successfully. No service <br>\ndisruption occurred.</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "RetryPaymentCharge": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "IncrementRetryCount": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "c71d1280-41f7-4cf4-bff0-5124253a62ba"
+                    },
+                    "type": "IncrementVariable",
+                    "inputs": {
+                      "name": "RetryCounter",
+                      "value": 1
+                    }
+                  },
+                  "IncrementRetryLedger": {
+                    "runAfter": {
+                      "IncrementRetryCount": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "ebf4aa46-22ba-4b2c-b698-bcd6cda10748"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "UpdateOnlyRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "crd6a_failedtransactions",
+                        "recordId": "@outputs('LogInitialFailure')?['body/crd6a_failedtransactionid']",
+                        "item/crd6a_retrycount": "@variables('RetryCounter')"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  },
+                  "WaitBeforeNextRetry": {
+                    "runAfter": {
+                      "IncrementRetryLedger": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "2a3a1e43-aded-424a-a5ba-b3d3ea3fc5fb"
+                    },
+                    "type": "Wait",
+                    "inputs": {
+                      "interval": {
+                        "count": 15,
+                        "unit": "Second"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "equals": [
+                  "@outputs('RetryPaymentCharge')?['statusCode']",
+                  201
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "2fde5825-6df1-47f8-bf1e-b5f11ff2e479"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "InitializeResolvedFlag": [
+              "Succeeded"
+            ]
+          },
+          "expression": "@equals(variables('IsPaymentResolved'), true)",
+          "limit": {
+            "count": 3,
+            "timeout": "PT1H"
+          },
+          "metadata": {
+            "operationMetadataId": "79009a23-82e7-440f-afb6-ee39c4e46753"
+          },
+          "type": "Until"
+        },
+        "EvaluateFinalLoopStatus": {
+          "actions": {
+            "MarkTransactionFailed": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "7b729500-59eb-476c-92e4-7b128142567c"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crd6a_failedtransactions",
+                  "recordId": "@outputs('LogInitialFailure')?['body/crd6a_failedtransactionid']",
+                  "item/crd6a_transactionstatus": 878550000
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "RegisterFailedRecoveryAudit": {
+              "runAfter": {
+                "MarkTransactionFailed": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "744c1da6-c708-4cc5-92bc-41ec563b7840"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crd6a_paymentrecoveryaudits",
+                  "item/crd6a_attempts": "@variables('RetryCounter')",
+                  "item/crd6a_outcome": 878550001,
+                  "item/crd6a_transactionid": "@body('ParseFailurePayload')?['TransactionID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "PostEscalationToTeams": {
+              "runAfter": {
+                "RegisterFailedRecoveryAudit": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "805abac3-2c7e-42c0-b89a-8d958c8a00ca"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                },
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "aishwarya.s@tayanasolutions.com;",
+                  "body/messageBody": "<p>ALERT: Payment recovery attempts exhausted for Transaction ID: @{body('ParseFailurePayload')?['TransactionID']}. Status: Escalated. Amount: @{body('ParseFailurePayload')?['Amount']}</p>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "SendServiceSuspendedEmail": {
+              "runAfter": {
+                "PostEscalationToTeams": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4e450b1c-ac1c-40be-a92e-38a864e32d90"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@body('ParseFailurePayload')?['CustomerEmail']",
+                  "emailMessage/Subject": "Action Required: Payment Suspended - @{body('ParseFailurePayload')?['OrderID']}",
+                  "emailMessage/Body": "<p>We were unable to process your payment after 3 retry attempts. Your <br>\naccount services are suspended.</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "RetryTransactionLoop": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@variables('IsPaymentResolved')",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4bf74cca-1d79-49ad-b6d5-faf1a7ee7389"
+          },
+          "type": "If"
+        },
+        "Catch_Exception_Scope": {
+          "actions": {
+            "LogPipelineException": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "7169a517-cd29-4543-96dd-02f6e52c9c99"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/Payments",
+                  "name": "recovery_failures.txt",
+                  "body": "@concat('Runtime Crash - TransactionID: ', body('ParseFailurePayload')?['TransactionID'], ' - Timestamp: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "RegisterSystemErrorAudit": {
+              "runAfter": {
+                "LogPipelineException": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "3faf8781-8f8e-4a71-a240-5c64295d62d3"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crd6a_paymentrecoveryaudits",
+                  "item/crd6a_attempts": "@variables('RetryCounter')",
+                  "item/crd6a_outcome": 878550002,
+                  "item/crd6a_transactionid": "@body('ParseFailurePayload')?['TransactionID']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "EvaluateFinalLoopStatus": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "6921898b-5e3a-4082-9b82-23e8967b8cce"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

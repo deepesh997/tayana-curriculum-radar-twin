@@ -1,0 +1,264 @@
+"""Fetches RSS/Atom feeds and GitHub repositories across all configured ecosystems."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from typing import Any, Dict, List, Optional
+
+import requests
+from bs4 import BeautifulSoup
+
+USER_AGENT = "TayanaAcademy-MarketRadarTwin/1.0 (+https://tayana.academy)"
+
+
+@dataclass
+class RawItem:
+    item_id: str
+    ecosystem_id: str
+    ecosystem_name: str
+    source_name: str
+    source_type: str
+    title: str
+    url: str
+    summary: str
+    published_at: str
+
+
+@dataclass
+class SourceStatus:
+    ecosystem_id: str
+    ecosystem_name: str
+    source_name: str
+    source_type: str
+    url: str
+    ok: bool
+    items_fetched: int
+    error: str = ""
+
+
+def _make_id(url: str, title: str) -> str:
+    key = (url or title).strip().lower()
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def _clean_html(raw: str) -> str:
+    if not raw:
+        return ""
+    soup = BeautifulSoup(raw, "html.parser")
+    text = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
+    return text[:600]
+
+
+def _parse_date(date_str: str) -> str:
+    if not date_str:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_str = date_str.strip()
+    try:
+        dt = parsedate_to_datetime(date_str)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    except Exception:
+        pass
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", date_str)
+    if m:
+        return m.group(1)
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _parse_rss_or_atom(xml_text: str, eco_id: str, eco_name: str, src_name: str) -> List[RawItem]:
+    items: List[RawItem] = []
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        soup = BeautifulSoup(xml_text, "html.parser")
+        for entry in soup.find_all(["item", "entry"])[:15]:
+            title = entry.find("title").get_text(strip=True) if entry.find("title") else ""
+            link_tag = entry.find("link")
+            url = ""
+            if link_tag:
+                url = link_tag.get("href") or link_tag.get_text(strip=True)
+            desc_tag = entry.find(["description", "summary", "content"])
+            summary = _clean_html(desc_tag.get_text() if desc_tag else "")
+            pub_tag = entry.find(["pubdate", "published", "updated"])
+            pub = _parse_date(pub_tag.get_text() if pub_tag else "")
+            if title:
+                items.append(
+                    RawItem(
+                        item_id=_make_id(url, title),
+                        ecosystem_id=eco_id,
+                        ecosystem_name=eco_name,
+                        source_name=src_name,
+                        source_type="rss",
+                        title=title,
+                        url=url,
+                        summary=summary,
+                        published_at=pub,
+                    )
+                )
+        return items
+
+    # Standard RSS <channel><item>
+    channel_items = root.findall(".//item")
+    if channel_items:
+        for el in channel_items[:15]:
+            title = (el.findtext("title") or "").strip()
+            url = (el.findtext("link") or "").strip()
+            summary = _clean_html(el.findtext("description") or el.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "")
+            pub = _parse_date(el.findtext("pubDate") or el.findtext("{http://purl.org/dc/elements/1.1/}date") or "")
+            if title:
+                items.append(
+                    RawItem(
+                        item_id=_make_id(url, title),
+                        ecosystem_id=eco_id,
+                        ecosystem_name=eco_name,
+                        source_name=src_name,
+                        source_type="rss",
+                        title=title,
+                        url=url,
+                        summary=summary,
+                        published_at=pub,
+                    )
+                )
+        return items
+
+    # Atom <entry>
+    ns = {"atom": "http://www.w3.org/2005/Atom"}
+    entries = root.findall(".//atom:entry", ns) or root.findall(".//entry")
+    for el in entries[:15]:
+        title = (el.findtext("atom:title", default="", namespaces=ns) or el.findtext("title") or "").strip()
+        link_el = el.find("atom:link", ns) or el.find("link")
+        url = link_el.attrib.get("href", "") if link_el is not None else ""
+        summary_raw = (
+            el.findtext("atom:summary", default="", namespaces=ns)
+            or el.findtext("atom:content", default="", namespaces=ns)
+            or el.findtext("summary")
+            or el.findtext("content")
+            or ""
+        )
+        pub_raw = (
+            el.findtext("atom:updated", default="", namespaces=ns)
+            or el.findtext("atom:published", default="", namespaces=ns)
+            or el.findtext("updated")
+            or ""
+        )
+        if title:
+            items.append(
+                RawItem(
+                    item_id=_make_id(url, title),
+                    ecosystem_id=eco_id,
+                    ecosystem_name=eco_name,
+                    source_name=src_name,
+                    source_type="rss",
+                    title=title,
+                    url=url,
+                    summary=_clean_html(summary_raw),
+                    published_at=_parse_date(pub_raw),
+                )
+            )
+    return items
+
+
+def _fetch_github_search(url: str, eco_id: str, eco_name: str, src_name: str, timeout: int = 12) -> List[RawItem]:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/vnd.github+json",
+    }
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    resp = requests.get(url, headers=headers, timeout=timeout)
+    resp.raise_for_status()
+    data = resp.json()
+    items: List[RawItem] = []
+    for repo in data.get("items", [])[:10]:
+        full_name = repo.get("full_name", "")
+        html_url = repo.get("html_url", "")
+        desc = repo.get("description") or "No description provided."
+        stars = repo.get("stargazers_count", 0)
+        pushed = _parse_date(repo.get("pushed_at") or repo.get("updated_at") or "")
+        items.append(
+            RawItem(
+                item_id=_make_id(html_url, full_name),
+                ecosystem_id=eco_id,
+                ecosystem_name=eco_name,
+                source_name=src_name,
+                source_type="github",
+                title=f"[GitHub] {full_name} ({stars}★)",
+                url=html_url,
+                summary=desc[:500],
+                published_at=pushed,
+            )
+        )
+    return items
+
+
+def fetch_ecosystem_sources(
+    ecosystems: List[Dict[str, Any]],
+    timeout: int = 12,
+) -> tuple[List[RawItem], List[SourceStatus]]:
+    """Fetch all configured sources across ecosystems with fault isolation."""
+    all_items: List[RawItem] = []
+    statuses: List[SourceStatus] = []
+
+    for eco in ecosystems:
+        eco_id = eco["id"]
+        eco_name = eco["name"]
+        for src in eco.get("sources", []):
+            src_name = src["name"]
+            src_type = src["type"]
+            url = src["url"]
+            try:
+                if src_type == "github_search":
+                    fetched = _fetch_github_search(url, eco_id, eco_name, src_name, timeout=timeout)
+                else:
+                    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+                    resp.raise_for_status()
+                    fetched = _parse_rss_or_atom(resp.text, eco_id, eco_name, src_name)
+                all_items.extend(fetched)
+                statuses.append(
+                    SourceStatus(
+                        ecosystem_id=eco_id,
+                        ecosystem_name=eco_name,
+                        source_name=src_name,
+                        source_type=src_type,
+                        url=url,
+                        ok=True,
+                        items_fetched=len(fetched),
+                    )
+                )
+            except Exception as exc:
+                statuses.append(
+                    SourceStatus(
+                        ecosystem_id=eco_id,
+                        ecosystem_name=eco_name,
+                        source_name=src_name,
+                        source_type=src_type,
+                        url=url,
+                        ok=False,
+                        items_fetched=0,
+                        error=str(exc)[:180],
+                    )
+                )
+    return all_items, statuses
+
+
+def load_seen_ids(state_path: str) -> Dict[str, str]:
+    if not os.path.exists(state_path):
+        return {}
+    try:
+        with open(state_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_seen_ids(state_path: str, seen: Dict[str, str]) -> None:
+    os.makedirs(os.path.dirname(state_path), exist_ok=True)
+    with open(state_path, "w", encoding="utf-8") as f:
+        json.dump(seen, f, indent=2, sort_keys=True)

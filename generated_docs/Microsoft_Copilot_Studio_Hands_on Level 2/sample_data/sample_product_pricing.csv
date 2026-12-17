@@ -1,0 +1,6 @@
+SKU,ProductName,ProductCategory,BasePriceUSD,MinimumOrderQty,Tier1DiscountThreshold,Tier1DiscountPct,Tier2DiscountThreshold,Tier2DiscountPct
+PRD-COP-01,Contoso AI Assistant Enterprise,Software,30.00,10,50,0.10,200,0.20
+PRD-DAT-02,Contoso Dataverse Cloud Capacity (GB),Cloud Infrastructure,40.00,5,20,0.05,100,0.15
+PRD-SEC-03,Contoso Identity Defense Suite,Security,15.00,25,100,0.12,500,0.25
+PRD-SRV-04,Contoso 24/7 Premium SLA Support,Service Contract,1500.00,1,3,0.08,5,0.18
+PRD-IOT-05,Contoso Smart Gateway Sensor,Hardware,220.00,10,50,0.15,250,0.30

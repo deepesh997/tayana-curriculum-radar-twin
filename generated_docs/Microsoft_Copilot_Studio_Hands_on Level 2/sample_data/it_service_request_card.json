@@ -1,0 +1,97 @@
+{
+  "": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "IT Service Management Hub",
+          "weight": "Bolder",
+          "size": "Large",
+          "color": "Accent"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Submit incident reports, hardware requests, or software access.",
+          "isSubtle": true,
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "serviceType",
+      "label": "Request Category",
+      "isRequired": true,
+      "choices": [
+        {
+          "title": "Incident Outage (P1 / P2)",
+          "value": "Incident"
+        },
+        {
+          "title": "Hardware Provisioning",
+          "value": "Hardware"
+        },
+        {
+          "title": "Software & SaaS License",
+          "value": "Software"
+        },
+        {
+          "title": "Access & MFA Password Reset",
+          "value": "Access"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "summary",
+      "label": "Incident Summary / Request Title",
+      "placeholder": "Short summary of the issue or requirement",
+      "isRequired": true
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "urgencyLevel",
+      "label": "Urgency / Business Impact",
+      "value": "Medium",
+      "choices": [
+        {
+          "title": "Low (General question, 48h SLA)",
+          "value": "Low"
+        },
+        {
+          "title": "Medium (Individual blocked, 24h SLA)",
+          "value": "Medium"
+        },
+        {
+          "title": "High (Team blocked, 4h SLA)",
+          "value": "High"
+        },
+        {
+          "title": "Critical (Organization-wide outage, 1h SLA)",
+          "value": "Critical"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "details",
+      "label": "Detailed Symptoms / Justification",
+      "isMultiline": true,
+      "placeholder": "Include error messages, asset tags, or business justifications."
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Dispatch Ticket to IT Queue",
+      "data": {
+        "action": "submitITSMTicket"
+      }
+    }
+  ]
+}

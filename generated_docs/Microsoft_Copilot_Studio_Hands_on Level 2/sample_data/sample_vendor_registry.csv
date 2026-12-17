@@ -1,0 +1,6 @@
+VendorID,VendorName,TaxID,PaymentTerms,ComplianceStatus,RiskRating,PreferredTier,PrimaryContactEmail
+VEN-001,Northwind Solutions LLC,94-3321890,Net 30,Compliant,Low,Tier 1,orders@northwind.com
+VEN-002,Fabrikam Tech Logistics,82-4412091,Net 45,Compliant,Medium,Tier 2,billing@fabrikam.com
+VEN-003,Trey Research Analytics,77-1092834,Net 30,Compliant,Low,Tier 1,contracts@treyresearch.com
+VEN-004,Litware Software Systems,63-9981203,Net 60,Under Review,High,Tier 3,accounts@litware.com
+VEN-005,A. Datum Security Group,51-6623910,Net 30,Compliant,Low,Tier 1,dispatch@adatum.com

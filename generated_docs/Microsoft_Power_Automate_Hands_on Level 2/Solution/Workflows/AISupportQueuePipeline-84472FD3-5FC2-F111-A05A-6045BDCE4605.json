@@ -1,0 +1,484 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "api": {
+          "name": "shared_office365"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedoffice365_a9f59"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_conversionservice": {
+        "api": {
+          "name": "shared_conversionservice"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mrs_sharedconversionservice_d0b27"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_80bb2"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_onedriveforbusiness": {
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedonedriveforbusiness_b5764"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "ReceiveSupportEmail": {
+          "type": "OpenApiConnectionNotification",
+          "inputs": {
+            "parameters": {
+              "includeAttachments": false,
+              "subjectFilter": "Support",
+              "importance": "Any",
+              "fetchOnlyWithAttachment": false,
+              "folderPath": "Inbox"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "operationId": "OnNewEmailV3",
+              "connectionName": "shared_office365"
+            }
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "metadata": {
+            "operationMetadataId": "7b0812fb-be68-48cf-8e61-00c397d0e393"
+          }
+        }
+      },
+      "actions": {
+        "SanitizeEmailBody": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "Content": "<p>@{triggerOutputs()?['body/bodyPreview']}</p>"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_conversionservice",
+              "operationId": "HtmlToText",
+              "connectionName": "shared_conversionservice"
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "676e3fc0-b0f7-4947-9b0e-1a2d2cca5523"
+          }
+        },
+        "AnalyzeEmailSentiment": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "item/requestv2/language": "en",
+              "item/requestv2/text": "@triggerOutputs()?['body/bodyPreview']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "aibuilderpredict_sentimentanalysis",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "SanitizeEmailBody": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b860afdb-6ac3-439f-955e-f651437dca14",
+            "flowSystemMetadata": {
+              "portalOperationApiDisplayNameOverride": "AI Builder",
+              "portalOperationIconOverride": "https://content.powerapps.com/resource/makerx/static/pauto/images/designeroperations/aibuilderIcon2026.8e878397.png",
+              "portalOperationBrandColorOverride": "#0A76C4",
+              "portalOperationApiTierOverride": "Standard",
+              "portalOperationId": "aibuilderpredict_sentimentanalysis",
+              "portalOperationGroup": "aibuilder"
+            }
+          }
+        },
+        "GenerateTicketID": {
+          "type": "Compose",
+          "inputs": "@concat('TCK-', substring(guid(), 0, 8))",
+          "runAfter": {
+            "CategorizeEmailContent": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "aa58e123-936b-4c48-80e6-1e5902ec54cc"
+          }
+        },
+        "InitDraftResponseVar": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varDraftResponse",
+                "type": "string"
+              }
+            ]
+          },
+          "runAfter": {
+            "GenerateTicketID": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f2180442-42a7-47f1-a087-6efe4198764a"
+          }
+        },
+        "CreateSupportTicket": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_supporttickets",
+              "item/crd6a_category": "@first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']",
+              "item/crd6a_customeremail": "@triggerOutputs()?['body/from']",
+              "item/crd6a_emailbody": "@body('SanitizeEmailBody')",
+              "item/crd6a_emailsubject": "@triggerOutputs()?['body/subject']",
+              "item/crd6a_sentiment": "@outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentim\r\nent']",
+              "item/crd6a_ticketid": "@outputs('GenerateTicketID')",
+              "item/crd6a_ticketstatus": 878550000
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "InitDraftResponseVar": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "bf724856-3efe-492c-96e9-9933d365dee1"
+          }
+        },
+        "CheckKnowledgeFound": {
+          "type": "If",
+          "expression": {
+            "greater": [
+              "@length(body('FetchKnowledgeDocument')?['value'])",
+              0
+            ]
+          },
+          "actions": {
+            "GetKnowledgeContent": {
+              "type": "Compose",
+              "inputs": "@first(outputs('FetchKnowledgeDocument')?['body/value'])?['crd6a_doccontent']",
+              "metadata": {
+                "operationMetadataId": "f7047264-c13d-439c-a5ef-4905c6948715"
+              }
+            },
+            "DraftReplyEmail": {
+              "type": "Compose",
+              "inputs": "@concat('Hi Customer, regarding your ticket, here is documentation: ',\r\noutputs('GetKnowledgeContent'), ' Our team is reviewing this ticket.')",
+              "runAfter": {
+                "GetKnowledgeContent": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "c25da6a9-69b4-4a7c-b2c6-4cf96327c041"
+              }
+            },
+            "SetDraftResponseSuccess": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varDraftResponse",
+                "value": "@{outputs('DraftReplyEmail')}"
+              },
+              "runAfter": {
+                "DraftReplyEmail": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d5f87a54-8724-4f2e-b4d7-267a00139369"
+              }
+            },
+            "UpdateTicketDraftSuccess": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_supporttickets",
+                  "recordId": "@outputs('CreateSupportTicket')?['body/crd6a_supportticketid']",
+                  "item/crd6a_category": "@first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']",
+                  "item/crd6a_draftreply": "@outputs('DraftReplyEmail')",
+                  "item/crd6a_sentiment": "@outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentim\r\nent']",
+                  "item/crd6a_ticketstatus": 878550001
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "SetDraftResponseSuccess": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "7f8b267e-cf78-4354-ab08-886c34de83bd"
+              }
+            },
+            "RegisterAIOpsAuditSuccess": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "crd6a_aisupportaudits",
+                  "item/crd6a_auditstatus": 878550000,
+                  "item/crd6a_classificationcategory": "@first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']",
+                  "item/crd6a_sentimentscore": "@outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentiment']",
+                  "item/crd6a_ticketid": "@outputs('GenerateTicketID')"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "UpdateTicketDraftSuccess": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "55512481-829e-447c-8499-7fe0f8b50777"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "DraftFallbackEmail": {
+                "type": "Compose",
+                "inputs": "Hi Customer, thank you for contacting support. We have registered your issue and our team will get back to you shortly.",
+                "metadata": {
+                  "operationMetadataId": "d2745bb6-6991-4f65-97ed-6aea779935a7"
+                }
+              },
+              "SetDraftResponseFallback": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "varDraftResponse",
+                  "value": "@{outputs('DraftFallbackEmail')}"
+                },
+                "runAfter": {
+                  "DraftFallbackEmail": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "9759fa4f-3360-403d-9e0c-ca5542dafb5e"
+                }
+              },
+              "UpdateTicketDraftFallback": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_supporttickets",
+                    "recordId": "@outputs('CreateSupportTicket')?['body/crd6a_supportticketid']",
+                    "item/crd6a_category": "@first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']",
+                    "item/crd6a_draftreply": "@outputs('DraftFallbackEmail')",
+                    "item/crd6a_sentiment": "@outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentiment']",
+                    "item/crd6a_ticketstatus": 878550001
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "SetDraftResponseFallback": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "7582a72a-72b4-436d-9173-2e6d7b1489d4"
+                }
+              },
+              "RegisterAIOpsAuditFallback": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "crd6a_aisupportaudits",
+                    "item/crd6a_auditstatus": 878550001,
+                    "item/crd6a_classificationcategory": "@first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']",
+                    "item/crd6a_sentimentscore": "@outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentiment']",
+                    "item/crd6a_ticketid": "@outputs('GenerateTicketID')"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "CreateRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {
+                  "UpdateTicketDraftFallback": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "d7cd0506-c02f-4fa4-aeda-b2f229478753"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "FetchKnowledgeDocument": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "bf37a10a-8a62-4f90-9e0a-b58e1a05d810"
+          }
+        },
+        "Catch_Exception_Scope": {
+          "type": "Scope",
+          "actions": {
+            "LogPipelineException": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "folderPath": "/PowerAutomateWork/SyncLogs",
+                  "name": "support_failures.txt",
+                  "body": "@concat('AI Support Pipeline Crash - Ticket ID: ', outputs('GenerateTicketID'), ' \r\nTime: ', utcNow(), decodeUriComponent('%0A'))"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness",
+                  "operationId": "CreateFile",
+                  "connectionName": "shared_onedriveforbusiness"
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "200178be-1029-4a8d-9eca-eac86a8acbe8"
+              }
+            }
+          },
+          "runAfter": {
+            "SendDraftForApproval": [
+              "TIMEDOUT",
+              "SKIPPED",
+              "FAILED"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "bfbcced0-f4c4-4bd9-9f70-6602009c1800"
+          }
+        },
+        "CategorizeEmailContent": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "item/requestv2/language": "en",
+              "item/requestv2/text": "@triggerOutputs()?['body/bodyPreview']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "aibuilderpredict_textclassificationpretrained",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "AnalyzeEmailSentiment": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "0168e58c-d52f-4966-902c-0f22a66b0ca5",
+            "flowSystemMetadata": {
+              "portalOperationApiDisplayNameOverride": "AI Builder",
+              "portalOperationIconOverride": "https://content.powerapps.com/resource/makerx/static/pauto/images/designeroperations/aibuilderIcon2026.8e878397.png",
+              "portalOperationBrandColorOverride": "#0A76C4",
+              "portalOperationApiTierOverride": "Standard",
+              "portalOperationId": "aibuilderpredict_textclassificationpretrained",
+              "portalOperationGroup": "aibuilder"
+            }
+          }
+        },
+        "FetchKnowledgeDocument": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "crd6a_knowledgebasearticles",
+              "$filter": "crd6a_category eq '@{first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']}'"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "CreateSupportTicket": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7fbf2c6b-8576-4c12-8b29-76d42c3ba400"
+          }
+        },
+        "SendDraftForApproval": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "emailMessage/To": "aishwarya.s@tayanasolutions.com",
+              "emailMessage/Subject": "Draft Review Required - Ticket @{outputs('GenerateTicketID')}",
+              "emailMessage/Body": "<p class=\"editor-paragraph\">Hello Support Agent,<br><br><br>A new support email has been analyzed by AI. Here are the details:<br>- Ticket ID: @{outputs('GenerateTicketID')}<br>- Category:@{first(outputs('CategorizeEmailContent')?['body/responsev2/predictionOutput/results'])?['type']}<br>- Sentiment:@{outputs('AnalyzeEmailSentiment')?['body/responsev2/predictionOutput/result/sentim\r\nent']}<br><br><br>Draft Response constructed:<br><br>\"@{variables('varDraftResponse')}\"<br><br><br>Please review this draft in Microsoft Dataverse and send to customer if approved.</p>",
+              "emailMessage/Importance": "Normal"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "operationId": "SendEmailV2",
+              "connectionName": "shared_office365"
+            }
+          },
+          "runAfter": {
+            "CheckKnowledgeFound": [
+              "SUCCEEDED"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1c24db80-1c25-4d40-9e6a-efc0d74d3139"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-10-26T13:30:00Z",
+  "department": "Engineering-AI",
+  "virtualMachineCount": 14,
+  "storageGigabytes": 8500.5,
+  "networkEgressGB": 3200.0,
+  "currentDayCost": 645.8,
+  "rollingAverageCost": 480.0,
+  "costDeviation": 165.8,
+  "thresholdExceeded": true
+}

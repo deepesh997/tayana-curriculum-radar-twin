@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tayana Academy — Curriculum &amp; Market Intelligence</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #fbfbfd;
+      --border: #e5e5ea;
+      --border-strong: #d1d1d6;
+      --text: #1d1d1f;
+      --text-secondary: #515154;
+      --text-muted: #86868b;
+      --blue: #0071e3;
+      --blue-hover: #0062c4;
+      --green: #1e8e3e;
+      --amber: #b25e09;
+      --red: #d93025;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+    .brand .sep { color: var(--border-strong); }
+    .brand p { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .btn, a.btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 29px; padding: 0 11px; font-family: inherit; font-size: 12px; font-weight: 500;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); text-decoration: none;
+      cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; white-space: nowrap;
+    }
+    .btn:hover, a.btn:hover { background: var(--surface-subtle); border-color: #aeaeb2; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-sm { height: 26px; padding: 0 9px; font-size: 11px; }
+    .btn-approve:hover { border-color: var(--green); color: var(--green); }
+    .btn-reject:hover { border-color: var(--red); color: var(--red); }
+
+    input[type="text"], select {
+      height: 29px; padding: 0 9px; font-family: inherit; font-size: 12px;
+      color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14);
+    }
+
+    main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 48px; }
+
+    /* Clean Apple-style KPI strip */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-label { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+    .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin-top: 2px; color: var(--text); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Segmented control */
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .segmented {
+      display: inline-flex; background: rgba(0, 0, 0, 0.055); padding: 2px; border-radius: 8px; gap: 2px;
+    }
+    .segmented button {
+      border: none; background: transparent; border-radius: 6px;
+      padding: 5px 13px; font-family: inherit; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--surface); color: var(--text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-heading { font-size: 13px; font-weight: 600; color: var(--text); margin: 16px 0 8px; letter-spacing: -0.01em; }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-xs);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th {
+      background: var(--surface-subtle); font-size: 11px; font-weight: 600;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: #f2f6fc; }
+    .kpi.clickable { cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+    .kpi.clickable:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); }
+
+    .drill-section { margin-top: 14px; }
+    .drill-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+
+    /* Subtle status dots & quiet tags */
+    .status-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 500; color: var(--text-secondary);
+      padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle);
+      white-space: nowrap;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--green); }
+    .dot-blue { background: var(--blue); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-gray { background: var(--text-muted); }
+
+    /* Highlights & Courses */
+    .highlights-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
+    .highlight-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; box-shadow: var(--shadow-xs);
+    }
+    .highlight-card a {
+      font-size: 12.5px; font-weight: 600; color: var(--text); text-decoration: none;
+      display: block; margin: 6px 0 4px; line-height: 1.35;
+    }
+    .highlight-card a:hover { color: var(--blue); text-decoration: underline; }
+
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+    .course-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow-xs);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .course-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .course-title { margin: 6px 0 3px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+    .course-why { margin: 0; font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; }
+    .box-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .course-modules { margin: 0; padding-left: 16px; font-size: 11.5px; color: var(--text-secondary); }
+    .course-modules li { margin: 2px 0; }
+    .course-links {
+      display: flex; flex-direction: column; gap: 3px; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px;
+    }
+    .course-links a { font-size: 11.5px; color: var(--blue); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .course-links a:hover { text-decoration: underline; }
+    .course-footer { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .course-footer input[type="text"] { width: 100%; height: 27px; font-size: 11.5px; background: var(--surface-subtle); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; }
+
+    .eco-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 11px; font-size: 11.5px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+    .toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 9px 12px; display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between; margin-bottom: 10px; box-shadow: var(--shadow-xs);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .item-title { font-weight: 600; font-size: 12.5px; color: var(--text); text-decoration: none; line-height: 1.35; display: inline-block; }
+    .item-title:hover { color: var(--blue); text-decoration: underline; }
+    .item-summary {
+      font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; max-width: 540px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .item-match { font-size: 11px; color: var(--amber); margin-top: 4px; font-weight: 500; }
+    .item-action { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+
+    .actions-col { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
+    .actions-col input[type="text"] { width: 100%; height: 26px; font-size: 11.5px; background: var(--surface-subtle); }
+
+    dialog {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; max-width: 780px; width: 92vw; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(4px); }
+    .report-preview {
+      max-height: 440px; overflow-y: auto; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px;
+      font-size: 12.5px; line-height: 1.55;
+    }
+    .report-preview h1 { font-size: 15px; margin: 0 0 8px; }
+    .report-preview h2 { font-size: 13px; margin: 14px 0 6px; color: var(--text); }
+    .report-preview ul { margin: 4px 0 8px; padding-left: 18px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16); display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Tayana Academy</h1>
+      <span class="sep">/</span>
+      <p id="subtitle">Market &amp; Curriculum Intelligence</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="https://n8n.tayanasolutions.com/workflow/wYgEWH933bzCHkNR" target="_blank">n8n Automation</a>
+      <a class="btn" href="/api/download/xlsx">Export .xlsx</a>
+      <a class="btn" href="/api/download/md">Export .md</a>
+      <button class="btn" onclick="openBriefModal()">Executive Report</button>
+      <button class="btn btn-primary" id="runBtn" onclick="runRadarNow()">Refresh Scan</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+
+    <div class="top-bar">
+      <div class="segmented">
+        <button class="active" id="tabExec" onclick="switchTab('exec')">Executive Overview</button>
+        <button id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">0</span>)</button>
+        <button id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
+        <button id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
+        <button id="tabSources" onclick="switchTab('sources')">Source Health (<span id="countSources">0</span>)</button>
+        <button id="tabLogs" onclick="switchTab('logs')">Schedule &amp; Activity Log (<span id="countLogs">0</span>)</button>
+      </div>
+      <div id="liveTaskBadge"></div>
+    </div>
+
+    <div id="execView">
+      <div class="section-heading">2026–2027 Enterprise ERP &amp; AI Course Readiness</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ecosystem</th>
+              <th>Roadmap Stage</th>
+              <th>Lead / First Champion</th>
+              <th>Market Signals</th>
+              <th>Trending Courses</th>
+              <th>Approved</th>
+              <th>Top Highlight</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Recent Vendor &amp; Industry Highlights</div>
+      <div class="highlights-grid" id="highlightsGrid"></div>
+    </div>
+
+    <div id="lifecycleView" style="display:none;">
+      <div class="kpis" id="lifecycleKpis" style="margin-bottom:14px;"></div>
+
+      <div class="section-heading">To Be Retired &amp; Modern Replacement</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px;">Date</th>
+              <th style="width:130px;">Ecosystem</th>
+              <th>To Be Retired (Legacy / Outdated)</th>
+              <th>Modern Replacement</th>
+              <th style="width:165px;">Approval</th>
+            </tr>
+          </thead>
+          <tbody id="retireReplaceRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">What is New</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px;">Date</th>
+              <th style="width:130px;">Ecosystem</th>
+              <th>New Capability / Case</th>
+              <th style="width:95px;">Impact</th>
+              <th style="width:165px;">Approval</th>
+            </tr>
+          </thead>
+          <tbody id="newItemsRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="coursesView" style="display:none;">
+      <div class="course-grid" id="courseGrid"></div>
+    </div>
+
+    <div id="deltasView" style="display:none;">
+      <div class="eco-pills" id="ecoPills"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="searchBox" placeholder="Search title, summary, or lesson..." oninput="renderTable()" style="width:210px" />
+          <select id="catFilter" onchange="renderTable()">
+            <option value="">All Categories</option>
+            <option value="NEW_AGENTIC_FEATURE">New Agentic Features</option>
+            <option value="OUTDATED_LESSON_ALERT">Outdated Lesson Alerts</option>
+            <option value="NEW_CLIENT_CASE">New Client / Industry Cases</option>
+          </select>
+          <select id="impactFilter" onchange="renderTable()">
+            <option value="">All Impacts</option>
+            <option value="High">High Impact</option>
+            <option value="Medium">Medium Impact</option>
+            <option value="Low">Low Impact</option>
+          </select>
+          <select id="statusFilter" onchange="renderTable()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <input type="text" id="bulkChampion" placeholder="Champion (Deepesh / Durgesh)" style="width:185px" />
+          <button class="btn btn-approve" onclick="bulkAction('Approved')">Approve Selected</button>
+          <button class="btn" onclick="bulkAction('In Progress')">Start Selected</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)" /></th>
+              <th style="width:140px;">Ecosystem &amp; Impact</th>
+              <th style="width:145px;">Category</th>
+              <th>Discovery &amp; Curriculum Match</th>
+              <th style="width:225px;">Approval &amp; Champion</th>
+            </tr>
+          </thead>
+          <tbody id="deltaRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sourcesView" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ecosystem</th>
+              <th>Source</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Items Fetched</th>
+              <th>URL / Error</th>
+            </tr>
+          </thead>
+          <tbody id="sourceRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="logsView" style="display:none;">
+      <div class="section-heading">Scheduled Tasks (Automated &amp; Upcoming)</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Scheduled Task</th>
+              <th style="width:155px;">Cadence</th>
+              <th style="width:150px;">Next Run</th>
+              <th style="width:190px;">Engine</th>
+              <th style="width:105px;">Status</th>
+              <th style="width:160px;">Controls</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Execution &amp; Audit Log (Current &amp; Completed Tasks)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:155px;">Timestamp</th>
+              <th style="width:230px;">Task Performed</th>
+              <th style="width:150px;">Actor</th>
+              <th style="width:105px;">Status</th>
+              <th style="width:85px;">Duration</th>
+              <th>Details / Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="logRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="briefDialog">
+    <h3 id="dialogTitle" style="margin:0 0 10px;font-size:14px;font-weight:600;">Executive Daily Report</h3>
+    <div id="reportHtml" class="report-preview"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn" onclick="copyBrief()">Copy Markdown</button>
+      <button class="btn" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn btn-primary" onclick="document.getElementById('briefDialog').close()">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="drillDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="drillTitle" style="margin:0;font-size:15px;font-weight:600;">Ecosystem Drill-Down</h3>
+      <button class="btn btn-sm" onclick="document.getElementById('drillDialog').close()">Close</button>
+    </div>
+    <div id="drillBody" class="report-preview" style="max-height:520px;background:var(--bg);"></div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let STATE = null;
+    let ACTIVE_ECO = '';
+    let LAST_MARKDOWN = '';
+    const SELECTED = new Set();
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function statusDot(status) {
+      if (status === 'Approved' || status === 'Healthy' || status === 'Production (2026)') return 'dot-green';
+      if (status === 'In Progress' || status === 'Augmenting (2026)') return 'dot-blue';
+      if (status === 'Rejected' || status === 'Error' || status === 'High') return 'dot-red';
+      if (status === 'Medium') return 'dot-amber';
+      return 'dot-gray';
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      STATE = await res.json();
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!STATE) return;
+      document.getElementById('subtitle').textContent =
+        `Market & Curriculum Intelligence · Updated ${STATE.run_date || 'Never'} · ${STATE.sources_ok}/${STATE.sources_total} sources active`;
+
+      const courses = STATE.trending_courses || [];
+      const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
+      const logs = STATE.activity_logs || [];
+      document.getElementById('countCourses').textContent = courses.length;
+      document.getElementById('countLifecycle').textContent = (lm.new_count || 0) + (lm.retire_count || 0);
+      document.getElementById('countDeltas').textContent = (STATE.deltas || []).length;
+      document.getElementById('countSources').textContent = `${STATE.sources_ok}/${STATE.sources_total}`;
+      document.getElementById('countLogs').textContent = logs.length;
+
+      const ct = STATE.current_task;
+      if (ct) {
+        const dotCls = ct.status === 'Running' ? 'dot-blue' : (ct.status === 'Failed' ? 'dot-red' : 'dot-green');
+        document.getElementById('liveTaskBadge').innerHTML =
+          `<span class="status-tag" style="cursor:pointer;" onclick="switchTab('logs')"><span class="dot ${dotCls}"></span>${ct.status === 'Running' ? 'Performing: ' : 'Last task: '}${escapeHtml(ct.task_name)}</span>`;
+      }
+
+      const brief = STATE.twin_brief || {};
+      const ac = STATE.approval_counts || {};
+      const approvedCourses = courses.filter(c => c.approval_status === 'Approved' || c.approval_status === 'In Progress').length;
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP + 3 Core AI Platforms</div></div>
+        <div class="kpi clickable" onclick="switchTab('lifecycle')"><div class="kpi-label">Research Hours Saved</div><div class="kpi-value">${brief.estimated_hours_saved || 0} hrs</div><div class="kpi-sub">Automated daily monitoring</div></div>
+        <div class="kpi clickable" onclick="switchTab('courses')"><div class="kpi-label">Trending Courses</div><div class="kpi-value">${courses.length}</div><div class="kpi-sub">${approvedCourses} approved for build</div></div>
+        <div class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending review</div></div>
+        <div class="kpi clickable" onclick="switchTab('deltas')"><div class="kpi-label">Curriculum Baseline</div><div class="kpi-value">${STATE.baseline_curriculum_items}</div><div class="kpi-sub">Indexed lessons &amp; workflows</div></div>
+      `;
+
+      renderExecutiveOverview();
+      renderLifecycle();
+      renderCourses();
+
+      const ecoCounts = {};
+      for (const d of STATE.deltas) {
+        ecoCounts[d.ecosystem_name] = (ecoCounts[d.ecosystem_name] || 0) + 1;
+      }
+      let pillsHtml = `<span class="pill ${ACTIVE_ECO === '' ? 'active' : ''}" onclick="setEco('')">All Tracks (${STATE.deltas.length})</span>`;
+      for (const eco of STATE.ecosystems) {
+        const cnt = ecoCounts[eco.name] || 0;
+        pillsHtml += `<span class="pill ${ACTIVE_ECO === eco.name ? 'active' : ''}" onclick="setEco('${eco.name}')">${eco.name} (${cnt})</span>`;
+      }
+      document.getElementById('ecoPills').innerHTML = pillsHtml;
+
+      renderTable();
+      renderSources();
+      renderLogs();
+    }
+
+    function renderExecutiveOverview() {
+      const sc = STATE.ecosystem_scorecard || [];
+      document.getElementById('scorecardRows').innerHTML = sc.map(row => `
+        <tr class="clickable" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')" title="Click to drill down into ${escapeHtml(row.ecosystem)}">
+          <td style="font-weight:600;color:var(--blue);">${escapeHtml(row.ecosystem)} →</td>
+          <td><span class="status-tag"><span class="dot ${statusDot(row.roadmap_stage)}"></span>${escapeHtml(row.roadmap_stage)}</span></td>
+          <td>${escapeHtml(row.champion)}</td>
+          <td>${row.market_signals}</td>
+          <td>${row.trending_courses}</td>
+          <td style="font-weight:600;">${row.approved_actions}</td>
+          <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title" style="font-size:12px;font-weight:500;" href="${escapeHtml(row.top_url)}" target="_blank">${escapeHtml(row.top_highlight)}</a>` : escapeHtml(row.top_highlight)}</td>
+        </tr>
+      `).join('');
+
+      const highs = STATE.executive_highlights || [];
+      document.getElementById('highlightsGrid').innerHTML = highs.map(h => `
+        <div class="highlight-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(h.ecosystem_name)}</span>
+            <span class="status-tag"><span class="dot ${statusDot(h.impact)}"></span>${h.impact}</span>
+          </div>
+          <a href="${escapeHtml(h.url)}" target="_blank">${escapeHtml(h.title)}</a>
+          <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(h.source_name)} · ${escapeHtml(h.published_at)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderLifecycle() {
+      const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
+      document.getElementById('lifecycleKpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Daily Run Date</div><div class="kpi-value" style="font-size:18px;">${escapeHtml(lm.run_date || STATE.run_date || 'Today')}</div><div class="kpi-sub">Scheduled daily 08:00</div></div>
+        <div class="kpi"><div class="kpi-label">What is New</div><div class="kpi-value">${lm.new_count || 0}</div><div class="kpi-sub">New features &amp; cases</div></div>
+        <div class="kpi"><div class="kpi-label">To Be Retired</div><div class="kpi-value">${lm.retire_count || 0}</div><div class="kpi-sub">Outdated / legacy items</div></div>
+        <div class="kpi"><div class="kpi-label">Replacements Mapped</div><div class="kpi-value">${lm.replacement_count || 0}</div><div class="kpi-sub">Modern alternatives ready</div></div>
+      `;
+
+      document.getElementById('retireReplaceRows').innerHTML = (lm.retire_replace_pairs || []).map(r => `
+        <tr>
+          <td style="color:var(--text-muted);">${escapeHtml(r.date)}</td>
+          <td style="font-weight:600;">${escapeHtml(r.ecosystem)}</td>
+          <td>
+            <div style="font-weight:500;color:var(--red);">${escapeHtml(r.to_retire)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(r.reason)}</div>
+          </td>
+          <td>
+            <a class="item-title" style="font-size:12px;" href="${escapeHtml(r.replacement_url)}" target="_blank">${escapeHtml(r.replacement)}</a>
+          </td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <span class="status-tag"><span class="dot ${statusDot(r.approval_status)}"></span>${escapeHtml(r.approval_status)}</span>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${r.item_id}', 'Approved')">Approve</button>
+                <button class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${r.item_id}', 'Rejected')">Reject</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items flagged.</td></tr>`;
+
+      document.getElementById('newItemsRows').innerHTML = (lm.new_items || []).map(n => `
+        <tr>
+          <td style="color:var(--text-muted);">${escapeHtml(n.date)}</td>
+          <td style="font-weight:600;">${escapeHtml(n.ecosystem)}</td>
+          <td>
+            <a class="item-title" style="font-size:12px;" href="${escapeHtml(n.url)}" target="_blank">${escapeHtml(n.title)}</a>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(n.recommended_action)}</div>
+          </td>
+          <td><span class="status-tag"><span class="dot ${statusDot(n.impact)}"></span>${escapeHtml(n.impact)}</span></td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <span class="status-tag"><span class="dot ${statusDot(n.approval_status)}"></span>${escapeHtml(n.approval_status)}</span>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${n.item_id}', 'Approved')">Approve</button>
+                <button class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${n.item_id}', 'Rejected')">Reject</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No new items flagged.</td></tr>`;
+    }
+
+    async function quickLifecycleApprove(itemId, status) {
+      const res = await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: itemId, status })
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+    }
+
+    function renderCourses() {
+      const courses = STATE.trending_courses || [];
+      const grid = document.getElementById('courseGrid');
+      if (!courses.length) {
+        grid.innerHTML = `<div style="color:var(--text-secondary);">No trending courses synthesized yet. Click Refresh Scan.</div>`;
+        return;
+      }
+      grid.innerHTML = courses.map(c => {
+        const mods = (c.modules_outline || []).map(m => `<li>${escapeHtml(m)}</li>`).join('');
+        const links = (c.supporting_items || []).slice(0, 3).map(s =>
+          `<a href="${escapeHtml(s.url)}" target="_blank">[${escapeHtml(s.impact)}] ${escapeHtml(s.title)}</a>`
+        ).join('');
+        return `
+          <div class="course-card">
+            <div>
+              <div class="course-top">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="status-tag">Trend ${c.trend_score}/100 · ${c.signal_count} signals</span>
+                  <span class="status-tag"><span class="dot ${statusDot(c.approval_status)}"></span>${escapeHtml(c.approval_status)}</span>
+                </div>
+                <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(c.ecosystem)}</span>
+              </div>
+              <h3 class="course-title">${escapeHtml(c.proposed_title)}</h3>
+              <p class="course-why">${escapeHtml(c.why_trending)}</p>
+            </div>
+            <div>
+              <div class="box-label">Proposed 4-Module Outline</div>
+              <ul class="course-modules">${mods}</ul>
+            </div>
+            <div>
+              <div class="box-label">Market Evidence</div>
+              <div class="course-links">${links}</div>
+            </div>
+            <div class="course-footer">
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="champ-${c.course_id}" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion..." style="flex:1;" />
+                <select id="l4-${c.course_id}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Lesson 4 Milestone">
+                  ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
+                    `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>L4: ${s}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-primary" onclick="generateCourseDraft('${c.course_id}')">${c.has_draft ? 'View 8-Lesson Spec' : 'Draft 8-Lesson Spec'}</button>
+                <button class="btn btn-sm btn-approve" onclick="updateCourse('${c.course_id}', 'Approved')">Approve</button>
+                <button class="btn btn-sm btn-reject" onclick="updateCourse('${c.course_id}', 'Rejected')">Reject</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markdownToHtml(md) {
+      return escapeHtml(md)
+        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color:var(--blue);">$1</a>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+        .replace(/<\/ul>\s*<ul>/g, '')
+        .replace(/\n/g, '<br/>');
+    }
+
+    async function updateCourse(courseId, status) {
+      const champion = document.getElementById(`champ-${courseId}`).value.trim();
+      const lesson4_stage = document.getElementById(`l4-${courseId}`).value;
+      const res = await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: courseId, status, champion, lesson4_stage })
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+    }
+
+    async function updateLesson4(courseId, lesson4_stage) {
+      const champion = document.getElementById(`champ-${courseId}`).value.trim();
+      const res = await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: courseId, status: null, champion, lesson4_stage })
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; renderAll(); toast(`Lesson 4: ${lesson4_stage}`); }
+    }
+
+    async function generateCourseDraft(courseId) {
+      const champion = document.getElementById(`champ-${courseId}`).value.trim();
+      await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: courseId, status: 'Approved', champion })
+      });
+      const res = await fetch('/api/generate-course-draft', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        STATE = data.state; renderAll();
+        LAST_MARKDOWN = data.markdown;
+        document.getElementById('dialogTitle').textContent = 'Course Requirement & Outline';
+        document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
+        document.getElementById('briefDialog').showModal();
+        toast('Course outline generated');
+      } else { toast(data.error || 'Could not generate draft'); }
+    }
+
+    function drillApprovedDeltas() {
+      document.getElementById('statusFilter').value = 'Approved';
+      ACTIVE_ECO = '';
+      switchTab('deltas');
+      renderAll();
+    }
+
+    function openEcosystemDrilldown(ecoName) {
+      const eco = (STATE.ecosystems || []).find(e => e.name === ecoName) || {};
+      const courses = (STATE.trending_courses || []).filter(c => c.ecosystem === ecoName);
+      const deltas = (STATE.deltas || []).filter(d => d.ecosystem_name === ecoName);
+      const retireItems = ((STATE.lifecycle_matrix || {}).retire_replace_pairs || []).filter(r => r.ecosystem === ecoName);
+
+      document.getElementById('drillTitle').textContent = `${ecoName} — Detailed Drill-Down`;
+      let html = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="status-tag"><span class="dot ${statusDot(eco.roadmap_stage || '')}"></span>${escapeHtml(eco.roadmap_stage || 'Active')}</span>
+            <span class="status-tag">Lead: ${escapeHtml(eco.default_champion || 'First Champion')}</span>
+            <span class="status-tag">Platforms: ${escapeHtml((eco.platforms || []).join(', '))}</span>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="document.getElementById('drillDialog').close(); ACTIVE_ECO='${escapeHtml(ecoName)}'; switchTab('deltas'); renderAll();">Filter in Deltas Table →</button>
+        </div>
+      `;
+
+      html += `<div class="drill-section"><div class="box-label">Trending Courses (${courses.length})</div>`;
+      html += courses.length ? courses.map(c => `
+        <div class="drill-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(c.proposed_title)}</strong>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="status-tag">Trend ${c.trend_score}/100</span>
+              <span class="status-tag"><span class="dot ${statusDot(c.approval_status)}"></span>${escapeHtml(c.approval_status)}</span>
+              <button class="btn btn-sm btn-primary" onclick="document.getElementById('drillDialog').close(); generateCourseDraft('${c.course_id}')">8-Lesson Spec</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${escapeHtml(c.why_trending)}</div>
+        </div>
+      `).join('') : `<div style="color:var(--text-muted);font-size:12px;">No trending courses synthesized yet.</div>`;
+      html += `</div>`;
+
+      if (retireItems.length) {
+        html += `<div class="drill-section"><div class="box-label">To Be Retired &amp; Modern Replacement (${retireItems.length})</div>`;
+        html += retireItems.map(r => `
+          <div class="drill-item">
+            <div style="color:var(--red);font-weight:500;">Retire: ${escapeHtml(r.to_retire)}</div>
+            <div style="margin-top:3px;">Replace with: <a href="${escapeHtml(r.replacement_url)}" target="_blank" style="color:var(--blue);">${escapeHtml(r.replacement)}</a></div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      html += `<div class="drill-section"><div class="box-label">Top Market Signals (${deltas.length} total)</div>`;
+      html += deltas.slice(0, 12).map(d => `
+        <div class="drill-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <a href="${escapeHtml(d.url)}" target="_blank" style="font-weight:600;color:var(--text);text-decoration:none;">${escapeHtml(d.title)}</a>
+            <span class="status-tag"><span class="dot ${statusDot(d.impact)}"></span>${escapeHtml(d.impact)} · ${d.impact_score}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(d.summary || '')}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(d.source_name)} · ${escapeHtml(d.published_at)} · Status: ${escapeHtml(d.approval_status)}</div>
+        </div>
+      `).join('') || `<div style="color:var(--text-muted);font-size:12px;">No deltas yet.</div>`;
+      html += `</div>`;
+
+      document.getElementById('drillBody').innerHTML = html;
+      document.getElementById('drillDialog').showModal();
+    }
+
+    function setEco(name) { ACTIVE_ECO = name; renderAll(); }
+
+    function getFilteredDeltas() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const cat = document.getElementById('catFilter').value;
+      const imp = document.getElementById('impactFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      return (STATE.deltas || []).filter(d => {
+        if (ACTIVE_ECO && d.ecosystem_name !== ACTIVE_ECO) return false;
+        if (cat && d.category !== cat) return false;
+        if (imp && d.impact !== imp) return false;
+        if (st && d.approval_status !== st) return false;
+        if (q) {
+          const hay = `${d.title} ${d.summary} ${d.ecosystem_name} ${(d.matched_lessons || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const rows = getFilteredDeltas();
+      const tbody = document.getElementById('deltaRows');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:28px;">No deltas match current filters.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(d => {
+        const catLabel = d.category === 'OUTDATED_LESSON_ALERT' ? 'Outdated Lesson Alert' : (d.category === 'NEW_CLIENT_CASE' ? 'New Client Case' : 'New Agentic Feature');
+        const matchHtml = (d.matched_lessons && d.matched_lessons.length)
+          ? `<div class="item-match">Matched: ${escapeHtml(d.matched_lessons[0])}</div>` : '';
+        const checked = SELECTED.has(d.item_id) ? 'checked' : '';
+        return `
+          <tr>
+            <td><input type="checkbox" ${checked} onchange="toggleOne('${d.item_id}', this.checked)" /></td>
+            <td>
+              <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(d.ecosystem_name)}</div>
+              <span class="status-tag"><span class="dot ${statusDot(d.impact)}"></span>${d.impact} · ${d.impact_score}</span>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${escapeHtml(d.published_at)}</div>
+            </td>
+            <td><span class="status-tag">${catLabel}</span></td>
+            <td>
+              <a class="item-title" href="${escapeHtml(d.url)}" target="_blank">${escapeHtml(d.title)}</a>
+              <div class="item-summary">${escapeHtml(d.summary || '')}</div>
+              ${matchHtml}
+              <div class="item-action">Next: ${escapeHtml(d.recommended_action)}</div>
+            </td>
+            <td>
+              <div class="actions-col">
+                <div><span class="status-tag"><span class="dot ${statusDot(d.approval_status)}"></span>${escapeHtml(d.approval_status || 'Pending')}</span></div>
+                <input type="text" id="champ-${d.item_id}" value="${escapeHtml(d.assigned_champion || '')}" placeholder="Assign Champion..." />
+                <input type="text" id="note-${d.item_id}" value="${escapeHtml(d.reviewer_notes || '')}" placeholder="Reviewer notes..." />
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-approve" onclick="updateItem('${d.item_id}', 'Approved')">Approve</button>
+                  <button class="btn btn-sm" onclick="updateItem('${d.item_id}', 'In Progress')">Start</button>
+                  <button class="btn btn-sm btn-reject" onclick="updateItem('${d.item_id}', 'Rejected')">Reject</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSources() {
+      const tbody = document.getElementById('sourceRows');
+      tbody.innerHTML = (STATE.source_health || []).map(s => `
+        <tr>
+          <td style="font-weight:600;">${escapeHtml(s.ecosystem_name)}</td>
+          <td>${escapeHtml(s.source_name)}</td>
+          <td>${escapeHtml(s.source_type)}</td>
+          <td><span class="status-tag"><span class="dot ${statusDot(s.ok ? 'Healthy' : 'Error')}"></span>${s.ok ? 'Healthy' : 'Error'}</span></td>
+          <td>${s.items_fetched}</td>
+          <td style="font-size:11.5px;color:var(--text-secondary);word-break:break-all;">
+            <a href="${escapeHtml(s.url)}" target="_blank" style="color:var(--blue);text-decoration:none;">${escapeHtml(s.url)}</a>
+            ${s.error ? `<div style="color:var(--red);margin-top:2px;">${escapeHtml(s.error)}</div>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderLogs() {
+      const sched = STATE.scheduled_tasks || [];
+      document.getElementById('scheduleRows').innerHTML = sched.map(t => {
+        const dotCls = t.status === 'Scheduled' ? 'dot-blue' : 'dot-gray';
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(t.task_name)}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(t.description)}</div>
+            </td>
+            <td>${escapeHtml(t.cadence)}</td>
+            <td style="color:var(--text-muted);white-space:nowrap;">${escapeHtml(t.next_run)}</td>
+            <td style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(t.engine)}</td>
+            <td><span class="status-tag"><span class="dot ${dotCls}"></span>${escapeHtml(t.status)}</span></td>
+            <td>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-primary" onclick="manageSchedule('${t.task_id}', 'run_now')">Run Now</button>
+                <button class="btn btn-sm" onclick="manageSchedule('${t.task_id}', 'toggle')">${t.status === 'Scheduled' ? 'Pause' : 'Resume'}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const logs = STATE.activity_logs || [];
+      document.getElementById('logRows').innerHTML = logs.map(l => {
+        const dotCls = l.status === 'Running' ? 'dot-blue' : (l.status === 'Failed' ? 'dot-red' : 'dot-green');
+        return `
+          <tr>
+            <td style="color:var(--text-muted);white-space:nowrap;">${escapeHtml(l.timestamp)}</td>
+            <td style="font-weight:600;">${escapeHtml(l.task_name)}</td>
+            <td>${escapeHtml(l.actor)}</td>
+            <td><span class="status-tag"><span class="dot ${dotCls}"></span>${escapeHtml(l.status)}</span></td>
+            <td style="color:var(--text-muted);">${l.duration_sec ? l.duration_sec + 's' : '—'}</td>
+            <td style="color:var(--text-secondary);">${escapeHtml(l.details)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No tasks logged yet.</td></tr>`;
+    }
+
+    async function manageSchedule(taskId, action) {
+      const res = await fetch('/api/schedule', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task_id: taskId, action })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        STATE = data.state; renderAll();
+        toast(action === 'run_now' ? 'Scheduled task executed' : 'Schedule updated');
+      }
+    }
+
+    function toggleOne(id, checked) { if (checked) SELECTED.add(id); else SELECTED.delete(id); }
+    function toggleSelectAll(checked) {
+      for (const r of getFilteredDeltas()) { if (checked) SELECTED.add(r.item_id); else SELECTED.delete(r.item_id); }
+      renderTable();
+    }
+
+    async function updateItem(itemId, status) {
+      const champion = document.getElementById(`champ-${itemId}`).value.trim();
+      const notes = document.getElementById(`note-${itemId}`).value.trim();
+      const res = await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: itemId, status, champion, notes })
+      });
+      const data = await res.json();
+      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+    }
+
+    async function bulkAction(status) {
+      const ids = Array.from(SELECTED);
+      if (!ids.length) { toast('Select at least one row first.'); return; }
+      const champion = document.getElementById('bulkChampion').value.trim();
+      const payload = { item_ids: ids, status };
+      if (champion) payload.champion = champion;
+      const res = await fetch('/api/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        SELECTED.clear(); document.getElementById('selectAll').checked = false;
+        STATE = data.state; renderAll(); toast(`Updated ${data.updated} items -> ${status}`);
+      }
+    }
+
+    async function runRadarNow() {
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true; btn.textContent = 'Scanning...';
+      try {
+        const res = await fetch('/api/run-radar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.ok) { STATE = data.state; renderAll(); toast('Scan complete'); }
+        else { toast(data.error || 'Scan failed'); }
+      } finally { btn.disabled = false; btn.textContent = 'Refresh Scan'; }
+    }
+
+    async function openBriefModal() {
+      const res = await fetch('/api/export-approved');
+      const data = await res.json();
+      LAST_MARKDOWN = data.markdown;
+      document.getElementById('dialogTitle').textContent = 'Executive Daily Report';
+      document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
+      document.getElementById('briefDialog').showModal();
+    }
+
+    function copyBrief() {
+      navigator.clipboard.writeText(LAST_MARKDOWN);
+      toast('Markdown copied to clipboard');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('execView').style.display = tab === 'exec' ? 'block' : 'none';
+      document.getElementById('lifecycleView').style.display = tab === 'lifecycle' ? 'block' : 'none';
+      document.getElementById('coursesView').style.display = tab === 'courses' ? 'block' : 'none';
+      document.getElementById('deltasView').style.display = tab === 'deltas' ? 'block' : 'none';
+      document.getElementById('sourcesView').style.display = tab === 'sources' ? 'block' : 'none';
+      document.getElementById('logsView').style.display = tab === 'logs' ? 'block' : 'none';
+      document.getElementById('tabExec').classList.toggle('active', tab === 'exec');
+      document.getElementById('tabLifecycle').classList.toggle('active', tab === 'lifecycle');
+      document.getElementById('tabCourses').classList.toggle('active', tab === 'courses');
+      document.getElementById('tabDeltas').classList.toggle('active', tab === 'deltas');
+      document.getElementById('tabSources').classList.toggle('active', tab === 'sources');
+      document.getElementById('tabLogs').classList.toggle('active', tab === 'logs');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

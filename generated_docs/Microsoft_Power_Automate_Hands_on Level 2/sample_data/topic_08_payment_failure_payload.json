@@ -1,0 +1,7 @@
+{
+  "TransactionID": "TXN-FAIL-3301",
+  "OrderID": "ORD-2026-9014",
+  "Amount": 1250.0,
+  "CustomerEmail": "billing@enterprisecustomer.com",
+  "FailureReason": "Gateway Timeout / Insufficient Available Credit Line"
+}

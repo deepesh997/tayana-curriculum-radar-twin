@@ -1,0 +1,22 @@
+{
+  "action": "opened",
+  "number": 142,
+  "pull_request": {
+    "id": 9812401,
+    "title": "feat(core): implement Dataverse optimistic concurrency locking",
+    "user": {
+      "login": "aish-developer",
+      "email": "aish@enterprise.com"
+    },
+    "head": {
+      "ref": "feature/dataverse-locks"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "repository": {
+    "name": "enterprise-automation-core",
+    "full_name": "acme/enterprise-automation-core"
+  }
+}

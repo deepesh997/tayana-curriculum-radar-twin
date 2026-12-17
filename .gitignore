@@ -1,0 +1,25 @@
+# Python / OS / IDE
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+Thumbs.db
+
+# Local agent / workspace folders not needed for deploy
+.agent/
+.agents/
+.gemini/
+.gsd/
+__MACOSX/
+scratch/
+GPT-Live Lessons-*/
+teched2026-*/
+adapters/
+content-requirements-generator/
+scripts/
+
+# Large non-radar binaries
+*.pdf
+*.docx
+*.zip

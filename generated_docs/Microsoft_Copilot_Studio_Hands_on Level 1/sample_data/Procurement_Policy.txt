@@ -1,0 +1,15 @@
+CONTOSO ENTERPRISE PROCUREMENT AND PURCHASING POLICY (2026)
+
+Section 1: General Principles & Ethical Guidelines
+All enterprise procurement activities must ensure fair competition, transparency, and fiduciary responsibility. No employee may accept gifts, entertainment, or gratuities exceeding $50 from any existing or prospective vendor.
+
+Section 2: Competitive Bidding and Dollar Thresholds
+- Tier 1 (Purchases under $5,000):
+  Direct single-source purchasing is permitted with immediate line-manager approval. Written price comparison is recommended but not mandatory.
+- Tier 2 (Purchases between $5,000 and $25,000):
+  Requires a minimum of two competitive written quotes from approved or qualified suppliers. Department head authorization is required before issuing a Purchase Order (PO).
+- Tier 3 (Purchases exceeding $25,000):
+  Mandatory formal Request for Proposal (RFP) process managed by the Global Procurement Office. A minimum of three independent vendor bids must be evaluated by the Cross-Functional Evaluation Committee. Final contract signing requires Chief Financial Officer (CFO) authorization.
+
+Section 3: Preferred Supplier Catalog
+Purchases of standard IT hardware, software licenses, office supplies, and furniture must be fulfilled through the Contoso Internal Procurement Portal using preferred catalog suppliers. Deviations require an approved Exception Request Form.

@@ -1,0 +1,66 @@
+{
+  "modelName": "Invoice Processing Prebuilt (AI Builder)",
+  "modelVersion": "3.2",
+  "confidenceScore": 0.965,
+  "fields": {
+    "VendorName": {
+      "value": "Northwind Solutions LLC",
+      "confidence": 0.98
+    },
+    "VendorAddress": {
+      "value": "742 Evergreen Terrace, Springfield, OR 97477",
+      "confidence": 0.94
+    },
+    "VendorTaxID": {
+      "value": "XX-XXXX9012",
+      "confidence": 0.92
+    },
+    "CustomerName": {
+      "value": "Contoso Corporation",
+      "confidence": 0.99
+    },
+    "InvoiceId": {
+      "value": "INV-2026-9042",
+      "confidence": 0.99
+    },
+    "InvoiceDate": {
+      "value": "2026-09-01",
+      "confidence": 0.97
+    },
+    "DueDate": {
+      "value": "2026-10-01",
+      "confidence": 0.96
+    },
+    "Subtotal": {
+      "value": 4500.0,
+      "confidence": 0.98
+    },
+    "TotalTax": {
+      "value": 360.0,
+      "confidence": 0.97
+    },
+    "InvoiceTotal": {
+      "value": 4860.0,
+      "confidence": 0.99
+    }
+  },
+  "tables": [
+    {
+      "name": "LineItems",
+      "rows": [
+        {
+          "ItemDescription": "Cloud Architecture Consulting (Hours)",
+          "Quantity": 20,
+          "UnitPrice": 150.0,
+          "Amount": 3000.0
+        },
+        {
+          "ItemDescription": "Copilot Studio Agent Configuration",
+          "Quantity": 10,
+          "UnitPrice": 150.0,
+          "Amount": 1500.0
+        }
+      ]
+    }
+  ]
+}

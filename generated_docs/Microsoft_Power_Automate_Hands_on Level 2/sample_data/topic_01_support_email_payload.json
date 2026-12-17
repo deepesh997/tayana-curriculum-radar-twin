@@ -1,0 +1,7 @@
+{
+  "subject": "Urgent: Billing issue with enterprise invoice INV-9042",
+  "from": "accounting@megacorp.com",
+  "body": "Hello Support Team, We noticed an unexpected overcharge on our monthly cloud tier invoice. Please review this dispute immediately and provide a corrected invoice. Regards, Jane Doe, Head of Finance.",
+  "expectedCategory": "Billing",
+  "expectedSentiment": "negative"
+}

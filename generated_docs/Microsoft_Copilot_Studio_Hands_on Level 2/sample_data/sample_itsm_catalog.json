@@ -1,0 +1,86 @@
+{
+  "catalogVersion": "2026.2",
+  "categories": [
+    {
+      "id": "CAT-HW",
+      "name": "Hardware Provisioning",
+      "items": [
+        {
+          "id": "HW-101",
+          "name": "Standard Laptop (Dell Latitude 5440)",
+          "tier": "Standard",
+          "cost": 1200,
+          "approvalRequired": true
+        },
+        {
+          "id": "HW-102",
+          "name": "Performance Laptop (MacBook Pro 16 M3)",
+          "tier": "Executive",
+          "cost": 2800,
+          "approvalRequired": true
+        },
+        {
+          "id": "HW-103",
+          "name": "Dual 27-inch 4K Monitors",
+          "tier": "Accessory",
+          "cost": 650,
+          "approvalRequired": false
+        }
+      ]
+    },
+    {
+      "id": "CAT-SW",
+      "name": "Software Licensing",
+      "items": [
+        {
+          "id": "SW-201",
+          "name": "Microsoft 365 Copilot Add-On",
+          "tier": "AI-Suite",
+          "cost": 360,
+          "approvalRequired": true
+        },
+        {
+          "id": "SW-202",
+          "name": "Adobe Creative Cloud All Apps",
+          "tier": "Specialized",
+          "cost": 720,
+          "approvalRequired": true
+        },
+        {
+          "id": "SW-203",
+          "name": "JetBrains All Products Pack",
+          "tier": "Developer",
+          "cost": 450,
+          "approvalRequired": true
+        }
+      ]
+    },
+    {
+      "id": "CAT-SEC",
+      "name": "Access & Security",
+      "items": [
+        {
+          "id": "SEC-301",
+          "name": "VPN & Remote Access Reset",
+          "tier": "Self-Service",
+          "cost": 0,
+          "approvalRequired": false
+        },
+        {
+          "id": "SEC-302",
+          "name": "MFA Token Reset & Reseed",
+          "tier": "Self-Service",
+          "cost": 0,
+          "approvalRequired": false
+        },
+        {
+          "id": "SEC-303",
+          "name": "Elevated Admin Access (PIM)",
+          "tier": "Privileged",
+          "cost": 0,
+          "approvalRequired": true
+        }
+      ]
+    }
+  ]
+}

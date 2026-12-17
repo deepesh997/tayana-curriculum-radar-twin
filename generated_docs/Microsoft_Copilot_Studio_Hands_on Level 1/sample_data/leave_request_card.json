@@ -1,0 +1,47 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🌴 Leave Request Summary",
+          "weight": "Bolder",
+          "size": "Medium",
+          "color": "Accent"
+        }
+      ]
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Leave Category:",
+          "value": "${Topic.varLeaveType}"
+        },
+        {
+          "title": "Start Date:",
+          "value": "${Topic.varStartDate}"
+        },
+        {
+          "title": "End Date:",
+          "value": "${Topic.varEndDate}"
+        },
+        {
+          "title": "Reporting Manager:",
+          "value": "${Topic.varManagerEmail}"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Please confirm the details above before submitting to your manager.",
+      "isSubtle": true,
+      "wrap": true
+    }
+  ]
+}

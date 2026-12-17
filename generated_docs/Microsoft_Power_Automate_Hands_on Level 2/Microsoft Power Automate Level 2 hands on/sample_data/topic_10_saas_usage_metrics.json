@@ -1,0 +1,9 @@
+{
+  "SubscriptionID": "SUB-SAAS-4019",
+  "CustomerEmail": "admin@fastgrowenterprise.com",
+  "PlanType": "Pro",
+  "UsageLimit": 50000,
+  "CurrentUsage": 62450,
+  "OverageAmount": 12450,
+  "BillingStatus": "OverQuota"
+}
