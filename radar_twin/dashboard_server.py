@@ -509,7 +509,9 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path in ("/", "/index.html"):
+        if parsed.path == "/health":
+            self._send_json({"status": "ok", "service": "tayana-curriculum-radar-twin"})
+        elif parsed.path in ("/", "/index.html"):
             self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
         elif parsed.path == "/api/state":
             self._send_json(_build_dashboard_state())
