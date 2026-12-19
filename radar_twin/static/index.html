@@ -509,14 +509,18 @@
     let ACTIVE_DRILL = '';
     let PAGE = 1;
     let PAGE_SIZE = 25;
+    let INITIALIZED = false;
     let LAST_MARKDOWN = '';
     const SELECTED = new Set();
     const CHAMPIONS = ['Deepesh (Low-Code)', 'Durgesh (Pro-Code)', 'First Champion', '2027 Cohort'];
 
     function syncUrl() {
+      if (!INITIALIZED) return;
       const params = new URLSearchParams();
       if (ACTIVE_TAB && ACTIVE_TAB !== 'exec') params.set('tab', ACTIVE_TAB);
       if (ACTIVE_ECO) params.set('eco', ACTIVE_ECO);
+      if (PAGE > 1) params.set('page', String(PAGE));
+      if (PAGE_SIZE !== 25) params.set('size', String(PAGE_SIZE));
       const q = document.getElementById('searchBox').value.trim();
       const cat = document.getElementById('catFilter').value;
       const imp = document.getElementById('impactFilter').value;
@@ -535,6 +539,9 @@
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab') || 'exec';
       ACTIVE_ECO = params.get('eco') || '';
+      PAGE = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+      const sz = parseInt(params.get('size') || '25', 10);
+      if ([25, 50, 100].includes(sz)) PAGE_SIZE = sz;
       if (params.get('q')) document.getElementById('searchBox').value = params.get('q');
       if (params.get('eco')) document.getElementById('ecoFilter').value = params.get('eco');
       if (params.get('cat')) document.getElementById('catFilter').value = params.get('cat');
@@ -584,8 +591,9 @@
         const res = await fetch('/api/state');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         STATE = await res.json();
-        renderAll();
         applyUrlState();
+        INITIALIZED = true;
+        renderAll();
       } catch (err) {
         document.getElementById('subtitle').textContent = 'Unable to reach Digital Twin server — check connection and refresh.';
         toast('Failed to load state. Retry in a moment.');
