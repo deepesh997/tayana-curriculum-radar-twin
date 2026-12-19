@@ -513,10 +513,23 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"status": "ok", "service": "tayana-curriculum-radar-twin"})
         elif parsed.path in ("/", "/index.html"):
             self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        elif parsed.path == "/course":
+            self._send_file(os.path.join(STATIC_DIR, "course.html"), "text/html; charset=utf-8")
         elif parsed.path == "/tayana-logo.png":
             self._send_file(os.path.join(STATIC_DIR, "tayana-logo.png"), "image/png")
         elif parsed.path == "/api/state":
             self._send_json(_build_dashboard_state())
+        elif parsed.path == "/api/course":
+            from urllib.parse import parse_qs
+            qs = parse_qs(parsed.query)
+            cid = (qs.get("id") or [""])[0]
+            state = _build_dashboard_state()
+            course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
+            if not course:
+                self._send_json({"error": "Course not found"}, status=404)
+                return
+            draft_path, md = _generate_course_draft_file(cid)
+            self._send_json({"course": course, "markdown": md, "draft_path": draft_path, "run_date": state.get("run_date")})
         elif parsed.path == "/api/export-approved":
             md = _build_approved_markdown()
             self._send_json({"markdown": md})

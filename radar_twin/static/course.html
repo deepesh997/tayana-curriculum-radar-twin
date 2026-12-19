@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tayana Academy — Course Specification</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #fbfbfd;
+      --border: #e5e5ea;
+      --border-strong: #d1d1d6;
+      --text: #1d1d1f;
+      --text-secondary: #515154;
+      --text-muted: #86868b;
+      --blue: #0071e3;
+      --blue-hover: #0062c4;
+      --green: #1e8e3e;
+      --amber: #b25e09;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand .sep { color: var(--border-strong); }
+    .brand p { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .btn, a.btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 30px; padding: 0 12px; font-family: inherit; font-size: 12px; font-weight: 500;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); text-decoration: none;
+      cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; white-space: nowrap;
+    }
+    .btn:hover, a.btn:hover { background: var(--surface-subtle); border-color: #aeaeb2; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+
+    select {
+      height: 30px; padding: 0 10px; font-family: inherit; font-size: 12px;
+      color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 22px 24px 60px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .status-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 500; color: var(--text-secondary);
+      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-green { background: var(--green); }
+    .dot-blue { background: var(--blue); }
+    .dot-amber { background: var(--amber); }
+
+    h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .meta-value { font-size: 13px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-subtle); font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    tr.l4-row td { background: #f4f8ff; }
+
+    .evidence-list { display: flex; flex-direction: column; gap: 6px; }
+    .evidence-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+    }
+    .evidence-item a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .evidence-item a:hover { text-decoration: underline; }
+
+    .checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .checklist li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      display: none; z-index: 50;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border-color: #d1d5db; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/?tab=courses" style="display:flex;align-items:center;">
+        <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:30px;width:auto;display:block;" />
+      </a>
+      <span class="sep" aria-hidden="true">/</span>
+      <p>8-Lesson Course Specification</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/?tab=courses">← Back to Courses</a>
+      <button type="button" class="btn" onclick="copyMd()">Copy Markdown</button>
+      <button type="button" class="btn" onclick="downloadMd()">Download .md</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="card">Loading course specification…</div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let COURSE = null;
+    let MARKDOWN = '';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function loadCourse() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) {
+        document.getElementById('content').innerHTML = `<div class="card">Missing course ID. <a href="/?tab=courses">Return to Trending Courses</a>.</div>`;
+        return;
+      }
+      try {
+        const res = await fetch(`/api/course?id=${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        COURSE = data.course;
+        MARKDOWN = data.markdown;
+        document.title = `${COURSE.proposed_title} — Tayana Academy`;
+        renderPage(data.run_date || '');
+      } catch (err) {
+        document.getElementById('content').innerHTML = `<div class="card">Unable to load course specification. <a href="/?tab=courses">Return to Trending Courses</a>.</div>`;
+      }
+    }
+
+    function renderPage(runDate) {
+      const c = COURSE;
+      const eco = escapeHtml(c.ecosystem);
+      const champ = escapeHtml(c.assigned_champion || 'Unassigned');
+      const lessons = [
+        { num: 'Lesson 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
+        { num: 'Lesson 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
+        { num: 'Lesson 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
+        { num: 'Lesson 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo (${c.assigned_champion || 'Champion'})`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
+        { num: 'Lesson 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
+        { num: 'Lesson 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
+        { num: 'Lesson 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
+        { num: 'Lesson 8', title: 'End-to-End Enterprise Case Study & Voice/Quiz Assessment', mins: '60 min', type: 'Final Assessment' }
+      ];
+
+      document.getElementById('content').innerHTML = `
+        <section class="card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="status-tag"><span class="dot dot-blue"></span>${eco}</span>
+              <span class="status-tag">Trend ${c.trend_score}/100 · ${c.signal_count} live signals</span>
+              <span class="status-tag"><span class="dot ${c.approval_status === 'Approved' ? 'dot-green' : 'dot-amber'}"></span>${escapeHtml(c.approval_status)}</span>
+            </div>
+            <div class="no-print" style="display:flex;gap:6px;align-items:center;">
+              <label for="l4Select" style="font-size:11.5px;color:var(--text-muted);">Lesson 4 Milestone:</label>
+              <select id="l4Select" onchange="updateL4(this.value)">
+                ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
+                  `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>${s}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+          <h1>${escapeHtml(c.proposed_title)}</h1>
+          <p style="margin:0;color:var(--text-secondary);">${escapeHtml(c.why_trending)}</p>
+
+          <div class="meta-grid">
+            <div><div class="meta-label">Assigned First Champion</div><div class="meta-value">${champ}</div></div>
+            <div><div class="meta-label">Target Roles</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_roles)}</div></div>
+            <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Lessons)</div></div>
+            <div><div class="meta-label">Generated Date</div><div class="meta-value">${escapeHtml(runDate || 'Today')}</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>8-Lesson Enterprise Curriculum &amp; Lab Blueprint</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:95px;">Lesson</th>
+                <th>Topic &amp; Hands-On Scope</th>
+                <th style="width:165px;">Format</th>
+                <th style="width:85px;">Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lessons.map(l => `
+                <tr class="${l.isL4 ? 'l4-row' : ''}">
+                  <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${l.num}</td>
+                  <td style="font-weight:${l.isL4 ? '600' : '400'};">${escapeHtml(l.title)}</td>
+                  <td><span class="status-tag">${escapeHtml(l.type)}</span></td>
+                  <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${l.mins}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>Market Evidence &amp; Reference Links</h2>
+          <div class="evidence-list">
+            ${(c.supporting_items || []).map(s => `
+              <div class="evidence-item">
+                <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>
+                <span class="status-tag">${escapeHtml(s.impact)} · ${escapeHtml(s.published_at)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>First Champion Execution Checklist (Lesson 4 Standard)</h2>
+          <ul class="checklist">
+            <li><input type="checkbox" aria-label="Validate vendor API in sandbox" /> Validate vendor API / studio workflow in sandbox</li>
+            <li><input type="checkbox" aria-label="Record end-to-end walkthrough" /> Record end-to-end walkthrough &amp; architecture diagram</li>
+            <li><input type="checkbox" aria-label="Package templates and assessment rubric" /> Package prompt templates, n8n/Python starter repo, and assessment rubric</li>
+          </ul>
+        </section>
+      `;
+    }
+
+    async function updateL4(stage) {
+      try {
+        const res = await fetch('/api/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: COURSE.course_id, status: null, lesson4_stage: stage })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        toast(`Lesson 4 updated: ${stage}`);
+      } catch (err) {
+        toast('Failed to update Lesson 4 status');
+      }
+    }
+
+    function copyMd() {
+      navigator.clipboard.writeText(MARKDOWN);
+      toast('Course Markdown copied');
+    }
+
+    function downloadMd() {
+      const blob = new Blob([MARKDOWN], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${COURSE.course_id}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadCourse();
+  </script>
+</body>
+</html>

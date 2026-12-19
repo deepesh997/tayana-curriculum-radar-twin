@@ -817,16 +817,12 @@
     }
 
     async function generateCourseDraft(courseId) {
-      const champion = document.getElementById(`champ-${courseId}`).value.trim();
+      const champEl = document.getElementById(`champ-${courseId}`);
+      const champion = champEl ? champEl.value.trim() : '';
       await postJson('/api/approve', { item_id: courseId, status: 'Approved', champion });
       const data = await postJson('/api/generate-course-draft', { course_id: courseId });
       if (data && data.ok) {
-        STATE = data.state; renderAll();
-        LAST_MARKDOWN = data.markdown;
-        document.getElementById('dialogTitle').textContent = 'Course Requirement & Outline';
-        document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
-        document.getElementById('briefDialog').showModal();
-        toast('Course outline generated');
+        window.location.href = `/course?id=${encodeURIComponent(courseId)}`;
       }
     }
 
