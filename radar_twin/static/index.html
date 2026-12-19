@@ -81,6 +81,7 @@
       border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
       background: var(--surface); color: var(--text); text-decoration: none;
       cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; white-space: nowrap;
+      touch-action: manipulation;
     }
     .btn:hover, a.btn:hover { background: var(--surface-subtle); border-color: #aeaeb2; }
     .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
@@ -139,7 +140,7 @@
     .segmented button {
       border: none; background: transparent; border-radius: 6px;
       padding: 5px 13px; font-family: inherit; font-size: 12px; font-weight: 500;
-      color: var(--text-secondary); cursor: pointer;
+      color: var(--text-secondary); cursor: pointer; touch-action: manipulation;
     }
     .segmented button.active {
       background: var(--surface); color: var(--text); font-weight: 600;
@@ -166,6 +167,34 @@
     tr:hover td { background: #fafafa; }
     tr.clickable { cursor: pointer; }
     tr.clickable:hover td { background: #f2f6fc; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row-link {
+      background: none; border: none; padding: 0; font: inherit; font-weight: 600;
+      color: var(--blue); cursor: pointer; text-align: left;
+    }
+    .row-link:hover { text-decoration: underline; }
+    .intel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .intel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 10px;
+    }
+    .intel-meta-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 8px 10px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 11.5px;
+    }
+    .intel-details {
+      border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-subtle); padding: 7px 10px;
+      font-size: 11.5px; color: var(--text-secondary);
+    }
+    .intel-details summary {
+      cursor: pointer; font-weight: 600; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .intel-details summary::-webkit-details-marker { display: none; }
+    .intel-details[open] summary { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .truncate-link {
+      display: block; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .kpi.clickable { cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
     .kpi.clickable:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); }
 
@@ -321,14 +350,11 @@
         <table>
           <thead>
             <tr>
-              <th>Ecosystem</th>
-              <th>Roadmap Stage</th>
-              <th>Lead / First Champion</th>
-              <th>Opportunity</th>
-              <th>Commercial Packaging</th>
-              <th>Industry Updates</th>
+              <th>Track</th>
+              <th>Lead / Champion</th>
+              <th>Opportunity &amp; Format</th>
+              <th>Updates</th>
               <th>Courses</th>
-              <th>Approved</th>
               <th>Top Highlight</th>
             </tr>
           </thead>
@@ -465,21 +491,8 @@
         </div>
       </div>
 
-      <div class="section-heading">Competitor Offerings, Hiring Demand &amp; White-Space Matrix</div>
-      <div class="table-wrap" style="margin-bottom:18px;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:165px;">Track &amp; Opportunity</th>
-              <th style="width:205px;">Job Demand &amp; Maturity</th>
-              <th style="width:255px;">Who Is Selling &amp; Price Band</th>
-              <th>Market Coverage vs. White-Space Gap</th>
-              <th style="width:145px;">Course Launches &amp; Links</th>
-            </tr>
-          </thead>
-          <tbody id="intelRows"></tbody>
-        </table>
-      </div>
+      <div class="section-heading">Competitor Offerings, Hiring Demand &amp; White-Space</div>
+      <div class="intel-grid" id="intelGrid"></div>
 
       <div class="section-heading">Recent Competitor Courses &amp; Certifications</div>
       <div class="highlights-grid" id="intelLiveFeed"></div>
@@ -720,23 +733,19 @@
     function renderExecutiveOverview() {
       const sc = STATE.ecosystem_scorecard || [];
       document.getElementById('scorecardRows').innerHTML = sc.map(row => `
-        <tr class="clickable" tabindex="0" role="button" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEcosystemDrilldown('${escapeHtml(row.ecosystem)}');}" title="Click to drill down into ${escapeHtml(row.ecosystem)}">
-          <td style="font-weight:600;color:var(--blue);">${escapeHtml(row.ecosystem)} →</td>
-          <td><span class="status-tag"><span class="dot ${statusDot(row.roadmap_stage)}"></span>${escapeHtml(row.roadmap_stage)}</span></td>
+        <tr class="clickable" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')">
+          <td>
+            <button type="button" class="row-link" onclick="event.stopPropagation(); openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')">${escapeHtml(row.ecosystem)} →</button>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-flex;align-items:center;gap:4px;"><span class="dot ${statusDot(row.roadmap_stage)}"></span>${escapeHtml(row.roadmap_stage)}</div>
+          </td>
           <td>${escapeHtml(row.champion)}</td>
           <td>
-            <span class="status-tag"><span class="dot ${row.opportunity_quadrant === 'Blue Ocean' ? 'dot-green' : (row.opportunity_quadrant === 'Crowded' ? 'dot-red' : 'dot-blue')}"></span>${row.opportunity_score || 80} · ${escapeHtml(row.opportunity_quadrant || '')}</span>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(row.market_maturity || '')}</div>
+            <span class="status-tag"><span class="dot ${row.opportunity_quadrant === 'Blue Ocean' ? 'dot-green' : (row.opportunity_quadrant === 'Crowded' ? 'dot-red' : 'dot-blue')}"></span>Opp ${row.opportunity_score || 80} · ${escapeHtml(row.opportunity_quadrant || '')}</span>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(row.recommended_format || '')} · ${escapeHtml(row.recommended_price || '')}</div>
           </td>
-          <td>
-            <div style="font-weight:600;font-size:11.5px;color:var(--text);">${escapeHtml(row.recommended_format || '')}</div>
-            <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(row.recommended_price || '')}</div>
-            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(row.target_buyer || '')}</div>
-          </td>
-          <td>${row.market_signals}</td>
-          <td>${row.trending_courses}</td>
-          <td style="font-weight:600;">${row.approved_actions}</td>
-          <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title" style="font-size:12px;font-weight:500;" href="${escapeHtml(row.top_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.top_highlight)}</a>` : escapeHtml(row.top_highlight)}</td>
+          <td class="num">${row.market_signals}</td>
+          <td class="num">${row.trending_courses}${row.approved_actions ? ` <span style="color:var(--green);font-weight:600;">(${row.approved_actions})</span>` : ''}</td>
+          <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title truncate-link" style="font-size:12px;font-weight:500;" title="${escapeHtml(row.top_highlight)}" href="${escapeHtml(row.top_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.top_highlight)}</a>` : `<span class="truncate-link">${escapeHtml(row.top_highlight)}</span>`}</td>
         </tr>
       `).join('');
 
@@ -825,14 +834,13 @@
             <div>
               <div class="course-top">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <span class="status-tag">Trend ${c.trend_score}/100 · ${c.signal_count} updates</span>
                   <span class="status-tag"><span class="dot ${c.opportunity_quadrant === 'Blue Ocean' ? 'dot-green' : (c.opportunity_quadrant === 'Crowded' ? 'dot-red' : 'dot-blue')}"></span>Opp ${c.opportunity_score || 80} · ${escapeHtml(c.opportunity_quadrant || 'High Growth')}</span>
-                  <span class="status-tag">${escapeHtml(c.market_maturity || 'Production Ready')}</span>
                   <span class="status-tag"><span class="dot ${statusDot(c.approval_status)}"></span>${escapeHtml(c.approval_status)}</span>
                 </div>
                 <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(c.ecosystem)}</span>
               </div>
               <h3 class="course-title">${escapeHtml(c.proposed_title)}</h3>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Trend ${c.trend_score}/100 · ${c.signal_count} updates · ${escapeHtml(c.market_maturity || 'Production Ready')}</div>
               <p class="course-why">${escapeHtml(c.why_trending)}</p>
             </div>
             <div>
@@ -840,10 +848,10 @@
               <ul class="course-modules">${mods}</ul>
             </div>
             ${c.topic4_lab_hook ? `
-              <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-size:11.5px;line-height:1.4;">
-                <div style="font-weight:600;color:var(--text);margin-bottom:2px;">Topic 4 Lab Hook${c.pain_signal_count ? ` · ${c.pain_signal_count} pain reports` : ''}</div>
-                <div style="color:var(--text-secondary);">${escapeHtml(c.topic4_lab_hook)}</div>
-              </div>
+              <details class="intel-details">
+                <summary><span>Topic 4 Lab Hook${c.pain_signal_count ? ` · ${c.pain_signal_count} pain reports` : ''}</span><span style="font-size:11px;color:var(--blue);font-weight:500;">Show ▾</span></summary>
+                <div style="color:var(--text-secondary);line-height:1.45;">${escapeHtml(c.topic4_lab_hook)}</div>
+              </details>
             ` : ''}
             <div>
               <div class="box-label">Market Evidence</div>
@@ -1283,67 +1291,65 @@
         return true;
       });
 
-      document.getElementById('intelRows').innerHTML = rows.length ? rows.map(r => `
-        <tr>
-          <td>
-            <div style="font-weight:600;color:var(--text);">${escapeHtml(r.ecosystem)}</div>
-            <div style="font-size:11px;color:var(--text-muted);margin:2px 0 6px;">${escapeHtml(r.track_group)}</div>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+      document.getElementById('intelGrid').innerHTML = rows.length ? rows.map(r => `
+        <article class="intel-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--text);">${escapeHtml(r.ecosystem)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.track_group)} · ${saturationLabel(r.saturation)}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
               <span class="status-tag"><span class="dot ${saturationDot(r.saturation)}"></span>Opp ${r.opportunity_score || 0} · ${escapeHtml(r.opportunity_quadrant || '')}</span>
-              <span style="font-size:11px;color:var(--text-muted);">${saturationLabel(r.saturation)}</span>
+              <span class="status-tag"><span class="dot ${r.market_maturity === 'Production Ready' ? 'dot-green' : (r.market_maturity === 'Mainstream' ? 'dot-blue' : 'dot-amber')}"></span>${escapeHtml(r.market_maturity || '')}</span>
             </div>
-          </td>
-          <td>
-            <div style="font-weight:600;color:var(--text);margin-bottom:3px;">Demand ${r.demand_score || 0}/100 · ${escapeHtml(r.hiring_signal || '')}</div>
-            <div style="margin-bottom:5px;"><span class="status-tag"><span class="dot ${r.market_maturity === 'Production Ready' ? 'dot-green' : (r.market_maturity === 'Mainstream' ? 'dot-blue' : 'dot-amber')}"></span>${escapeHtml(r.market_maturity || '')}</span></div>
-            <div style="font-size:11px;color:var(--text-secondary);line-height:1.35;">${escapeHtml(r.top_roles || '')}</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(r.rate_band || '')}</div>
-            <div style="font-size:11px;color:var(--text);margin-top:5px;padding-top:5px;border-top:1px solid var(--border);">
-              <strong>Packaging:</strong> ${escapeHtml(r.recommended_format || '')} · ${escapeHtml(r.recommended_price || '')}
+          </div>
+
+          <div class="intel-meta-bar">
+            <div>
+              <div style="font-size:10.5px;color:var(--text-muted);font-weight:600;">Hiring Demand</div>
+              <div style="font-weight:600;color:var(--text);">${r.demand_score || 0}/100 · ${escapeHtml(r.hiring_signal || '')}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.rate_band || '')}</div>
             </div>
-            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.target_buyer || '')}</div>
-          </td>
-          <td>
-            <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;">Band: ${escapeHtml(r.price_band)}</div>
-            <div style="display:flex;flex-direction:column;gap:4px;">
-              ${(r.competitors || []).map(c => `
-                <div style="font-size:11.5px;line-height:1.35;">
-                  <span style="font-weight:600;">${escapeHtml(c.provider)}</span>: ${escapeHtml(c.offering)}
-                  <span style="color:var(--text-muted);">(${escapeHtml(c.price)})</span>
-                </div>
-              `).join('')}
+            <div>
+              <div style="font-size:10.5px;color:var(--text-muted);font-weight:600;">Recommended Packaging</div>
+              <div style="font-weight:600;color:var(--text);">${escapeHtml(r.recommended_format || '')}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(r.recommended_price || '')}</div>
             </div>
-          </td>
-          <td>
-            <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:5px;">
-              <strong style="color:var(--text);">Competitors cover:</strong> ${escapeHtml(r.what_they_cover)}
-            </div>
-            <div style="font-size:11.5px;color:var(--amber);margin-bottom:5px;">
-              <strong>White-Space Gap:</strong> ${escapeHtml(r.white_space_gap)}
-            </div>
-            <div style="font-size:11.5px;color:var(--green);margin-bottom:5px;">
-              <strong>Tayana Edge:</strong> ${escapeHtml(r.tayana_edge)}
-            </div>
-            ${(r.buyer_pain_points || []).length ? `
-              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:4px;">
-                <strong style="color:var(--text);">Buyer Pain Points${r.pain_signal_count ? ` (${r.pain_signal_count} live)` : ''}:</strong> ${escapeHtml((r.buyer_pain_points || []).join(' · '))}
+          </div>
+
+          <div style="font-size:12px;line-height:1.45;">
+            <div style="color:var(--amber);margin-bottom:4px;"><strong>White-Space Gap:</strong> ${escapeHtml(r.white_space_gap)}</div>
+            <div style="color:var(--green);"><strong>Tayana Edge:</strong> ${escapeHtml(r.tayana_edge)}</div>
+          </div>
+
+          <details class="intel-details">
+            <summary>
+              <span>Competitors, Roles &amp; Pain Points (${(r.competitors || []).length} providers${r.pain_signal_count ? ` · ${r.pain_signal_count} pain reports` : ''})</span>
+              <span style="font-size:11px;color:var(--blue);font-weight:500;">Details ▾</span>
+            </summary>
+            <div style="display:flex;flex-direction:column;gap:6px;line-height:1.45;">
+              <div><strong>Target Buyer:</strong> ${escapeHtml(r.target_buyer || '')}</div>
+              <div><strong>In-Demand Roles:</strong> ${escapeHtml(r.top_roles || '')}</div>
+              <div><strong>Competitors (${escapeHtml(r.price_band)}):</strong>
+                <ul style="margin:3px 0 0;padding-left:16px;">
+                  ${(r.competitors || []).map(c => `<li><strong>${escapeHtml(c.provider)}</strong>: ${escapeHtml(c.offering)} (${escapeHtml(c.price)})</li>`).join('')}
+                </ul>
               </div>
-            ` : ''}
-            ${r.topic4_lab_hook ? `
-              <div style="font-size:11.5px;color:var(--blue);">
-                <strong>Topic 4 Lab Hook:</strong> ${escapeHtml(r.topic4_lab_hook)}
-              </div>
-            ` : ''}
-          </td>
-          <td>
-            <div style="font-size:11.5px;font-weight:600;margin-bottom:6px;">${r.live_signals_count} course updates</div>
-            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div><strong>Competitors Cover:</strong> ${escapeHtml(r.what_they_cover)}</div>
+              ${(r.buyer_pain_points || []).length ? `<div><strong>Buyer Pain Points:</strong> ${escapeHtml((r.buyer_pain_points || []).join(' · '))}</div>` : ''}
+              ${r.topic4_lab_hook ? `<div style="color:var(--blue);"><strong>Topic 4 Lab Hook:</strong> ${escapeHtml(r.topic4_lab_hook)}</div>` : ''}
+            </div>
+          </details>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+            <span style="font-size:11px;color:var(--text-muted);font-weight:500;">${r.live_signals_count} course updates</span>
+            <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-sm" onclick="drillEcosystem('${escapeHtml(r.ecosystem)}')">View Deltas →</button>
               <button type="button" class="btn btn-sm" onclick="switchTab('courses')">Trending Courses →</button>
             </div>
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter.</td></tr>`;
+          </div>
+        </article>
+      `).join('') : `<div class="intel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('intelSearch').value='';document.getElementById('intelGroupFilter').value='';document.getElementById('intelSatFilter').value='';document.getElementById('intelMatFilter').value='';renderCompetitorIntel();">Clear filters</button></div></div>`;
 
       const feed = ci.live_launch_feed || [];
       document.getElementById('intelLiveFeed').innerHTML = feed.length ? feed.slice(0, 9).map(item => `
