@@ -289,12 +289,12 @@
 
     <div class="top-bar">
       <div class="segmented">
-        <button class="active" id="tabExec" onclick="switchTab('exec')">Executive Overview</button>
-        <button id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">0</span>)</button>
-        <button id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
-        <button id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
-        <button id="tabSources" onclick="switchTab('sources')">Source Health (<span id="countSources">0</span>)</button>
-        <button id="tabLogs" onclick="switchTab('logs')">Schedule &amp; Activity Log (<span id="countLogs">0</span>)</button>
+        <button type="button" class="active" aria-pressed="true" id="tabExec" onclick="switchTab('exec')">Executive Overview</button>
+        <button type="button" aria-pressed="false" id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabSources" onclick="switchTab('sources')">Source Health (<span id="countSources">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabLogs" onclick="switchTab('logs')">Schedule &amp; Activity Log (<span id="countLogs">0</span>)</button>
       </div>
       <div id="liveTaskBadge"></div>
     </div>
@@ -399,7 +399,7 @@
         <table>
           <thead>
             <tr>
-              <th style="width:32px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)" /></th>
+              <th style="width:32px;"><input type="checkbox" id="selectAll" aria-label="Select all visible deltas" onchange="toggleSelectAll(this.checked)" /></th>
               <th style="width:140px;">Ecosystem &amp; Impact</th>
               <th style="width:145px;">Category</th>
               <th>Discovery &amp; Curriculum Match</th>
@@ -540,6 +540,25 @@
       return 'dot-gray';
     }
 
+    async function postJson(url, payload) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || data.ok === false) {
+          toast(data.error || `Request failed (HTTP ${res.status})`);
+          return null;
+        }
+        return data;
+      } catch (err) {
+        toast('Network error — check server connection and retry.');
+        return null;
+      }
+    }
+
     async function loadState() {
       try {
         const res = await fetch('/api/state');
@@ -571,7 +590,7 @@
       if (ct) {
         const dotCls = ct.status === 'Running' ? 'dot-blue' : (ct.status === 'Failed' ? 'dot-red' : 'dot-green');
         document.getElementById('liveTaskBadge').innerHTML =
-          `<span class="status-tag" style="cursor:pointer;" onclick="switchTab('logs')"><span class="dot ${dotCls}"></span>${ct.status === 'Running' ? 'Performing: ' : 'Last task: '}${escapeHtml(ct.task_name)}</span>`;
+          `<button type="button" class="status-tag" style="cursor:pointer;font-family:inherit;" onclick="switchTab('logs')"><span class="dot ${dotCls}"></span>${ct.status === 'Running' ? 'Performing: ' : 'Last task: '}${escapeHtml(ct.task_name)}</button>`;
       }
 
       const brief = STATE.twin_brief || {};
@@ -615,7 +634,7 @@
           <td>${row.market_signals}</td>
           <td>${row.trending_courses}</td>
           <td style="font-weight:600;">${row.approved_actions}</td>
-          <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title" style="font-size:12px;font-weight:500;" href="${escapeHtml(row.top_url)}" target="_blank">${escapeHtml(row.top_highlight)}</a>` : escapeHtml(row.top_highlight)}</td>
+          <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title" style="font-size:12px;font-weight:500;" href="${escapeHtml(row.top_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.top_highlight)}</a>` : escapeHtml(row.top_highlight)}</td>
         </tr>
       `).join('');
 
@@ -626,7 +645,7 @@
             <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(h.ecosystem_name)}</span>
             <span class="status-tag"><span class="dot ${statusDot(h.impact)}"></span>${h.impact}</span>
           </div>
-          <a href="${escapeHtml(h.url)}" target="_blank">${escapeHtml(h.title)}</a>
+          <a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(h.title)}</a>
           <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(h.source_name)} · ${escapeHtml(h.published_at)}</div>
         </div>
       `).join('');
@@ -650,7 +669,7 @@
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(r.reason)}</div>
           </td>
           <td>
-            <a class="item-title" style="font-size:12px;" href="${escapeHtml(r.replacement_url)}" target="_blank">${escapeHtml(r.replacement)}</a>
+            <a class="item-title" style="font-size:12px;" href="${escapeHtml(r.replacement_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.replacement)}</a>
           </td>
           <td>
             <div style="display:flex;flex-direction:column;gap:5px;">
@@ -669,7 +688,7 @@
           <td style="color:var(--text-muted);">${escapeHtml(n.date)}</td>
           <td style="font-weight:600;">${escapeHtml(n.ecosystem)}</td>
           <td>
-            <a class="item-title" style="font-size:12px;" href="${escapeHtml(n.url)}" target="_blank">${escapeHtml(n.title)}</a>
+            <a class="item-title" style="font-size:12px;" href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(n.title)}</a>
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(n.recommended_action)}</div>
           </td>
           <td><span class="status-tag"><span class="dot ${statusDot(n.impact)}"></span>${escapeHtml(n.impact)}</span></td>
@@ -687,12 +706,8 @@
     }
 
     async function quickLifecycleApprove(itemId, status) {
-      const res = await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: itemId, status })
-      });
-      const data = await res.json();
-      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+      const data = await postJson('/api/approve', { item_id: itemId, status });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
     }
 
     function renderCourses() {
@@ -705,7 +720,7 @@
       grid.innerHTML = courses.map(c => {
         const mods = (c.modules_outline || []).map(m => `<li>${escapeHtml(m)}</li>`).join('');
         const links = (c.supporting_items || []).slice(0, 3).map(s =>
-          `<a href="${escapeHtml(s.url)}" target="_blank">[${escapeHtml(s.impact)}] ${escapeHtml(s.title)}</a>`
+          `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">[${escapeHtml(s.impact)}] ${escapeHtml(s.title)}</a>`
         ).join('');
         return `
           <div class="course-card">
@@ -730,8 +745,8 @@
             </div>
             <div class="course-footer">
               <div style="display:flex;gap:6px;">
-                <input type="text" id="champ-${c.course_id}" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion..." style="flex:1;" />
-                <select id="l4-${c.course_id}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Lesson 4 Milestone">
+                <input type="text" id="champ-${c.course_id}" aria-label="Assign First Champion for ${escapeHtml(c.proposed_title)}" autocomplete="off" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion…" style="flex:1;" />
+                <select id="l4-${c.course_id}" aria-label="Lesson 4 milestone for ${escapeHtml(c.proposed_title)}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Lesson 4 Milestone">
                   ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
                     `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>L4: ${s}</option>`
                   ).join('')}
@@ -753,7 +768,7 @@
         .replace(/^# (.+)$/gm, '<h1>$1</h1>')
         .replace(/^## (.+)$/gm, '<h2>$1</h2>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color:var(--blue);">$1</a>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">$1</a>')
         .replace(/^- (.+)$/gm, '<li>$1</li>')
         .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
         .replace(/<\/ul>\s*<ul>/g, '')
@@ -763,43 +778,28 @@
     async function updateCourse(courseId, status) {
       const champion = document.getElementById(`champ-${courseId}`).value.trim();
       const lesson4_stage = document.getElementById(`l4-${courseId}`).value;
-      const res = await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: courseId, status, champion, lesson4_stage })
-      });
-      const data = await res.json();
-      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+      const data = await postJson('/api/approve', { item_id: courseId, status, champion, lesson4_stage });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
     }
 
     async function updateLesson4(courseId, lesson4_stage) {
       const champion = document.getElementById(`champ-${courseId}`).value.trim();
-      const res = await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: courseId, status: null, champion, lesson4_stage })
-      });
-      const data = await res.json();
-      if (data.ok) { STATE = data.state; renderAll(); toast(`Lesson 4: ${lesson4_stage}`); }
+      const data = await postJson('/api/approve', { item_id: courseId, status: null, champion, lesson4_stage });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Lesson 4: ${lesson4_stage}`); }
     }
 
     async function generateCourseDraft(courseId) {
       const champion = document.getElementById(`champ-${courseId}`).value.trim();
-      await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: courseId, status: 'Approved', champion })
-      });
-      const res = await fetch('/api/generate-course-draft', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ course_id: courseId })
-      });
-      const data = await res.json();
-      if (data.ok) {
+      await postJson('/api/approve', { item_id: courseId, status: 'Approved', champion });
+      const data = await postJson('/api/generate-course-draft', { course_id: courseId });
+      if (data && data.ok) {
         STATE = data.state; renderAll();
         LAST_MARKDOWN = data.markdown;
         document.getElementById('dialogTitle').textContent = 'Course Requirement & Outline';
         document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
         document.getElementById('briefDialog').showModal();
         toast('Course outline generated');
-      } else { toast(data.error || 'Could not generate draft'); }
+      }
     }
 
     function drillApprovedDeltas() {
@@ -848,7 +848,7 @@
         html += retireItems.map(r => `
           <div class="drill-item">
             <div style="color:var(--red);font-weight:500;">Retire: ${escapeHtml(r.to_retire)}</div>
-            <div style="margin-top:3px;">Replace with: <a href="${escapeHtml(r.replacement_url)}" target="_blank" style="color:var(--blue);">${escapeHtml(r.replacement)}</a></div>
+            <div style="margin-top:3px;">Replace with: <a href="${escapeHtml(r.replacement_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">${escapeHtml(r.replacement)}</a></div>
           </div>
         `).join('');
         html += `</div>`;
@@ -858,7 +858,7 @@
       html += deltas.slice(0, 12).map(d => `
         <div class="drill-item">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <a href="${escapeHtml(d.url)}" target="_blank" style="font-weight:600;color:var(--text);text-decoration:none;">${escapeHtml(d.title)}</a>
+            <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" style="font-weight:600;color:var(--text);text-decoration:none;">${escapeHtml(d.title)}</a>
             <span class="status-tag"><span class="dot ${statusDot(d.impact)}"></span>${escapeHtml(d.impact)} · ${d.impact_score}</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(d.summary || '')}</div>
@@ -913,7 +913,7 @@
         const checked = SELECTED.has(d.item_id) ? 'checked' : '';
         return `
           <tr>
-            <td><input type="checkbox" ${checked} onchange="toggleOne('${d.item_id}', this.checked)" /></td>
+            <td><input type="checkbox" aria-label="Select ${escapeHtml(d.title)}" ${checked} onchange="toggleOne('${d.item_id}', this.checked)" /></td>
             <td>
               <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(d.ecosystem_name)}</div>
               <span class="status-tag"><span class="dot ${statusDot(d.impact)}"></span>${d.impact} · ${d.impact_score}</span>
@@ -921,7 +921,7 @@
             </td>
             <td><span class="status-tag">${catLabel}</span></td>
             <td>
-              <a class="item-title" href="${escapeHtml(d.url)}" target="_blank">${escapeHtml(d.title)}</a>
+              <a class="item-title" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.title)}</a>
               <div class="item-summary">${escapeHtml(d.summary || '')}</div>
               ${matchHtml}
               <div class="item-action">Next: ${escapeHtml(d.recommended_action)}</div>
@@ -929,8 +929,8 @@
             <td>
               <div class="actions-col">
                 <div><span class="status-tag"><span class="dot ${statusDot(d.approval_status)}"></span>${escapeHtml(d.approval_status || 'Pending')}</span></div>
-                <input type="text" id="champ-${d.item_id}" value="${escapeHtml(d.assigned_champion || '')}" placeholder="Assign Champion..." />
-                <input type="text" id="note-${d.item_id}" value="${escapeHtml(d.reviewer_notes || '')}" placeholder="Reviewer notes..." />
+                <input type="text" id="champ-${d.item_id}" aria-label="Assign Champion for ${escapeHtml(d.title)}" autocomplete="off" value="${escapeHtml(d.assigned_champion || '')}" placeholder="Assign Champion…" />
+                <input type="text" id="note-${d.item_id}" aria-label="Reviewer notes for ${escapeHtml(d.title)}" autocomplete="off" value="${escapeHtml(d.reviewer_notes || '')}" placeholder="Reviewer notes…" />
                 <div class="btn-row">
                   <button class="btn btn-sm btn-approve" onclick="updateItem('${d.item_id}', 'Approved')">Approve</button>
                   <button class="btn btn-sm" onclick="updateItem('${d.item_id}', 'In Progress')">Start</button>
@@ -953,7 +953,7 @@
           <td><span class="status-tag"><span class="dot ${statusDot(s.ok ? 'Healthy' : 'Error')}"></span>${s.ok ? 'Healthy' : 'Error'}</span></td>
           <td>${s.items_fetched}</td>
           <td style="font-size:11.5px;color:var(--text-secondary);word-break:break-all;">
-            <a href="${escapeHtml(s.url)}" target="_blank" style="color:var(--blue);text-decoration:none;">${escapeHtml(s.url)}</a>
+            <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none;">${escapeHtml(s.url)}</a>
             ${s.error ? `<div style="color:var(--red);margin-top:2px;">${escapeHtml(s.error)}</div>` : ''}
           </td>
         </tr>
@@ -1001,12 +1001,8 @@
     }
 
     async function manageSchedule(taskId, action) {
-      const res = await fetch('/api/schedule', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task_id: taskId, action })
-      });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await postJson('/api/schedule', { task_id: taskId, action });
+      if (data && data.ok) {
         STATE = data.state; renderAll();
         toast(action === 'run_now' ? 'Scheduled task executed' : 'Schedule updated');
       }
@@ -1021,12 +1017,8 @@
     async function updateItem(itemId, status) {
       const champion = document.getElementById(`champ-${itemId}`).value.trim();
       const notes = document.getElementById(`note-${itemId}`).value.trim();
-      const res = await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: itemId, status, champion, notes })
-      });
-      const data = await res.json();
-      if (data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+      const data = await postJson('/api/approve', { item_id: itemId, status, champion, notes });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
     }
 
     async function bulkAction(status) {
@@ -1035,12 +1027,8 @@
       const champion = document.getElementById('bulkChampion').value.trim();
       const payload = { item_ids: ids, status };
       if (champion) payload.champion = champion;
-      const res = await fetch('/api/approve', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.ok) {
+      const data = await postJson('/api/approve', payload);
+      if (data && data.ok) {
         SELECTED.clear(); document.getElementById('selectAll').checked = false;
         STATE = data.state; renderAll(); toast(`Updated ${data.updated} items -> ${status}`);
       }
@@ -1050,24 +1038,23 @@
       const btn = document.getElementById('runBtn');
       btn.disabled = true; btn.textContent = 'Scanning…';
       try {
-        const res = await fetch('/api/run-radar', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
-        });
-        const data = await res.json();
-        if (data.ok) { STATE = data.state; renderAll(); toast('Scan complete'); }
-        else { toast(data.error || 'Scan failed — check Source Health'); }
-      } catch (err) {
-        toast('Scan request failed — check server connection');
+        const data = await postJson('/api/run-radar', {});
+        if (data && data.ok) { STATE = data.state; renderAll(); toast('Scan complete'); }
       } finally { btn.disabled = false; btn.textContent = 'Refresh Scan'; }
     }
 
     async function openBriefModal() {
-      const res = await fetch('/api/export-approved');
-      const data = await res.json();
-      LAST_MARKDOWN = data.markdown;
-      document.getElementById('dialogTitle').textContent = 'Executive Daily Report';
-      document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
-      document.getElementById('briefDialog').showModal();
+      try {
+        const res = await fetch('/api/export-approved');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        LAST_MARKDOWN = data.markdown;
+        document.getElementById('dialogTitle').textContent = 'Executive Daily Report';
+        document.getElementById('reportHtml').innerHTML = markdownToHtml(data.markdown);
+        document.getElementById('briefDialog').showModal();
+      } catch (err) {
+        toast('Failed to load Executive Report — retry in a moment.');
+      }
     }
 
     function copyBrief() {
@@ -1084,12 +1071,15 @@
       document.getElementById('deltasView').style.display = ACTIVE_TAB === 'deltas' ? 'block' : 'none';
       document.getElementById('sourcesView').style.display = ACTIVE_TAB === 'sources' ? 'block' : 'none';
       document.getElementById('logsView').style.display = ACTIVE_TAB === 'logs' ? 'block' : 'none';
-      document.getElementById('tabExec').classList.toggle('active', ACTIVE_TAB === 'exec');
-      document.getElementById('tabLifecycle').classList.toggle('active', ACTIVE_TAB === 'lifecycle');
-      document.getElementById('tabCourses').classList.toggle('active', ACTIVE_TAB === 'courses');
-      document.getElementById('tabDeltas').classList.toggle('active', ACTIVE_TAB === 'deltas');
-      document.getElementById('tabSources').classList.toggle('active', ACTIVE_TAB === 'sources');
-      document.getElementById('tabLogs').classList.toggle('active', ACTIVE_TAB === 'logs');
+      const tabMap = {
+        exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses',
+        deltas: 'tabDeltas', sources: 'tabSources', logs: 'tabLogs'
+      };
+      for (const [key, id] of Object.entries(tabMap)) {
+        const el = document.getElementById(id);
+        el.classList.toggle('active', ACTIVE_TAB === key);
+        el.setAttribute('aria-pressed', ACTIVE_TAB === key ? 'true' : 'false');
+      }
       if (!skipSync) syncUrl();
     }
 
