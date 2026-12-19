@@ -560,6 +560,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
         elif parsed.path == "/course":
             self._send_file(os.path.join(STATIC_DIR, "course.html"), "text/html; charset=utf-8")
+        elif parsed.path == "/intel":
+            self._send_file(os.path.join(STATIC_DIR, "intel.html"), "text/html; charset=utf-8")
         elif parsed.path == "/tayana-logo.png":
             self._send_file(os.path.join(STATIC_DIR, "tayana-logo.png"), "image/png")
         elif parsed.path == "/api/state":
@@ -575,6 +577,18 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 return
             draft_path, md = _generate_course_draft_file(cid)
             self._send_json({"course": course, "markdown": md, "draft_path": draft_path, "run_date": state.get("run_date")})
+        elif parsed.path == "/api/intel":
+            from urllib.parse import parse_qs
+            qs = parse_qs(parsed.query)
+            track = (qs.get("track") or [""])[0].strip()
+            state = _build_dashboard_state()
+            rows = state.get("competitor_intel", {}).get("rows", [])
+            row = next((r for r in rows if r["ecosystem"].lower() == track.lower()), None)
+            if not row:
+                self._send_json({"error": "Track not found"}, status=404)
+                return
+            top_deltas = [d for d in state.get("deltas", []) if d["ecosystem_name"].lower() == track.lower()][:8]
+            self._send_json({"intel": row, "top_deltas": top_deltas, "run_date": state.get("run_date")})
         elif parsed.path == "/api/export-approved":
             md = _build_approved_markdown()
             self._send_json({"markdown": md})
