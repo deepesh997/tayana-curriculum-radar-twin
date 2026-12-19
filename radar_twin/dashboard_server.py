@@ -588,7 +588,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "Track not found"}, status=404)
                 return
             top_deltas = [d for d in state.get("deltas", []) if d["ecosystem_name"].lower() == track.lower()][:8]
-            self._send_json({"intel": row, "top_deltas": top_deltas, "run_date": state.get("run_date")})
+            all_tracks = [r["ecosystem"] for r in rows]
+            self._send_json({"intel": row, "top_deltas": top_deltas, "all_tracks": all_tracks, "run_date": state.get("run_date")})
         elif parsed.path == "/api/export-approved":
             md = _build_approved_markdown()
             self._send_json({"markdown": md})

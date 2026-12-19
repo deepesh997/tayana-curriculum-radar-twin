@@ -35,6 +35,10 @@
 
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -71,7 +75,19 @@
     .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
 
-    main { max-width: 1120px; margin: 0 auto; padding: 20px 24px 56px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 14px 24px 56px; }
+    .page-breadcrumb {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 11.5px; color: var(--text-muted); margin: 0 0 12px;
+    }
+    .page-breadcrumb a { color: var(--text-secondary); font-weight: 500; text-decoration: none; }
+    .page-breadcrumb a:hover { color: var(--blue); text-decoration: underline; }
+    .page-breadcrumb .sep { color: var(--border-strong); }
+    select.track-select {
+      height: 30px; padding: 0 10px; font-family: inherit; font-size: 12px; font-weight: 500;
+      color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
 
     .detail-layout {
       display: grid;
@@ -102,8 +118,8 @@
     .dot-amber { background: var(--amber); }
     .dot-red { background: var(--red); }
 
-    h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
-    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 
     .meta-grid {
       display: grid;
@@ -127,8 +143,10 @@
       padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--surface-subtle);
     }
-    .evidence-item a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .evidence-item a { color: var(--blue); text-decoration: none; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
     .evidence-item a:hover { text-decoration: underline; }
+    .evidence-item .status-tag { flex-shrink: 0; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     @media print {
       header, .no-print { display: none !important; }
@@ -142,12 +160,13 @@
   <header>
     <div class="brand">
       <a href="/?tab=intel" aria-label="Back to Competitor Intel" style="display:flex;align-items:center;">
-        <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:30px;width:auto;display:block;" />
+        <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:32px;width:auto;display:block;" />
       </a>
-      <span class="sep" aria-hidden="true">/</span>
-      <p>Market &amp; Competitor Intelligence</p>
     </div>
     <div class="actions">
+      <select id="trackSwitcher" class="track-select" aria-label="Switch track" onchange="if(this.value) window.location.href='/intel?track='+encodeURIComponent(this.value)">
+        <option value="">Switch Track…</option>
+      </select>
       <a class="btn" href="/?tab=intel">← Back to Competitor Intel</a>
       <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
     </div>
@@ -181,6 +200,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         document.title = `${data.intel.ecosystem} — Market Intelligence — Tayana Academy`;
+        const sw = document.getElementById('trackSwitcher');
+        if (sw && Array.isArray(data.all_tracks)) {
+          sw.innerHTML = data.all_tracks.map(t =>
+            `<option value="${escapeHtml(t)}" ${t === data.intel.ecosystem ? 'selected' : ''}>${escapeHtml(t)}</option>`
+          ).join('');
+        }
         renderPage(data.intel, data.top_deltas || [], data.run_date || '');
       } catch (err) {
         document.getElementById('content').innerHTML = `<div class="card">Unable to load market intelligence. <a href="/?tab=intel">Return to Competitor Intel</a>.</div>`;
@@ -192,6 +217,13 @@
       const updates = (r.live_signals && r.live_signals.length) ? r.live_signals : topDeltas.slice(0, 6);
 
       document.getElementById('content').innerHTML = `
+        <nav class="page-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Tayana Academy</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/?tab=intel">Competitor Intel</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>${escapeHtml(r.ecosystem)}</span>
+        </nav>
         <section class="card">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <span class="status-tag">${escapeHtml(r.track_group)}</span>
@@ -241,7 +273,7 @@
                     <tr>
                       <td style="font-weight:600;">${escapeHtml(c.provider)}</td>
                       <td>${escapeHtml(c.offering)}</td>
-                      <td style="color:var(--text-secondary);">${escapeHtml(c.price)}</td>
+                      <td class="num" style="color:var(--text-secondary);">${escapeHtml(c.price)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -257,7 +289,7 @@
               <div class="evidence-list">
                 ${(r.linked_courses || []).length ? (r.linked_courses || []).map(lc => `
                   <div class="evidence-item">
-                    <a href="/course?id=${encodeURIComponent(lc.course_id)}">${escapeHtml(lc.proposed_title)}</a>
+                    <a href="/course?id=${encodeURIComponent(lc.course_id)}">${escapeHtml(lc.proposed_title)} →</a>
                     <span class="status-tag">${escapeHtml(lc.approval_status)}</span>
                   </div>
                 `).join('') : `<div style="color:var(--text-muted);font-size:12.5px;">Pending course synthesis — click Refresh Scan on the dashboard.</div>`}
