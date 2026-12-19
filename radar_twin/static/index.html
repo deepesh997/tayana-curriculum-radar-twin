@@ -489,8 +489,41 @@
   <script>
     let STATE = null;
     let ACTIVE_ECO = '';
+    let ACTIVE_TAB = 'exec';
+    let ACTIVE_DRILL = '';
     let LAST_MARKDOWN = '';
     const SELECTED = new Set();
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      if (ACTIVE_TAB && ACTIVE_TAB !== 'exec') params.set('tab', ACTIVE_TAB);
+      if (ACTIVE_ECO) params.set('eco', ACTIVE_ECO);
+      const q = document.getElementById('searchBox').value.trim();
+      const cat = document.getElementById('catFilter').value;
+      const imp = document.getElementById('impactFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      if (q) params.set('q', q);
+      if (cat) params.set('cat', cat);
+      if (imp) params.set('impact', imp);
+      if (st) params.set('status', st);
+      if (ACTIVE_DRILL) params.set('drill', ACTIVE_DRILL);
+      const qs = params.toString();
+      const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', newUrl);
+    }
+
+    function applyUrlState() {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab') || 'exec';
+      ACTIVE_ECO = params.get('eco') || '';
+      if (params.get('q')) document.getElementById('searchBox').value = params.get('q');
+      if (params.get('cat')) document.getElementById('catFilter').value = params.get('cat');
+      if (params.get('impact')) document.getElementById('impactFilter').value = params.get('impact');
+      if (params.get('status')) document.getElementById('statusFilter').value = params.get('status');
+      switchTab(tab, true);
+      const drill = params.get('drill');
+      if (drill && STATE) openEcosystemDrilldown(drill);
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -513,6 +546,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         STATE = await res.json();
         renderAll();
+        applyUrlState();
       } catch (err) {
         document.getElementById('subtitle').textContent = 'Unable to reach Digital Twin server — check connection and refresh.';
         toast('Failed to load state. Retry in a moment.');
@@ -834,10 +868,17 @@
       html += `</div>`;
 
       document.getElementById('drillBody').innerHTML = html;
+      ACTIVE_DRILL = ecoName;
+      syncUrl();
       document.getElementById('drillDialog').showModal();
     }
 
-    function setEco(name) { ACTIVE_ECO = name; renderAll(); }
+    document.getElementById('drillDialog').addEventListener('close', () => {
+      ACTIVE_DRILL = '';
+      syncUrl();
+    });
+
+    function setEco(name) { ACTIVE_ECO = name; syncUrl(); renderAll(); }
 
     function getFilteredDeltas() {
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
@@ -858,6 +899,7 @@
     }
 
     function renderTable() {
+      syncUrl();
       const rows = getFilteredDeltas();
       const tbody = document.getElementById('deltaRows');
       if (!rows.length) {
@@ -1033,19 +1075,22 @@
       toast('Markdown copied to clipboard');
     }
 
-    function switchTab(tab) {
-      document.getElementById('execView').style.display = tab === 'exec' ? 'block' : 'none';
-      document.getElementById('lifecycleView').style.display = tab === 'lifecycle' ? 'block' : 'none';
-      document.getElementById('coursesView').style.display = tab === 'courses' ? 'block' : 'none';
-      document.getElementById('deltasView').style.display = tab === 'deltas' ? 'block' : 'none';
-      document.getElementById('sourcesView').style.display = tab === 'sources' ? 'block' : 'none';
-      document.getElementById('logsView').style.display = tab === 'logs' ? 'block' : 'none';
-      document.getElementById('tabExec').classList.toggle('active', tab === 'exec');
-      document.getElementById('tabLifecycle').classList.toggle('active', tab === 'lifecycle');
-      document.getElementById('tabCourses').classList.toggle('active', tab === 'courses');
-      document.getElementById('tabDeltas').classList.toggle('active', tab === 'deltas');
-      document.getElementById('tabSources').classList.toggle('active', tab === 'sources');
-      document.getElementById('tabLogs').classList.toggle('active', tab === 'logs');
+    function switchTab(tab, skipSync) {
+      const valid = ['exec', 'lifecycle', 'courses', 'deltas', 'sources', 'logs'];
+      ACTIVE_TAB = valid.includes(tab) ? tab : 'exec';
+      document.getElementById('execView').style.display = ACTIVE_TAB === 'exec' ? 'block' : 'none';
+      document.getElementById('lifecycleView').style.display = ACTIVE_TAB === 'lifecycle' ? 'block' : 'none';
+      document.getElementById('coursesView').style.display = ACTIVE_TAB === 'courses' ? 'block' : 'none';
+      document.getElementById('deltasView').style.display = ACTIVE_TAB === 'deltas' ? 'block' : 'none';
+      document.getElementById('sourcesView').style.display = ACTIVE_TAB === 'sources' ? 'block' : 'none';
+      document.getElementById('logsView').style.display = ACTIVE_TAB === 'logs' ? 'block' : 'none';
+      document.getElementById('tabExec').classList.toggle('active', ACTIVE_TAB === 'exec');
+      document.getElementById('tabLifecycle').classList.toggle('active', ACTIVE_TAB === 'lifecycle');
+      document.getElementById('tabCourses').classList.toggle('active', ACTIVE_TAB === 'courses');
+      document.getElementById('tabDeltas').classList.toggle('active', ACTIVE_TAB === 'deltas');
+      document.getElementById('tabSources').classList.toggle('active', ACTIVE_TAB === 'sources');
+      document.getElementById('tabLogs').classList.toggle('active', ACTIVE_TAB === 'logs');
+      if (!skipSync) syncUrl();
     }
 
     function escapeHtml(s) {
