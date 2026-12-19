@@ -10,6 +10,25 @@ COMPETITOR_SIGNALS_KW = {
     "trailhead", "sap learning", "microsoft learn", "now learning", "workshop",
 }
 
+DEMAND_BENCHMARKS: Dict[str, Dict[str, Any]] = {
+    "Low-Code": {"hiring_signal": "Very High", "base_demand": 88, "market_maturity": "Production Ready", "top_roles": "n8n Automation Engineer, Copilot Studio Architect, RevOps AI Builder", "rate_band": "$85–$145/hr Consulting"},
+    "Pro-Code": {"hiring_signal": "Very High", "base_demand": 92, "market_maturity": "Production Ready", "top_roles": "Agentic AI Engineer, LangGraph / CrewAI Developer, FastMCP Architect", "rate_band": "$140–$210/hr Consulting"},
+    "Python Foundation": {"hiring_signal": "Very High", "base_demand": 86, "market_maturity": "Mainstream", "top_roles": "Python Backend Developer, FastAPI Engineer, AI Platform Associate", "rate_band": "$95k–$155k USD"},
+    "ML Engineering": {"hiring_signal": "High", "base_demand": 82, "market_maturity": "Mainstream", "top_roles": "MLOps Engineer, Fine-Tuning Specialist, Inference Platform Engineer", "rate_band": "$150k–$220k USD"},
+    "AI Engineering": {"hiring_signal": "Very High", "base_demand": 94, "market_maturity": "Production Ready", "top_roles": "AI Systems Engineer, MCP Integration Lead, RAG & Evals Architect", "rate_band": "$160k–$240k USD"},
+    "Full Stack Foundation": {"hiring_signal": "High", "base_demand": 84, "market_maturity": "Mainstream", "top_roles": "Full-Stack AI Engineer, Next.js + Supabase Developer", "rate_band": "$115k–$180k USD"},
+    "SAP": {"hiring_signal": "Very High", "base_demand": 90, "market_maturity": "Production Ready", "top_roles": "SAP BTP / Joule AI Architect, S/4HANA Agentic Consultant", "rate_band": "$150–$230/hr Enterprise"},
+    "Microsoft Dynamics": {"hiring_signal": "High", "base_demand": 85, "market_maturity": "Production Ready", "top_roles": "D365 Copilot Architect, Power Platform + Dataverse AI Lead", "rate_band": "$125–$185/hr Enterprise"},
+    "Acumatica": {"hiring_signal": "Growing", "base_demand": 74, "market_maturity": "Production Ready", "top_roles": "Acumatica Integration Developer, ERP Automation Specialist", "rate_band": "$110–$165/hr Partner"},
+    "Oracle": {"hiring_signal": "High", "base_demand": 82, "market_maturity": "Production Ready", "top_roles": "Oracle Fusion AI Consultant, OCI GenAI Architect", "rate_band": "$140–$210/hr Enterprise"},
+    "Sage": {"hiring_signal": "Growing", "base_demand": 70, "market_maturity": "Early Preview", "top_roles": "Sage Intacct Automation Lead, Finance AI Consultant", "rate_band": "$105–$160/hr Partner"},
+    "SYSPRO": {"hiring_signal": "Emerging", "base_demand": 68, "market_maturity": "Early Preview", "top_roles": "SYSPRO Manufacturing Integration Lead, Supply-Chain AI Builder", "rate_band": "$110–$165/hr Partner"},
+    "NetSuite": {"hiring_signal": "High", "base_demand": 80, "market_maturity": "Production Ready", "top_roles": "NetSuite SuiteScript + AI Architect, ERP Automation Lead", "rate_band": "$120–$180/hr Mid-Market"},
+    "ServiceNow": {"hiring_signal": "Very High", "base_demand": 89, "market_maturity": "Production Ready", "top_roles": "ServiceNow Now Assist Architect, ITSM Agentic Developer", "rate_band": "$140–$205/hr Enterprise"},
+    "Salesforce": {"hiring_signal": "Very High", "base_demand": 91, "market_maturity": "Production Ready", "top_roles": "Agentforce Solution Architect, Salesforce AI + MCP Developer", "rate_band": "$140–$215/hr Enterprise"},
+    "Workday": {"hiring_signal": "High", "base_demand": 78, "market_maturity": "Early Preview", "top_roles": "Workday Extend + AI Integration Lead, HCM Automation Architect", "rate_band": "$145–$215/hr Enterprise"},
+}
+
 COMPETITOR_BENCHMARKS: Dict[str, Dict[str, Any]] = {
     "Low-Code": {
         "track_group": "Core Track",
@@ -215,20 +234,35 @@ COMPETITOR_BENCHMARKS: Dict[str, Dict[str, Any]] = {
 }
 
 
+def _compute_opportunity(saturation: str, demand_score: int) -> tuple[int, str]:
+    adj = 12 if saturation == "Low" else (4 if saturation == "Medium" else -10)
+    opp_score = max(35, min(99, demand_score + adj))
+    if saturation == "Low":
+        quadrant = "Blue Ocean" if demand_score >= 72 else "Niche / Watch"
+    elif saturation == "Medium":
+        quadrant = "High Growth" if demand_score >= 75 else "Differentiate"
+    else:
+        quadrant = "Crowded"
+    return opp_score, quadrant
+
+
 def build_competitor_intel(
     ecosystems: List[Dict[str, Any]],
     deltas: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """Combine structured competitor benchmarks with live course/cert signals from market deltas."""
+    """Combine structured competitor benchmarks, job demand & opportunity scoring with live deltas."""
     live_launch_feed: List[Dict[str, Any]] = []
     by_eco_live: Dict[str, List[Dict[str, Any]]] = {}
+    eco_signal_counts: Dict[str, int] = {}
 
     for d in deltas:
+        ename = d.get("ecosystem_name", "")
+        eco_signal_counts[ename] = eco_signal_counts.get(ename, 0) + 1
         txt = f"{d.get('title', '')} {d.get('summary', '')}".lower()
         if any(kw in txt for kw in COMPETITOR_SIGNALS_KW):
             entry = {
                 "item_id": d.get("item_id", ""),
-                "ecosystem": d.get("ecosystem_name", ""),
+                "ecosystem": ename,
                 "title": d.get("title", ""),
                 "url": d.get("url", ""),
                 "source_name": d.get("source_name", ""),
@@ -242,17 +276,32 @@ def build_competitor_intel(
     for eco in ecosystems:
         ename = eco["name"]
         bench = COMPETITOR_BENCHMARKS.get(ename, {})
+        dem = DEMAND_BENCHMARKS.get(ename, {})
         live_hits = by_eco_live.get(ename, [])
+        sig_count = eco_signal_counts.get(ename, 0)
+        base_demand = dem.get("base_demand", 75)
+        demand_score = min(99, round(base_demand * 0.78 + min(22, sig_count * 0.6)))
+        saturation = bench.get("saturation", "Medium")
+        opp_score, opp_quadrant = _compute_opportunity(saturation, demand_score)
+
         rows.append({
             "ecosystem": ename,
             "roadmap_stage": eco.get("roadmap_stage", ""),
             "track_group": bench.get("track_group", "Core Track" if "Core Track" in eco.get("roadmap_stage", "") else "ERP Ecosystem"),
-            "saturation": bench.get("saturation", "Medium"),
+            "saturation": saturation,
             "price_band": bench.get("price_band", "Custom"),
             "competitors": bench.get("competitors", []),
             "what_they_cover": bench.get("what_they_cover", ""),
             "white_space_gap": bench.get("white_space_gap", ""),
             "tayana_edge": bench.get("tayana_edge", ""),
+            "hiring_signal": dem.get("hiring_signal", "High"),
+            "demand_score": demand_score,
+            "market_maturity": dem.get("market_maturity", "Production Ready"),
+            "top_roles": dem.get("top_roles", ""),
+            "rate_band": dem.get("rate_band", ""),
+            "opportunity_score": opp_score,
+            "opportunity_quadrant": opp_quadrant,
+            "total_market_signals": sig_count,
             "live_signals_count": len(live_hits),
             "live_signals": live_hits[:3],
         })
@@ -260,6 +309,8 @@ def build_competitor_intel(
     blue_ocean = sum(1 for r in rows if r["saturation"] == "Low")
     growing = sum(1 for r in rows if r["saturation"] == "Medium")
     crowded = sum(1 for r in rows if r["saturation"] == "High")
+    prod_ready = sum(1 for r in rows if r["market_maturity"] == "Production Ready")
+    avg_opp = round(sum(r["opportunity_score"] for r in rows) / max(len(rows), 1))
 
     return {
         "summary": {
@@ -267,6 +318,8 @@ def build_competitor_intel(
             "blue_ocean_count": blue_ocean,
             "growing_count": growing,
             "crowded_count": crowded,
+            "production_ready_count": prod_ready,
+            "avg_opportunity_score": avg_opp,
             "live_signals_count": len(live_launch_feed),
         },
         "rows": rows,

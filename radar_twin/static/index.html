@@ -454,18 +454,25 @@
             <option value="Medium">Medium (Growing)</option>
             <option value="High">High (Crowded)</option>
           </select>
+          <select id="intelMatFilter" aria-label="Filter by market maturity" onchange="renderCompetitorIntel()">
+            <option value="">All Maturity Stages</option>
+            <option value="Production Ready">Production Ready</option>
+            <option value="Mainstream">Mainstream</option>
+            <option value="Early Preview">Early Preview</option>
+          </select>
         </div>
       </div>
 
-      <div class="section-heading">Competitor Offerings &amp; White-Space Matrix</div>
+      <div class="section-heading">Competitor Offerings, Hiring Demand &amp; White-Space Matrix</div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
           <thead>
             <tr>
-              <th style="width:155px;">Track &amp; Saturation</th>
-              <th style="width:270px;">Who Is Selling &amp; Price Band</th>
+              <th style="width:165px;">Track &amp; Opportunity</th>
+              <th style="width:205px;">Job Demand &amp; Maturity</th>
+              <th style="width:255px;">Who Is Selling &amp; Price Band</th>
               <th>Market Coverage vs. White-Space Gap</th>
-              <th style="width:165px;">Live Signals &amp; Drilldown</th>
+              <th style="width:145px;">Signals &amp; Drilldown</th>
             </tr>
           </thead>
           <tbody id="intelRows"></tbody>
@@ -808,6 +815,8 @@
               <div class="course-top">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                   <span class="status-tag">Trend ${c.trend_score}/100 · ${c.signal_count} signals</span>
+                  <span class="status-tag"><span class="dot ${c.opportunity_quadrant === 'Blue Ocean' ? 'dot-green' : (c.opportunity_quadrant === 'Crowded' ? 'dot-red' : 'dot-blue')}"></span>Opp ${c.opportunity_score || 80} · ${escapeHtml(c.opportunity_quadrant || 'High Growth')}</span>
+                  <span class="status-tag">${escapeHtml(c.market_maturity || 'Production Ready')}</span>
                   <span class="status-tag"><span class="dot ${statusDot(c.approval_status)}"></span>${escapeHtml(c.approval_status)}</span>
                 </div>
                 <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(c.ecosystem)}</span>
@@ -1231,22 +1240,25 @@
       const ci = STATE.competitor_intel || { summary: {}, rows: [], live_launch_feed: [] };
       const sum = ci.summary || {};
       document.getElementById('intelKpis').innerHTML = `
-        <div class="kpi"><div class="kpi-label">Tracks Benchmarked</div><div class="kpi-value">${sum.total_tracks || 0}</div><div class="kpi-sub">Core Tracks first, then ERP</div></div>
-        <div class="kpi"><div class="kpi-label">Blue Ocean Tracks</div><div class="kpi-value" style="color:var(--green);">${sum.blue_ocean_count || 0}</div><div class="kpi-sub">Low competitor saturation</div></div>
-        <div class="kpi"><div class="kpi-label">Growing Markets</div><div class="kpi-value">${sum.growing_count || 0}</div><div class="kpi-sub">Medium saturation · differentiation key</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Opportunity Score</div><div class="kpi-value">${sum.avg_opportunity_score || 0}<span style="font-size:13px;color:var(--text-muted);font-weight:500;">/100</span></div><div class="kpi-sub">Demand vs. competitor saturation</div></div>
+        <div class="kpi"><div class="kpi-label">Blue Ocean Tracks</div><div class="kpi-value" style="color:var(--green);">${sum.blue_ocean_count || 0}</div><div class="kpi-sub">High demand + low competition</div></div>
+        <div class="kpi"><div class="kpi-label">Production Ready</div><div class="kpi-value">${sum.production_ready_count || 0}</div><div class="kpi-sub">Ready for 8-Topic cohort launch</div></div>
         <div class="kpi"><div class="kpi-label">Live Course Signals</div><div class="kpi-value">${sum.live_signals_count || 0}</div><div class="kpi-sub">Detected across daily feeds</div></div>
       `;
 
       const q = (document.getElementById('intelSearch')?.value || '').toLowerCase().trim();
       const grp = document.getElementById('intelGroupFilter')?.value || '';
       const sat = document.getElementById('intelSatFilter')?.value || '';
+      const mat = document.getElementById('intelMatFilter')?.value || '';
 
       const rows = (ci.rows || []).filter(r => {
         if (grp && r.track_group !== grp) return false;
         if (sat && r.saturation !== sat) return false;
+        if (mat && r.market_maturity !== mat) return false;
         if (q) {
           const hay = [
             r.ecosystem, r.price_band, r.what_they_cover, r.white_space_gap, r.tayana_edge,
+            r.top_roles, r.opportunity_quadrant, r.market_maturity,
             ...(r.competitors || []).map(c => `${c.provider} ${c.offering} ${c.price}`)
           ].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1259,7 +1271,16 @@
           <td>
             <div style="font-weight:600;color:var(--text);">${escapeHtml(r.ecosystem)}</div>
             <div style="font-size:11px;color:var(--text-muted);margin:2px 0 6px;">${escapeHtml(r.track_group)}</div>
-            <span class="status-tag"><span class="dot ${saturationDot(r.saturation)}"></span>${saturationLabel(r.saturation)}</span>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+              <span class="status-tag"><span class="dot ${saturationDot(r.saturation)}"></span>Opp ${r.opportunity_score || 0} · ${escapeHtml(r.opportunity_quadrant || '')}</span>
+              <span style="font-size:11px;color:var(--text-muted);">${saturationLabel(r.saturation)}</span>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:600;color:var(--text);margin-bottom:3px;">Demand ${r.demand_score || 0}/100 · ${escapeHtml(r.hiring_signal || '')}</div>
+            <div style="margin-bottom:5px;"><span class="status-tag"><span class="dot ${r.market_maturity === 'Production Ready' ? 'dot-green' : (r.market_maturity === 'Mainstream' ? 'dot-blue' : 'dot-amber')}"></span>${escapeHtml(r.market_maturity || '')}</span></div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.35;">${escapeHtml(r.top_roles || '')}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(r.rate_band || '')}</div>
           </td>
           <td>
             <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;">Band: ${escapeHtml(r.price_band)}</div>
@@ -1291,7 +1312,7 @@
             </div>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter.</td></tr>`;
+      `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter.</td></tr>`;
 
       const feed = ci.live_launch_feed || [];
       document.getElementById('intelLiveFeed').innerHTML = feed.length ? feed.slice(0, 9).map(item => `

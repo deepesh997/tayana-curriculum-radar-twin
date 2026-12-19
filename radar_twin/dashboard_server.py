@@ -294,12 +294,16 @@ def _build_dashboard_state() -> Dict[str, Any]:
         for e in raw_ecosystems
     ]
 
+    competitor_intel = build_competitor_intel(ecosystems, enriched_deltas)
+    intel_by_eco = {r["ecosystem"]: r for r in competitor_intel.get("rows", [])}
+
     raw_courses = synthesize_trending_courses(enriched_deltas)
     trending_courses = []
     for c in raw_courses:
         cid = c["course_id"]
         app = approvals.get(cid, {})
         draft_file = os.path.join(DRAFTS_DIR, f"{cid}.md")
+        mkt = intel_by_eco.get(c["ecosystem"], {})
         trending_courses.append({
             **c,
             "approval_status": app.get("status", "Pending"),
@@ -308,6 +312,14 @@ def _build_dashboard_state() -> Dict[str, Any]:
             "reviewer_notes": app.get("notes", ""),
             "has_draft": os.path.exists(draft_file),
             "draft_file": draft_file if os.path.exists(draft_file) else "",
+            "demand_score": mkt.get("demand_score", 78),
+            "hiring_signal": mkt.get("hiring_signal", "High"),
+            "market_maturity": mkt.get("market_maturity", "Production Ready"),
+            "opportunity_score": mkt.get("opportunity_score", 80),
+            "opportunity_quadrant": mkt.get("opportunity_quadrant", "High Growth"),
+            "saturation": mkt.get("saturation", "Medium"),
+            "rate_band": mkt.get("rate_band", ""),
+            "top_roles": mkt.get("top_roles", ""),
         })
 
     # Build 10-Ecosystem Readiness Scorecard & C-Suite Highlights
@@ -351,7 +363,6 @@ def _build_dashboard_state() -> Dict[str, Any]:
     }
 
     lifecycle_matrix = build_lifecycle_matrix(enriched_deltas, digest.get("run_date"))
-    competitor_intel = build_competitor_intel(ecosystems, enriched_deltas)
 
     activity_logs = _load_activity_logs()
     scheduled_tasks = _load_scheduled_tasks()

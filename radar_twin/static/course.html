@@ -245,6 +245,8 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <span class="status-tag"><span class="dot dot-blue"></span>${eco}</span>
               <span class="status-tag">Trend ${c.trend_score}/100 · ${c.signal_count} live signals</span>
+              <span class="status-tag"><span class="dot ${c.opportunity_quadrant === 'Blue Ocean' ? 'dot-green' : 'dot-blue'}"></span>Opp ${c.opportunity_score || 80}/100 · ${escapeHtml(c.opportunity_quadrant || 'High Growth')}</span>
+              <span class="status-tag">${escapeHtml(c.market_maturity || 'Production Ready')}</span>
               <span class="status-tag"><span class="dot ${c.approval_status === 'Approved' ? 'dot-green' : 'dot-amber'}"></span>${escapeHtml(c.approval_status)}</span>
             </div>
             <div class="no-print" style="display:flex;gap:6px;align-items:center;">
@@ -263,6 +265,7 @@
             <div><div class="meta-label">Assigned First Champion</div><div class="meta-value">${champ}</div></div>
             <div><div class="meta-label">Target Roles</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_roles)}</div></div>
             <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Topics)</div></div>
+            <div><div class="meta-label">Hiring Demand</div><div class="meta-value">${escapeHtml(c.hiring_signal || 'High')} (${c.demand_score || 78}/100) · ${escapeHtml(c.rate_band || '')}</div></div>
             <div><div class="meta-label">Generated Date</div><div class="meta-value">${escapeHtml(runDate || 'Today')}</div></div>
           </div>
         </section>
