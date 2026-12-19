@@ -266,6 +266,8 @@
             <div><div class="meta-label">Target Roles</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_roles)}</div></div>
             <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Topics)</div></div>
             <div><div class="meta-label">Hiring Demand</div><div class="meta-value">${escapeHtml(c.hiring_signal || 'High')} (${c.demand_score || 78}/100) · ${escapeHtml(c.rate_band || '')}</div></div>
+            <div><div class="meta-label">Commercial Packaging</div><div class="meta-value">${escapeHtml(c.recommended_format || '8-Topic Cohort')} · ${escapeHtml(c.recommended_price || '')}</div></div>
+            <div><div class="meta-label">Target Buyer</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_buyer || '')}</div></div>
             <div><div class="meta-label">Generated Date</div><div class="meta-value">${escapeHtml(runDate || 'Today')}</div></div>
           </div>
         </section>

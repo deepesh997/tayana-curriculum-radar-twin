@@ -324,6 +324,9 @@ def _build_dashboard_state() -> Dict[str, Any]:
             "topic4_lab_hook": mkt.get("topic4_lab_hook", ""),
             "pain_signal_count": mkt.get("pain_signal_count", 0),
             "top_pain_themes": mkt.get("top_pain_themes", []),
+            "target_buyer": mkt.get("target_buyer", ""),
+            "recommended_format": mkt.get("recommended_format", ""),
+            "recommended_price": mkt.get("recommended_price", ""),
         })
 
     # Build 10-Ecosystem Readiness Scorecard & C-Suite Highlights
@@ -336,6 +339,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         # Prefer official vendor announcements over 0-star GitHub repos for executive highlight
         vendor_first = [d for d in e_deltas if not d["title"].startswith("[GitHub]")]
         top_pick = (vendor_first or e_deltas)[0] if (vendor_first or e_deltas) else None
+        mkt = intel_by_eco.get(ename, {})
         ecosystem_scorecard.append({
             "ecosystem": ename,
             "roadmap_stage": eco["roadmap_stage"],
@@ -343,6 +347,12 @@ def _build_dashboard_state() -> Dict[str, Any]:
             "market_signals": len(e_deltas),
             "trending_courses": len(e_courses),
             "approved_actions": e_approved,
+            "opportunity_score": mkt.get("opportunity_score", 80),
+            "opportunity_quadrant": mkt.get("opportunity_quadrant", "High Growth"),
+            "market_maturity": mkt.get("market_maturity", "Production Ready"),
+            "target_buyer": mkt.get("target_buyer", ""),
+            "recommended_format": mkt.get("recommended_format", ""),
+            "recommended_price": mkt.get("recommended_price", ""),
             "top_highlight": top_pick["title"] if top_pick else "Monitoring active",
             "top_url": top_pick["url"] if top_pick else "",
         })
@@ -462,6 +472,7 @@ def _generate_course_draft_file(course_id: str) -> tuple[str, str]:
         f"- **Ecosystem:** {course['ecosystem']}",
         f"- **Market Trend Score:** {course['trend_score']}/100 ({course['signal_count']} live signals)",
         f"- **Opportunity Score:** {course.get('opportunity_score', 80)}/100 ({course.get('opportunity_quadrant', 'High Growth')} · {course.get('market_maturity', 'Production Ready')})",
+        f"- **Commercial Packaging:** {course.get('recommended_format', '8-Topic Cohort')} · {course.get('recommended_price', '')} (Buyer: {course.get('target_buyer', '')})",
         f"- **Assigned First Champion:** {course['assigned_champion']}",
         f"- **Topic 4 Milestone Status:** {course.get('lesson4_stage', 'Not Started')}",
         f"- **Topic 4 Lab Hook:** {course.get('topic4_lab_hook', '')}",
