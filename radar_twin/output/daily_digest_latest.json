@@ -1,17 +1,17 @@
 {
-  "run_date": "2026-12-17",
+  "run_date": "2026-12-19",
   "baseline_curriculum_items": 272,
-  "sources_total": 29,
-  "sources_ok": 26,
+  "sources_total": 35,
+  "sources_ok": 28,
   "summary": {
-    "total_deltas": 285,
-    "new_agentic_features": 198,
-    "outdated_lesson_alerts": 16,
-    "new_client_cases": 71
+    "total_deltas": 368,
+    "new_agentic_features": 263,
+    "outdated_lesson_alerts": 22,
+    "new_client_cases": 83
   },
   "artifacts": {
-    "markdown": "C:\\Users\\user\\Downloads\\deepesh\\content-requirements-generator 2\\radar_twin\\output\\daily_digest_2026-12-17.md",
-    "excel": "C:\\Users\\user\\Downloads\\deepesh\\content-requirements-generator 2\\radar_twin\\output\\daily_digest_2026-12-17.xlsx"
+    "markdown": "C:\\Users\\user\\Downloads\\deepesh\\content-requirements-generator 2\\radar_twin\\output\\daily_digest_2026-12-19.md",
+    "excel": "C:\\Users\\user\\Downloads\\deepesh\\content-requirements-generator 2\\radar_twin\\output\\daily_digest_2026-12-19.xlsx"
   },
   "deltas": [
     {
@@ -39,12 +39,42 @@
       "title": "[GitHub] Ibraheemolasupogit/enterprise-microsoft365-copilot-agentic-ai-platform (0★)",
       "url": "https://github.com/Ibraheemolasupogit/enterprise-microsoft365-copilot-agentic-ai-platform",
       "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
-      "published_at": "2026-12-13",
+      "published_at": "2026-12-19",
       "summary": "Enterprise Microsoft 365, Copilot and Agentic AI transformation platform integrating governed agents, Dynamics 365, Power Platform, MCP, A2A, security and business value assurance.",
       "matched_lessons": [
         "SAP_Discovery_Center_AI_Agents_Full_Details_by_Domain-4450db66.xlsx: 20",
         "SAP_Discovery_Center_AI_Agents_Full_Details_by_Domain-4450db66.xlsx: 25"
       ],
+      "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "ceeeddd31330628b",
+      "ecosystem_id": "microsoft_dynamics",
+      "ecosystem_name": "Microsoft Dynamics",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 145,
+      "title": "[GitHub] hprathi/microsoft-agentic-software-factory (0★)",
+      "url": "https://github.com/hprathi/microsoft-agentic-software-factory",
+      "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
+      "published_at": "2026-12-18",
+      "summary": "Enterprise architecture and implementation blueprints for Microsoft Power Platform, Dynamics 365, Copilot Studio and Azure AI Foundry.",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Microsoft Dynamics First Champion"
+    },
+    {
+      "item_id": "283396336a303584",
+      "ecosystem_id": "microsoft_dynamics",
+      "ecosystem_name": "Microsoft Dynamics",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 133,
+      "title": "[GitHub] aleela01/MediAssist (0★)",
+      "url": "https://github.com/aleela01/MediAssist",
+      "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
+      "published_at": "2026-12-18",
+      "summary": "Healthcare referrals & appointments on Dynamics 365 / Dataverse (Microsoft Cloud for Healthcare): C# plugin, Power Automate alerts and a Copilot Studio AI agent.",
+      "matched_lessons": [],
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
@@ -54,10 +84,10 @@
       "category": "NEW_CLIENT_CASE",
       "impact": "High",
       "impact_score": 131,
-      "title": "[GitHub] hojurgen/dynamics-ude-agentic-factory (0★)",
+      "title": "[GitHub] hojurgen/dynamics-ude-agentic-factory (7★)",
       "url": "https://github.com/hojurgen/dynamics-ude-agentic-factory",
       "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
-      "published_at": "2026-12-17",
+      "published_at": "2026-12-18",
       "summary": "One Software Factory for Microsoft Power Platform, Copilot Studio, Dynamics 365 Customer Engagement and Finance & Operations",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for Microsoft Dynamics First Champion"
@@ -78,6 +108,23 @@
         "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8: Git Serialization, RFC 8628 Device Flow, GitHub Actions Deployment & Multi-Environment Promotion"
       ],
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
+      "item_id": "f39b0c7d6d079d29",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "OUTDATED_LESSON_ALERT",
+      "impact": "High",
+      "impact_score": 125,
+      "title": "[GitHub] jazzman3/AISX_ContextIQ (1★)",
+      "url": "https://github.com/jazzman3/AISX_ContextIQ",
+      "source_name": "GitHub ServiceNow Agentic Repos",
+      "published_at": "2026-12-19",
+      "summary": "Enterprise AI platform for IT modernization, system discovery, metadata intelligence, dependency mapping, governed agent orchestration, persistent execution, RAG, MCP, Salesforce and ServiceNow integration, change impact analysis, technical documentation, security governance and executive IT intelligence.",
+      "matched_lessons": [
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 8: Multi-Intent Executive Cockpit, Autonomous Python Analytics & Auditing"
+      ],
+      "recommended_action": "Review & update matched lesson(s): SAP_Joule_Work_Course_Tracker.xlsx: Lesson 8: Multi-Intent Executive Cockpit, Autonomous Python Analytics & Auditing"
     },
     {
       "item_id": "f53ced5da198e9f9",
@@ -242,6 +289,23 @@
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 3: specification.md Checklist, \"execute specification\", LangGraph State Graph & 251 Auto-Generated Tools"
     },
     {
+      "item_id": "2c1f809d65905f36",
+      "ecosystem_id": "microsoft_dynamics",
+      "ecosystem_name": "Microsoft Dynamics",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 115,
+      "title": "[GitHub] nazmolla/xpp-vscode (17★)",
+      "url": "https://github.com/nazmolla/xpp-vscode",
+      "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
+      "published_at": "2026-12-18",
+      "summary": "F&O Studio: Dynamics 365 Finance & Operations (D365FO) X++ development in VS Code without Visual Studio, with an MCP server and agent tools for Copilot and Claude.",
+      "matched_lessons": [
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
+      ],
+      "recommended_action": "Convert into hands-on lab/case study for Microsoft Dynamics First Champion"
+    },
+    {
       "item_id": "59d117f9dd19d380",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -257,21 +321,21 @@
       "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
     },
     {
-      "item_id": "2c1f809d65905f36",
-      "ecosystem_id": "microsoft_dynamics",
-      "ecosystem_name": "Microsoft Dynamics",
-      "category": "NEW_CLIENT_CASE",
+      "item_id": "f4a514d6aa10508b",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "OUTDATED_LESSON_ALERT",
       "impact": "High",
-      "impact_score": 115,
-      "title": "[GitHub] nazmolla/xpp-vscode (16★)",
-      "url": "https://github.com/nazmolla/xpp-vscode",
-      "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
-      "published_at": "2026-12-14",
-      "summary": "F&O Studio: Dynamics 365 Finance & Operations (D365FO) X++ development in VS Code without Visual Studio, with an MCP server and agent tools for Copilot and Claude.",
+      "impact_score": 113,
+      "title": "[GitHub] DollarAkshay/Windows-Skydive (0★)",
+      "url": "https://github.com/DollarAkshay/Windows-Skydive",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "lightweight Windows MCP server that lets AI agents control desktop apps through accessibility controls, screenshots, mouse, and keyboard over Tailscale. Built with Rust and Tauri.",
       "matched_lessons": [
         "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
       ],
-      "recommended_action": "Convert into hands-on lab/case study for Microsoft Dynamics First Champion"
+      "recommended_action": "Review & update matched lesson(s): SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
     },
     {
       "item_id": "984d0f5d16ced480",
@@ -354,6 +418,23 @@
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "ef5a2613ad6a49d3",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "OUTDATED_LESSON_ALERT",
+      "impact": "High",
+      "impact_score": 111,
+      "title": "Multi-Agent AI Architecture: How Agentforce Balances Intelligence, Latency, and Security",
+      "url": "https://engineering.salesforce.com/multi-agent-ai-architecture-how-agentforce-balances-intelligence-latency-and-security/",
+      "source_name": "Salesforce Engineering Blog",
+      "published_at": "2026-12-17",
+      "summary": "Applying traditional microservices decomposition patterns naively to multi-agent systems can lead to unexpected problems. It can turn a 5-second operation into a 10-second operation. In Agentforce Engineering, our work with early adopters revealed challenges that extended far beyond latency: independently operating AI agents can amplify each other’s non-deterministic errors and combine tools in ways engineers […] The post Multi-Agent AI Architecture: How Agentforce Balances Intelligence, Latency, and Security appeared first on Salesforce Engineering Blog .",
+      "matched_lessons": [
+        "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 2: 7-Stage Clarifying Dialogue, Lead-to-Cash Alignment, 92% Intent Fit & PRD Formalization"
+      ],
+      "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 2: 7-Stage Clarifying Dialogue, Lead-to-Cash Alignment, 92% Intent Fit & PRD Formalization"
+    },
+    {
       "item_id": "7511482fd0d56e18",
       "ecosystem_id": "microsoft_dynamics",
       "ecosystem_name": "Microsoft Dynamics",
@@ -384,16 +465,65 @@
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "b9b7bb2b189ee4c5",
+      "ecosystem_id": "microsoft_dynamics",
+      "ecosystem_name": "Microsoft Dynamics",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 109,
+      "title": "[GitHub] karidasd/DarkAIs-Sense (0★)",
+      "url": "https://github.com/karidasd/DarkAIs-Sense",
+      "source_name": "GitHub Microsoft Copilot/Dynamics Agent Repos",
+      "published_at": "2026-12-19",
+      "summary": "Open-source multi-agent AI market intelligence & SenseGPT copilot across US (S&P 500), ATHEX (Greece), and Gold/ETFs. News, Fundamentals, Price Dynamics & Macro agents — €0/month serverless via GitHub Actions & Pages (EN/EL).",
+      "matched_lessons": [
+        "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8: Git Serialization, RFC 8628 Device Flow, GitHub Actions Deployment & Multi-Environment Promotion",
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 5: Real-Time Industry Trends, Extended Research Mode, Citation Inspection & Multi-Source Synthesis",
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 8: Multi-Intent Executive Cockpit, Autonomous Python Analytics & Auditing"
+      ],
+      "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "5d9a464efa0d310f",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 109,
+      "title": "[GitHub] openscalar/scalarfx_skills (0★)",
+      "url": "https://github.com/openscalar/scalarfx_skills",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "Agent Skills for AI agents to operate scalarfx (multi-user MT5 relay) via MCP — safe trading workflows and grounded market analysis",
+      "matched_lessons": [],
+      "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "b8993d67a99ca7c7",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 109,
+      "title": "[GitHub] zerokool-ch/gildwerk (2★)",
+      "url": "https://github.com/zerokool-ch/gildwerk",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "Gildwerk – Agentic Game Development: self-hosted portal for small game projects – bugs, ideas, story, builds, AI agent teams, statistics. Python with no dependencies, Docker, Unraid, EN/DE, MCP. made with ♥ by zerokool.ch",
+      "matched_lessons": [],
+      "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "69fb113999871268",
       "ecosystem_id": "sap",
       "ecosystem_name": "SAP",
       "category": "OUTDATED_LESSON_ALERT",
       "impact": "High",
       "impact_score": 109,
-      "title": "[GitHub] SAP-samples/codejam-code-based-agents (72★)",
+      "title": "[GitHub] SAP-samples/codejam-code-based-agents (74★)",
       "url": "https://github.com/SAP-samples/codejam-code-based-agents",
       "source_name": "GitHub SAP-samples AI/Agentic Repos",
-      "published_at": "2026-12-10",
+      "published_at": "2026-12-15",
       "summary": "Learn how to write code-based agents using Python, JavaScript and well-known industry standard frameworks. Learn how to deploy your code-based agent to SAP BTP, Kyma runtime, orchestrate them using Joule and integrate into the SAP ecosystem.",
       "matched_lessons": [
         "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8: Git Serialization, RFC 8628 Device Flow, GitHub Actions Deployment & Multi-Environment Promotion",
@@ -418,6 +548,23 @@
         "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 3: specification.md Checklist, \"execute specification\", LangGraph State Graph & 251 Auto-Generated Tools"
       ],
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 3: specification.md Checklist, \"execute specification\", LangGraph State Graph & 251 Auto-Generated Tools"
+    },
+    {
+      "item_id": "4597fa65fcca653c",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "OUTDATED_LESSON_ALERT",
+      "impact": "High",
+      "impact_score": 107,
+      "title": "[GitHub] reoniazx/Reonix (1★)",
+      "url": "https://github.com/reoniazx/Reonix",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "A native macOS workbench for analyzing time and space complexity, exploring compiler output, and benchmarking and profiling code. Includes a CLI and MCP server for AI agents.",
+      "matched_lessons": [
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
+      ],
+      "recommended_action": "Review & update matched lesson(s): SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
     },
     {
       "item_id": "bae1ffc0d73ccdff",
@@ -529,6 +676,36 @@
       "summary": "ONBOARD-X – An intelligent employee onboarding orchestration solution built entirely on ServiceNow, featuring automated workflows, dynamic Day-One Readiness scoring, HR compliance, AI-powered assistance, asset management and real-time analytics. Developed for the Capgemini ServiceNow Hackathon.",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
+      "item_id": "a2794bcd2612a281",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 101,
+      "title": "[GitHub] cyberchronos00/code-graph (3★)",
+      "url": "https://github.com/cyberchronos00/code-graph",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "A deterministic code graph for codebases: every caller, route, page and table a change touches, with file:line evidence. CLI, MCP server and web view for AI agents and reviewers.",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Salesforce First Champion"
+    },
+    {
+      "item_id": "5dd121371ca28fa4",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 101,
+      "title": "[GitHub] svetlovtech/capsa (50★)",
+      "url": "https://github.com/svetlovtech/capsa",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "Personal memory and knowledge base for AI agents — one person or a small team: OKF Markdown in one PostgreSQL database you run yourself, served over MCP. Search by meaning and by words with no LLM in the loop — the agent decides what becomes knowledge. An Obsidian vault imports as a bundle. Self-hosted: one binary, one database. Apache-2.0.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "bd9ff1ef2d45f96d",
@@ -668,6 +845,21 @@
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "b7fa2b9bf660d1be",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 100,
+      "title": "[GitHub] epicvishal/portfolio (0★)",
+      "url": "https://github.com/epicvishal/portfolio",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Portfolio of Vishal Kumar, Applied AI / LLM Engineer: LLM agents, RAG chatbots and Oracle/Workday release-intelligence tools.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "95b3aa813b3a0554",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -713,6 +905,24 @@
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "e66bc51ec1cccfcd",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "OUTDATED_LESSON_ALERT",
+      "impact": "High",
+      "impact_score": 97,
+      "title": "Google will require third-party AI agents to use its MCP servers for Gmail and Drive access - Android Authority",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOT0hGV0x1cU9rV2xUemZzTEkwemJFaWt3YmxyRVNvVEJsX0Q2N2xuUEhvcFl6MDNJQkc0TF9kalZFdEY3UEJyQkNQdkJtVEN4MEJrUWpXRVlVVEVJRUNJbDVVa3NwS3FuVWlUMGRFTlhfdlhORjY1c0Qzall4MFVaVUNIVVRHRzBybUZqckh4WHhNS0NKd0JF?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "Google will require third-party AI agents to use its MCP servers for Gmail and Drive access Android Authority",
+      "matched_lessons": [
+        "parsed_30_workflows.json: Monitor vendor compliance documents and expiries with Google Drive, OpenAI, Sheets, Gmail, and Slack",
+        "parsed_30_workflows.json: Orchestrate employee onboarding with Google Sheets, Drive, Jira, Gmail, and Slack"
+      ],
+      "recommended_action": "Review & update matched lesson(s): parsed_30_workflows.json: Monitor vendor compliance documents and expiries with Google Drive, OpenAI, Sheets, Gmail, and Slack"
+    },
+    {
       "item_id": "ea6e938888f86961",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -728,6 +938,23 @@
         "parsed_30_workflows.json: Answer multi-channel support queries with OpenAI RAG and Supabase"
       ],
       "recommended_action": "Convert into hands-on lab/case study for Salesforce First Champion"
+    },
+    {
+      "item_id": "2f137ef36c70558d",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 95,
+      "title": "[GitHub] dcode/productivity-agent-tools (0★)",
+      "url": "https://github.com/dcode/productivity-agent-tools",
+      "source_name": "GitHub ServiceNow Agentic Repos",
+      "published_at": "2026-12-18",
+      "summary": "MCP server giving an AI agent typed tools for daily work: Jira, Bitbucket, Confluence, ServiceNow, Outlook and Obsidian.",
+      "matched_lessons": [
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
+      ],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
     },
     {
       "item_id": "2691b73eacc52c82",
@@ -784,7 +1011,7 @@
       "title": "[GitHub] IvanBBaev/ai-4-snow (0★)",
       "url": "https://github.com/IvanBBaev/ai-4-snow",
       "source_name": "GitHub ServiceNow Agentic Repos",
-      "published_at": "2026-12-15",
+      "published_at": "2026-12-19",
       "summary": "Governed, instance-aware ServiceNow access for AI coding agents: a live local model of each instance, a pre-run gate with your explicit consent for every change, audited runs and honest JSON results. Nothing installed on the instance; no MCP.",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
@@ -929,6 +1156,21 @@
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 2: 7-Stage Clarifying Dialogue, Lead-to-Cash Alignment, 92% Intent Fit & PRD Formalization"
     },
     {
+      "item_id": "e753cdd8f9c1d839",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 89,
+      "title": "[GitHub] skillcdn/skillcdn (5★)",
+      "url": "https://github.com/skillcdn/skillcdn",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "Turn any git repository into an MCP server: the skills, documents and rules in a repo, served to agents by address. The source of skillcdn.ai, self-hostable, published as @skillcdn on npm.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "1c895eb71a9ca40d",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -968,7 +1210,7 @@
       "title": "[GitHub] tedorigawa001/ServiceNow-MCP (2★)",
       "url": "https://github.com/tedorigawa001/ServiceNow-MCP",
       "source_name": "GitHub ServiceNow Agentic Repos",
-      "published_at": "2026-12-16",
+      "published_at": "2026-12-18",
       "summary": " An MCP server for controlling ServiceNow via natural language. You can manage ServiceNow incidents, changes, the CMDB, scripts, and more using natural language through AI tools such as Claude, Cursor, and VS Code.",
       "matched_lessons": [
         "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 6: MCP Server Binding, SuccessFactors Recruiting (Req 142), Space Creation & Interview Scheduling"
@@ -985,7 +1227,7 @@
       "title": "[GitHub] gerardrecinto/devops-mcp (1★)",
       "url": "https://github.com/gerardrecinto/devops-mcp",
       "source_name": "GitHub ServiceNow Agentic Repos",
-      "published_at": "2026-12-14",
+      "published_at": "2026-12-18",
       "summary": "MCP server that lets any AI assistant (Claude, Cursor, Copilot, Gemini, Codex) read your Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams. Read-only by default, with an audit log.",
       "matched_lessons": [
         "parsed_30_workflows.json: Track and approve expense receipts with Gmail, Google Gemini, Sheets and Slack"
@@ -1083,6 +1325,21 @@
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
     },
     {
+      "item_id": "140b3c49c00ca913",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 83,
+      "title": "[GitHub] yi-nology/argus-service (0★)",
+      "url": "https://github.com/yi-nology/argus-service",
+      "source_name": "GitHub Salesforce Agentforce Repos",
+      "published_at": "2026-12-19",
+      "summary": "Argus — AI 代码审查机器人：多 agent 编排（R1-R5 需求复核/影响面/专家插件/确定性裁决），MCP 原生 23 工具，消歧符号图与语义检索",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Salesforce First Champion"
+    },
+    {
       "item_id": "0e26ef518cb6613b",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -1129,18 +1386,18 @@
     },
     {
       "item_id": "17e6cdc197a66e15",
-      "ecosystem_id": "lowcode_voice_ai",
-      "ecosystem_name": "Low-Code & Voice AI",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "High",
       "impact_score": 83,
       "title": "N8n Adds Microsoft Teams, WhatsApp and API Channels to Agents Preview - Unite.AI",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPTF93ajdpLS05SFBxSE5zVDZSdnpLQV9zV3BlaDhGd2JXMk5ROGczbHZCWDVmSl9VdThfUV9HWVJxRjFTS2FJNHE5LThLYjNmMHVVeGNnWmJwQ1M4WWVCemZCVnR3eXlMc0dPZGhoTmR3X3JuMi1qR2dZUXZSUFhyYUxwVTZGaG1qREdUYXlmMjYxOTg2?oc=5",
-      "source_name": "Low-Code & Voice AI News (7d)",
+      "source_name": "Low-Code & n8n AI News (7d)",
       "published_at": "2026-12-14",
       "summary": "N8n Adds Microsoft Teams, WhatsApp and API Channels to Agents Preview Unite.AI",
       "matched_lessons": [],
-      "recommended_action": "Add to Low-Code & Voice AI curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "cfdd6d93280ff986",
@@ -1156,6 +1413,21 @@
       "summary": "Google Brings OpenAI and Anthropic’s Models to Gemini Agent Analytics India Magazine",
       "matched_lessons": [],
       "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "871c2cc976d88250",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 81,
+      "title": "How Salesforce AI Got Sellers Ready for 11 New Products in 36 Hours",
+      "url": "https://www.salesforce.com/news/stories/headless-ai-sales-readiness/",
+      "source_name": "Salesforce News & Agentforce",
+      "published_at": "2026-12-17",
+      "summary": "How Salesforce’s Global Field Readiness team replaced training portals with deal-specific agentic micro-learning in Slack—turning a quarter-long rollout into a 36-hour sprint.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Salesforce curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "d9f954beae7e18b8",
@@ -1276,21 +1548,6 @@
       "summary": "AP2 : micro-services Spring Cloud (Gateway, Eureka, Config, OpenFeign) + agent IA MCP, Telegram, Discord, Angular",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for Salesforce First Champion"
-    },
-    {
-      "item_id": "ba2431eb41ce8075",
-      "ecosystem_id": "lowcode_voice_ai",
-      "ecosystem_name": "Low-Code & Voice AI",
-      "category": "NEW_AGENTIC_FEATURE",
-      "impact": "High",
-      "impact_score": 77,
-      "title": "TikTok API for AI Agents: 137 Tools on One API Key - OrcaRouter",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE04VTl2anh3akN5eF9pMlRHT25oOFlZRGI0Vk1oaW41WGlteFRYazJtbHlXcElNamtDTXppem53Q2FIWE1sREFTM3NQSy1TLVBoTm1iUTFySV9ReUlVeUN2WnBYa0E3UQ?oc=5",
-      "source_name": "Low-Code & Voice AI News (7d)",
-      "published_at": "2026-12-17",
-      "summary": "TikTok API for AI Agents: 137 Tools on One API Key OrcaRouter",
-      "matched_lessons": [],
-      "recommended_action": "Add to Low-Code & Voice AI curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "08f60985682c36bd",
@@ -1460,6 +1717,21 @@
       "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
     },
     {
+      "item_id": "543a4496720148dd",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 75,
+      "title": "Chat Data Launches ChatGPT Plugin to Manage AI Customer Service Agents - Florida Today",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNMGF6WG9QeVhkMFdEc3llZXZ1dE5rUEJHUkNmLXdubTVQbDF3UmV2VTVxRGRSQVYzc2dSNF9ZclVBLTRwMHk5SklUNkNsTHJPNUhael9SS2U5ZDhnMVlLVVdPTjFmVHVhSURoWGdsZ2RDMm4xVG1zaTctQlNQQmF6RGxkSUVmZU1RdzBxN09QNV9KdF9GNnFTU3R3VXJCSkZPYUtsSkpCSEFiNm8ybXN4U0pPbDFWX29zMDBMMmxyUUJaQTRaeWc?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-13",
+      "summary": "Chat Data Launches ChatGPT Plugin to Manage AI Customer Service Agents Florida Today",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
       "item_id": "d191baa265d28a8f",
       "ecosystem_id": "sap",
       "ecosystem_name": "SAP",
@@ -1490,6 +1762,21 @@
       "summary": "Learn how Joule Work integrates with data from your AI-built applications",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
+    },
+    {
+      "item_id": "5efd7aca0aa48379",
+      "ecosystem_id": "acumatica",
+      "ecosystem_name": "Acumatica",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 73,
+      "title": "[GitHub] AISI-Dev-Co/acumatica-linux-kit (0★)",
+      "url": "https://github.com/AISI-Dev-Co/acumatica-linux-kit",
+      "source_name": "GitHub Acumatica Repos",
+      "published_at": "2026-12-17",
+      "summary": "Agent-first Acumatica development on Linux",
+      "matched_lessons": [],
+      "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "83b27cb4126eafbd",
@@ -1572,6 +1859,51 @@
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 3: specification.md Checklist, \"execute specification\", LangGraph State Graph & 251 Auto-Generated Tools"
     },
     {
+      "item_id": "d337f8b695d60cc8",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 69,
+      "title": "[GitHub] IvanBBaev/syncrona (3★)",
+      "url": "https://github.com/IvanBBaev/syncrona",
+      "source_name": "GitHub ServiceNow Agentic Repos",
+      "published_at": "2026-12-19",
+      "summary": "Modern CLI + AI-ready MCP server for ServiceNow — edit scoped-app code as plain files, version it in Git, and run metadata, dependency and impact analysis.",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
+      "item_id": "2f1c2c1d8b3adf01",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 69,
+      "title": "14 best agentic AI tools in 2026: From ready-to-use agents to developer frameworks - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8xc2JobXVkT2ZJX3lQWEx3U2tvaW56aWwtRXFVYjFBUmJtZEM1Z1YtbXczMkZEcV9CY2VabFFwTmNTRE0tV0RzN2VIQnJueHJYOFREekpDVFhxYmlKQUxrX1UtNHVvUms?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "14 best agentic AI tools in 2026: From ready-to-use agents to developer frameworks Hostinger",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "ba2431eb41ce8075",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 69,
+      "title": "TikTok API for AI Agents: 137 Tools on One API Key - OrcaRouter",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE04VTl2anh3akN5eF9pMlRHT25oOFlZRGI0Vk1oaW41WGlteFRYazJtbHlXcElNamtDTXppem53Q2FIWE1sREFTM3NQSy1TLVBoTm1iUTFySV9ReUlVeUN2WnBYa0E3UQ?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "TikTok API for AI Agents: 137 Tools on One API Key OrcaRouter",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "39ef4f66e9e5c400",
       "ecosystem_id": "sap",
       "ecosystem_name": "SAP",
@@ -1587,6 +1919,21 @@
         "SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8: Git Serialization, RFC 8628 Device Flow, GitHub Actions Deployment & Multi-Environment Promotion"
       ],
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8: Git Serialization, RFC 8628 Device Flow, GitHub Actions Deployment & Multi-Environment Promotion"
+    },
+    {
+      "item_id": "1c3b658a9c7e4ef5",
+      "ecosystem_id": "sap",
+      "ecosystem_name": "SAP",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 69,
+      "title": "[GitHub] SAP-samples/sap-btp-ai-best-practices (78★)",
+      "url": "https://github.com/SAP-samples/sap-btp-ai-best-practices",
+      "source_name": "GitHub SAP-samples AI/Agentic Repos",
+      "published_at": "2026-12-16",
+      "summary": "A repository containing examples of AI paradigm implementations following best practices when building AI solutions with SAP services and products.",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
     },
     {
       "item_id": "55fd6524fb5b0fcf",
@@ -1637,21 +1984,6 @@
       "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
     },
     {
-      "item_id": "1c3b658a9c7e4ef5",
-      "ecosystem_id": "sap",
-      "ecosystem_name": "SAP",
-      "category": "NEW_CLIENT_CASE",
-      "impact": "High",
-      "impact_score": 69,
-      "title": "[GitHub] SAP-samples/sap-btp-ai-best-practices (78★)",
-      "url": "https://github.com/SAP-samples/sap-btp-ai-best-practices",
-      "source_name": "GitHub SAP-samples AI/Agentic Repos",
-      "published_at": "2026-12-08",
-      "summary": "A repository containing examples of AI paradigm implementations following best practices when building AI solutions with SAP services and products.",
-      "matched_lessons": [],
-      "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
-    },
-    {
       "item_id": "7fb7187699827b53",
       "ecosystem_id": "netsuite",
       "ecosystem_name": "NetSuite",
@@ -1661,10 +1993,25 @@
       "title": "[GitHub] ShawnKimble/aiia-demo (0★)",
       "url": "https://github.com/ShawnKimble/aiia-demo",
       "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-15",
+      "published_at": "2026-12-19",
       "summary": "Source for aiia-risk.com — a free, in-browser agentic-AI risk triage for the financial systems that run your money. 37-rule engine, fully client-side.",
       "matched_lessons": [],
       "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "2c365ba957ea0409",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 68,
+      "title": "[GitHub] thenishantraj/job-sniper-agent (1★)",
+      "url": "https://github.com/thenishantraj/job-sniper-agent",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Autonomous serverless job discovery engine scanning 929+ employers, Workday RSS, ATS APIs & 45 Telegram channels with 2-hop link resolution by Nishant Raj.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "2e744e2938c73caf",
@@ -1742,6 +2089,53 @@
       "recommended_action": "Add to Microsoft Dynamics curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "bd9873a8cb67064d",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 65,
+      "title": "n8n Agents Adds Guardrails in Preview - remio",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE94LU9EdmxEZWRPcWt6NDdfUjZtcDdoSDMtWldpTUpkM3k0b0VhQnBuWW01X2dUSnJqOGlSVzA2Vnp5TDdfZmZzSjI0STVYblFGLXdqNm5ZMjRxek9ZWmw0SXcyQXI0QUdOSjlaUXJ0cHBHOEgyWkE?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-19",
+      "summary": "n8n Agents Adds Guardrails in Preview remio",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "4ab04818df29cd26",
+      "ecosystem_id": "salesforce",
+      "ecosystem_name": "Salesforce",
+      "category": "OUTDATED_LESSON_ALERT",
+      "impact": "High",
+      "impact_score": 65,
+      "title": "Strong Opinions, Fast Iteration: What Squads That Ship Have in Common",
+      "url": "https://www.salesforce.com/news/stories/inside-rapid-iteration-squads/",
+      "source_name": "Salesforce News & Agentforce",
+      "published_at": "2026-12-18",
+      "summary": "Salesforce recently pressure-tested its Rapid Iteration Squad (RIS) model, giving hundreds of teams a week to achieve what can often take months. One key learning: an active business stakeholder was what kept teams building, iterating, and shipping.",
+      "matched_lessons": [
+        "parsed_30_workflows.json: Sap service layer login"
+      ],
+      "recommended_action": "Review & update matched lesson(s): parsed_30_workflows.json: Sap service layer login"
+    },
+    {
+      "item_id": "61ae3c4d118ae896",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 65,
+      "title": "n8n Adds Preview Guardrails and Approval Controls for AI Agents - Unite.AI",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPQjVqLWlGVi1zZEdETERjT0dCLU83a3luSmdrQkFmTXpuTTFkU2l0ZS1pbVhBVnJ6WXpGT2QzMW42Y2MtZGNzdTJCODlaT2JHZjJuSE01YzVZN2xTc2tEYTJJV0E4NWJQQWdlWFV5eFFwcnhFRjRHRW0tMERlb2UtQjl6MDJJVklEcGZuWFhR?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "n8n Adds Preview Guardrails and Approval Controls for AI Agents Unite.AI",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "d4ac9202fdff2f4f",
       "ecosystem_id": "servicenow",
       "ecosystem_name": "ServiceNow",
@@ -1753,6 +2147,21 @@
       "source_name": "ServiceNow Now Assist & AI News (7d)",
       "published_at": "2026-12-17",
       "summary": "Banks Are Changing Their Terms of Service to Ban AI Agents — and Make You Responsible if They Go Rogue South Florida Reporter",
+      "matched_lessons": [],
+      "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "308fb22813378869",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 65,
+      "title": "ServiceNow's Jacqui Canney on rearchitecting the organization to leverage AI - Harvard Business School",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQUGdGU0NWSHdJdHk2bXJJRTBHSWRlMVRqNy1RNlpMeVctUFpNZTFiUlA4c3MzSjZ4YWVzWmhKUGU5TW40OUNCOWJtZWE4N0l1SktmTW80QmRycUFBcXY4YW5XZ1BfQ2hHOWJ6NEcxTmhLNVVMa3VWOG85Zzg3eG8yZ1lGel9XSm5GM0FsZnlfdmpWVTBJN0NQQVg3dElPUDVjTmdUeXVNeHo4dUVjV1czY0VvUm5odnhheDlUWWRROGtGWHBNY1lFSjFxZDc?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "ServiceNow's Jacqui Canney on rearchitecting the organization to leverage AI Harvard Business School",
       "matched_lessons": [],
       "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
     },
@@ -1866,6 +2275,36 @@
       "recommended_action": "Review & update matched lesson(s): SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 7: Manage Mode Control Plane, Aggregated KPI Dashboards, OpenTelemetry Trace Waterfalls & Latency Attribution"
     },
     {
+      "item_id": "00b0333a53296796",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 63,
+      "title": "Free Agentic RAG Course on GitHub: 7 Weeks, 10K Stars - explainx.ai",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQcjJ3a3g0YUwzQmZfQnZHTDZyRUxCOWRidGQ4UjZsUVNyUkVRQURCTzBNNG5ISS03Ym9IeXZxWVV0Y3J0RWQ0WEVsa09XdTdmTFdGUFlUQWlEdDRYQ2w4UmJ3dnB1VkhpT2V1eHEzZXAwcXdmcFIxQnZhV3J2a3c1d1ZtSXYwcHlONHJlVzh2NFRsYTAtdmVuUS1ZeVhjSUZJTC1BS1M2Y1dscXFqUkZCNHNJc2Q4UDNrVWhwcw?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "Free Agentic RAG Course on GitHub: 7 Weeks, 10K Stars explainx.ai",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "b11dbf3d368faf54",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 63,
+      "title": "‘Paying Up’ in AI. OpenAI’s Skydive, Nvidia & Gemini Agent. ARD #229 - AI: Reset to Zero",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPVTBtaUNubzBSY213bU5oQWdZV0loQlkxbGt4SXRZcGxQbVhBM3drWUtkZlVEbjFpd3gxMG9nUGJSaWt2bnFPNVV4WHlNRW9lWVhMaGhNUHc3alZ3cXZZN3hRZlhXT1I0REREb3JXeWhMV3RyNnNYeEVrdEU5elpHNQ?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "‘Paying Up’ in AI. OpenAI’s Skydive, Nvidia & Gemini Agent. ARD #229 AI: Reset to Zero",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "c3b4d0de6546cc82",
       "ecosystem_id": "sap",
       "ecosystem_name": "SAP",
@@ -1912,33 +2351,33 @@
     },
     {
       "item_id": "c9a761df376dfb91",
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "High",
       "impact_score": 61,
       "title": "Anthropic CEO is Person of the Year, YouTube deepfake search, Google's AI agent for business - Realnoe vremya",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPWDM4YXM0TlBJVmpYNExFSEdrek1PM2ZLcjc1NW4tTWJ1c29YcU0tZktlSDR4bnVqbVFqbGpEV1lwNmxXcUxOTWgwWm1TWFJjWnlVd3BjVmlyMHFtd3VVeFVVU1hPN3FUYzRHSC1lNWRFT05ualZXbmxaa3JBVHlCem9lbkxVWHRFR0hqMXJESTN1U2xsZlVNb2t3TkxfMWNod0ZmNFMwTFl2QXJQRFdqRmpR?oc=5",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "source_name": "AI Engineering & MCP News (7d)",
       "published_at": "2026-12-15",
       "summary": "Anthropic CEO is Person of the Year, YouTube deepfake search, Google's AI agent for business Realnoe vremya",
       "matched_lessons": [],
-      "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "83bf77a9565db4ce",
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "High",
       "impact_score": 61,
       "title": "Google Gemini Agent & Minis: AI Coworkers With Their Own IDs - AI Magazine",
       "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxON3RoNDJtZHBiekkzYnhZemZrQWEzNjhKelF5SnNnWkdETWpoVGZzaG90REFpQm9vQUI1TmVHZElPVXRYWUlTdnlrdEpMdUUtUnlRMVFjLV9vNUNudk1DcHFFa3ZEdTMtQV9DbVAxekhGd1kyOGgyc1ZseTFoaklPTmRtV204RWlfY2pxV0hCaW5sZWNBd3Mw?oc=5",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "source_name": "AI Engineering & MCP News (7d)",
       "published_at": "2026-12-14",
       "summary": "Google Gemini Agent & Minis: AI Coworkers With Their Own IDs AI Magazine",
       "matched_lessons": [],
-      "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "1599d5acf82ef683",
@@ -2067,6 +2506,21 @@
       "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
     },
     {
+      "item_id": "8415c3031ffe5c68",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 59,
+      "title": "OPM retirement office launches AI agent to ease customer service challenges - Federal News Network",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQRldOay05YkE3Z2ljZGk3Y1RFRkNqS3dua2VqNDZ4YnRvazNqS1pWTzR0NUZHWUdwTHdESGtDQ3FfMlhEYklna3ZLVTV2ektMcmJVdS04Qk5nOHpSWFI1alVHTnprV1I4NFpxTnVrNTYtMGZxUzNGYzRTRkpzWU9pdGFwc0hvMTZWV0xEM1NlZUJqczRlbDU0Y0dmaTlxTzhHNVM5VEt3dlZXbHNXemtSblM4S0ltaG1zQWdGTzZnX1NkczA1SkJZSFRQV1RzRGZOTE1vQmp3?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "OPM retirement office launches AI agent to ease customer service challenges Federal News Network",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
       "item_id": "3e70141df40a9c0a",
       "ecosystem_id": "servicenow",
       "ecosystem_name": "ServiceNow",
@@ -2125,21 +2579,6 @@
       "summary": "2027 Customer Experience Predictions: Your Next Caller May Be an AI Agent CMSWire",
       "matched_lessons": [],
       "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
-    },
-    {
-      "item_id": "313f8391e18f0532",
-      "ecosystem_id": "lowcode_voice_ai",
-      "ecosystem_name": "Low-Code & Voice AI",
-      "category": "NEW_AGENTIC_FEATURE",
-      "impact": "High",
-      "impact_score": 59,
-      "title": "5 Self-Hosted AI Agents You Can Run on Free Tiers - KDnuggets",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQY1NUb3VhQmVLVzZ0c3ROOTFWUThveWgxVmNHM09oUzJYSldzeUdDY2tFOUIyYXpiU1FFZWlwcVJ6aVNhVWIxNjZjUUd2aTdMajlPZHdCbDFyZC1nMW4wc2tBeF80eWhjdFFVVGUyU2dXNmxJUlJ4R21pRFRibUZ4cg?oc=5",
-      "source_name": "Low-Code & Voice AI News (7d)",
-      "published_at": "2026-12-14",
-      "summary": "5 Self-Hosted AI Agents You Can Run on Free Tiers KDnuggets",
-      "matched_lessons": [],
-      "recommended_action": "Add to Low-Code & Voice AI curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "07d1a631e47bac0d",
@@ -2219,6 +2658,21 @@
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
     },
     {
+      "item_id": "54a739e5f15faa5b",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "High",
+      "impact_score": 57,
+      "title": "8 best AI agents for SEO in 2026: What they do and cost - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4xR3lLZkMzNUgxTm9Oc3RaaEdOY1NQX0pacWpzV0JHZU0yM3pJSTUxRTFFaVJseW5HMUMxT3BaazI2eXFQTHdDZGtqZlZtbi1FY2M2RHFsV3VDdkRDSm5IXzcyUy04T3pR?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "8 best AI agents for SEO in 2026: What they do and cost Hostinger",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "feecef3b467b600d",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -2273,7 +2727,7 @@
       "title": "[GitHub] ChamberAkatsuki/Oracle-Netsuite-Latest-Version-2026 (0★)",
       "url": "https://github.com/ChamberAkatsuki/Oracle-Netsuite-Latest-Version-2026",
       "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-17",
+      "published_at": "2026-12-19",
       "summary": "Oracle Netsuite Repack 2026 Cloud Erp Version Net Suite Crm Hacked License Enterprise Resource Planning Suite Netsuite Premade Analytics Templates Netsuite User Pack Netsuite Preconfigured Workflows",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for NetSuite First Champion"
@@ -2309,6 +2763,21 @@
       "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
     },
     {
+      "item_id": "debb05b2dbba877e",
+      "ecosystem_id": "sap",
+      "ecosystem_name": "SAP",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "High",
+      "impact_score": 55,
+      "title": "[GitHub] SAP-samples/sap-devs-cli (31★)",
+      "url": "https://github.com/SAP-samples/sap-devs-cli",
+      "source_name": "GitHub SAP-samples AI/Agentic Repos",
+      "published_at": "2026-12-19",
+      "summary": "SAP Developer CLI - A Next Generation Developer Community Experience Built for the AI Age ",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
+    },
+    {
       "item_id": "184e5e1833a0676e",
       "ecosystem_id": "acumatica",
       "ecosystem_name": "Acumatica",
@@ -2322,21 +2791,6 @@
       "summary": "",
       "matched_lessons": [],
       "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
-    },
-    {
-      "item_id": "debb05b2dbba877e",
-      "ecosystem_id": "sap",
-      "ecosystem_name": "SAP",
-      "category": "NEW_CLIENT_CASE",
-      "impact": "High",
-      "impact_score": 55,
-      "title": "[GitHub] SAP-samples/sap-devs-cli (31★)",
-      "url": "https://github.com/SAP-samples/sap-devs-cli",
-      "source_name": "GitHub SAP-samples AI/Agentic Repos",
-      "published_at": "2026-12-14",
-      "summary": "SAP Developer CLI - A Next Generation Developer Community Experience Built for the AI Age ",
-      "matched_lessons": [],
-      "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
     },
     {
       "item_id": "d83f004b26247015",
@@ -2545,10 +2999,40 @@
       "title": "[GitHub] Antony-Kii/askgov (0★)",
       "url": "https://github.com/Antony-Kii/askgov",
       "source_name": "GitHub ServiceNow Agentic Repos",
-      "published_at": "2026-12-16",
+      "published_at": "2026-12-18",
       "summary": "AI-powered enterprise employee-services assistant with policy search, ServiceNow integration and permission-aware data access.",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
+      "item_id": "dc8661c6fc57631d",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Medium",
+      "impact_score": 51,
+      "title": "[GitHub] yvain13/ai_dungeon (0★)",
+      "url": "https://github.com/yvain13/ai_dungeon",
+      "source_name": "GitHub ServiceNow Agentic Repos",
+      "published_at": "2026-12-18",
+      "summary": "This is ServiceNow AI Dugeon",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
+    },
+    {
+      "item_id": "f07e047cefe14111",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 51,
+      "title": "Muse Glimmer 1.5: Pushing the Frontier of Local Agentic Models - Meta AI",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBvX19hSEpkOE1kQklndTdEUjhUankycWRINnlfbE10eTQzN2hPQkcySGRtWkNIa3RCS2FQS29wZGtSWTVZWHlmZ0lYZ0hTNURvOG5reGJxTUdhQQ?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Muse Glimmer 1.5: Pushing the Frontier of Local Agentic Models Meta AI",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "4ebc250487361adc",
@@ -2566,19 +3050,49 @@
       "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
     },
     {
+      "item_id": "934cadf0b9d49232",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 51,
+      "title": "NVIDIA Nemotron 3.5 Decision Brings Fast, Accurate Decisions to AI Agents | NVIDIA Technical Blog - NVIDIA Developer",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQRm1yRklYNUhyT2ExMDkwUVdUY3U3UlY3Q01XMW5idlFwNjd3U1JoOEROZHJUN25mYklFYTRWZ2Exb0k3LTh1b2xaQkFpUnNtanhqMWVYaGlhNXJtTmVNZXc4cFhCVVlWajhFMnNoMU1xZWlKcms0SjB2djl5U1ZWc0ZEajJMaElLTnFzOU1pV1E0SFRvb25GTGcxcFh2SjBjTDFhSUptd2pVWTg?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "NVIDIA Nemotron 3.5 Decision Brings Fast, Accurate Decisions to AI Agents | NVIDIA Technical Blog NVIDIA Developer",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "313f8391e18f0532",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 51,
+      "title": "5 Self-Hosted AI Agents You Can Run on Free Tiers - KDnuggets",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQY1NUb3VhQmVLVzZ0c3ROOTFWUThveWgxVmNHM09oUzJYSldzeUdDY2tFOUIyYXpiU1FFZWlwcVJ6aVNhVWIxNjZjUUd2aTdMajlPZHdCbDFyZC1nMW4wc2tBeF80eWhjdFFVVGUyU2dXNmxJUlJ4R21pRFRibUZ4cg?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "5 Self-Hosted AI Agents You Can Run on Free Tiers KDnuggets",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "aac3cd9c0eead38b",
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "Medium",
       "impact_score": 51,
       "title": "GPT-6.3 Astra, Gemini Agent, Claude Duet vie to be your work partner - TechTarget",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZ3dyaHJlUFZBbU1SLUNnX2NaY0s2Sm5pbmhRNEpWc2FBMFBlcmVEMHFQQU1kMlRqTFlmRkw3ZWd6UkNKVkR0SGNIdG55MkFhWWdhNGJTUFF6Q1ZGVzNrODRxVkcxM1M2UjBIa2daV3czYkRaQWlQRjl1bFpBOUpMUkNGa3VuVU5WZlRZbVRON0MwcXBF?oc=5",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "source_name": "AI Engineering & MCP News (7d)",
       "published_at": "2026-12-14",
       "summary": "GPT-6.3 Astra, Gemini Agent, Claude Duet vie to be your work partner TechTarget",
       "matched_lessons": [],
-      "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "f22af90970d4de80",
@@ -2656,7 +3170,7 @@
       "title": "[GitHub] masonbosdorf/courtside-stock-finder (0★)",
       "url": "https://github.com/masonbosdorf/courtside-stock-finder",
       "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-15",
+      "published_at": "2026-12-19",
       "summary": "CourtSide Stock Finder — retail staff SKU → warehouse bin lookup (NetSuite, refreshed every 5 min)",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for NetSuite First Champion"
@@ -2737,6 +3251,21 @@
       "recommended_action": "Add to Sage curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "0f92a9c5108c5b3d",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 47,
+      "title": "Workshop: Trust, but test your AI agent in n8n - Superpower Daily",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPU3VsMEI4VmxBNHhLeU4zX2hsZXNOa1hvQVQxSTBtV2FWRFMtQzRuZjFvUDZmZXNrVng5eWtGNkpUMl9iTURyLTJXSXhMLXgtMFZNVUtLc2YtM0hSVXR3VVIyN1ZvN04yVWV1d3EwSGFxYjhmd3pOcVo3alBfYjZZZXYwS1JYR0lzM1FhWmtIYkR1ZWpBZzR0eXNQZVNDRVZfd2NPQ2RJa1hWRUVua3hXSUtaY01SMDA?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Workshop: Trust, but test your AI agent in n8n Superpower Daily",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "255de926416b151a",
       "ecosystem_id": "servicenow",
       "ecosystem_name": "ServiceNow",
@@ -2765,6 +3294,21 @@
       "summary": "xtype Launches AI Chief of Staff for ServiceNow Delivery AI Magazine",
       "matched_lessons": [],
       "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "bc16d2d2768e9865",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Medium",
+      "impact_score": 47,
+      "title": "ServiceNow (NOW) Stock Looks Fully Valued As AI Security Push Expands - Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNbTk2NDV5eHFsYmFhQk9hUXZLOUZWdWpVbVNsZjhRWkNycDJoVFZURnAtOS1xbE1CczlmTnJVbzI4NkV5NGVhX1JVcDd5STBSTjZXUW9KdzhaR0lxSXpNM1ZmV1BQbDhKdjIwMTF4OEdmVm1obE1yLVg4d19PQTdfTFh0RG5WLWpCX2J3OXU1WE5XbEdyMUFZc0pwMDVadw?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "ServiceNow (NOW) Stock Looks Fully Valued As AI Security Push Expands Yahoo Finance",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for ServiceNow First Champion"
     },
     {
       "item_id": "7111a4d333b81653",
@@ -2806,10 +3350,40 @@
       "title": "[GitHub] Acumatica/Acuminator (48★)",
       "url": "https://github.com/Acumatica/Acuminator",
       "source_name": "GitHub Acumatica Repos",
-      "published_at": "2026-12-16",
+      "published_at": "2026-12-18",
       "summary": "A set of Acumatica-specific code analysis tools and an extension for Visual Studio",
       "matched_lessons": [],
       "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "03ae46fb54baaef7",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 45,
+      "title": "E2E Networks Enters AI Agent Compute Market with BlazeBox Launch - Analytics India Magazine",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNc2JLblVqT3ZuSkpfa1VYUzVReDVHWHlpRnlQNnFKQl94a3JPQWIzVGtHT3FHbFdnWXZucWRiM3FYYkRhQVJkMTJSU3BCbU5vaE9vTUJPVjlpTjBjYXdCZHd2R3l5UFNRcVNVamZZRWFaeHlKRGNpdjU4TkI5dmYya0VEeXNPZXRRS05QSVRoYkUtN2FpTTZCeGwzNlBQejgxT3BMZQ?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "E2E Networks Enters AI Agent Compute Market with BlazeBox Launch Analytics India Magazine",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "0bc72132699335c1",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 45,
+      "title": "Building Sentinel Memory for persistent AI incident response workflows - TechGig",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQN1p5amdoMzd6TVBNamY4NUx2SkNsZXJNU0dOc0VobHc0bjF6ZVJmS3Jnem5lM0R0Y1Z3WVpNbjZTODVCTXR3Y3FQckh5MHkycm5RM25oV1dBYm5QMldyWUNuZ1pkWXVqcEJ6c2JhTUhaQVJrWjVjUjQ2VC1ONWc3N0VxdEZTSnlsOVkyUHBzV1VxQUc1cXRySjN2UnBqdzEzdjRwQl84bWZxd0lNM2hONWFnU1I5Ukc4NFc3RzJR0gHDAUFVX3lxTE1MUUFEQklzU19Lcnphc3p4ZHY2N19OM1BILU5BYzVwbmtCTmphdU1VOV9vQkJ2RWFqRVNUMm1Za2padEhxY2NYZGMySFNSVmYxYldGaXRNcDhCdjhKMjg2bGZuZ2NRTEFBSnZxQWtXNlQ2ZHMyS1VCYnhHcVh3X0pBNzZlT1dpOFQ3cGtPRnNWT21VYTBzNHRWSnNUUWhHeWhYdmJIQzR2OVdnZHJsTlF4YWNCY2FkN1laZjIzX3pCLXE5SQ?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Building Sentinel Memory for persistent AI incident response workflows TechGig",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "1adefcd6293a40b1",
@@ -2874,6 +3448,51 @@
         "SAP_Discovery_Center_AI_Agents_Full_Details_by_Domain-4450db66.xlsx: 47"
       ],
       "recommended_action": "Add to SAP curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "45191edc63acf202",
+      "ecosystem_id": "netsuite",
+      "ecosystem_name": "NetSuite",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 44,
+      "title": "[GitHub] andybsgsports/netsuite-school-sync (0★)",
+      "url": "https://github.com/andybsgsports/netsuite-school-sync",
+      "source_name": "GitHub NetSuite AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Daily WIAA school scraper -> NetSuite sync (GitHub Actions)",
+      "matched_lessons": [],
+      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "3af9f3926f9d0c0e",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 44,
+      "title": "[GitHub] manavmalavia18/scoutgrid (0★)",
+      "url": "https://github.com/manavmalavia18/scoutgrid",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Distributed job-aggregation pipeline — GHAL/Workday/HiringCafe/JobRight/NextPlay scanners running free on GitHub Actions, with Tailscale exit-node routing past IP blocks",
+      "matched_lessons": [],
+      "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "d3202249ad7279e2",
+      "ecosystem_id": "oracle",
+      "ecosystem_name": "Oracle",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 44,
+      "title": "Top 10 stories—agents, apps, and putting AI to work - Oracle Blogs",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQby1vX1JHLXhEWUplUGJEbUd5eXFyLWYzNExJY3otYk5RSUVrYzlCRFBJcW9jaFd5OFREZmhnaldab0tLQXdNTzA3bWZpQURMZ2JINzAtY1Zqb084V2Rsc3lMUGZNcElMbkVYd0gtdno2THhjcURjQ3R3Rm9XdEE4SzNrRm9JMG5WQnRXdi0zcXZ3QQ?oc=5",
+      "source_name": "Oracle AI & Fusion News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Top 10 stories—agents, apps, and putting AI to work Oracle Blogs",
+      "matched_lessons": [],
+      "recommended_action": "Add to Oracle curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "8a5a4ad33c25a4da",
@@ -2981,34 +3600,79 @@
       "recommended_action": "Add to Sage curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "424f1996ac537650",
+      "ecosystem_id": "sap",
+      "ecosystem_name": "SAP",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Medium",
+      "impact_score": 43,
+      "title": "[GitHub] SAP-samples/tabular-ai-recpfn (4★)",
+      "url": "https://github.com/SAP-samples/tabular-ai-recpfn",
+      "source_name": "GitHub SAP-samples AI/Agentic Repos",
+      "published_at": "2026-12-18",
+      "summary": "Experimental codebase for RecPFN: Prior-Fitted Networks for In-Context-Based Recommendations",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for SAP First Champion"
+    },
+    {
       "item_id": "c967b930fff6a72c",
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "Medium",
       "impact_score": 43,
       "title": "Google Unveils Gemini Titanium, Its Most Powerful Cybersecurity AI Model Yet, Beating Claude Mythos And GPT Astra In Key Security Benchmarks - Wccftech",
       "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOdERYWTZtdFVmcGFBMEc2ZzhHRWp3MXFPeTFiUXBwaXYtRWdwZWdFZWdYTmYxb1dObThkd2toVDh2a1hmMUkzVmNSRXNUUlN5cG1PcGN3NHVWSTg2RDhQVDJfNzJvLS1pVllDVnZvZHJ2VGJrVjlkSzBpd1N6ZFp3aVRYSDh2SUJUN0p1QTI5OU9Qbnl5ZlFYQ3o3WnRuQU95azlWWXRQXzFtY1NXSjdld1kwZlo4WUFTS3B4ZXkyLWpOcEZmX1BxTEhzVDAzZFdSMGVvcmlaWTlQcnp4OXZZZjh4SGZGdi14ZkHSAe8BQVVfeXFMT29nSy1rdUtFZnhNaDZ5bU9iWk1RRmxva0JDclA5TjJraEtneWRQVmZuTXBHaThBU19xVmF4dl9nZ084RzVRc1NwZ29YelJQSHVRbWNvbHEwd1F1TDRBQ2JXajdvR2JWb2lrRjA2cmJ4dlBOMUlfZDNrY29DVnV1WGtNRXFuQzlwLWpHUEFVWGlWTW9fS05HTmNlQW9sUUp0WkY0VFV4TEYzZlN2Rm1YNTh2RWZQUW1hbHR2RWFzTGpISG1zS0tWVS1UOVJkN3ZOUDUxRGtsMkdXS3dCR0lLSG51VXktbGRUd2YwbTQzRk0?oc=5",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "source_name": "AI Engineering & MCP News (7d)",
       "published_at": "2026-12-16",
       "summary": "Google Unveils Gemini Titanium, Its Most Powerful Cybersecurity AI Model Yet, Beating Claude Mythos And GPT Astra In Key Security Benchmarks Wccftech",
       "matched_lessons": [],
-      "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "0b8f0dcf64116124",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 43,
+      "title": "Google Begins Global Gemini Agent Rollout for Business - ERP Today",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5oSTRBdnN3SHRSMV9kY052dk14dHNyNWRnRGVNbzVUZ1dHTF9OSmRYQm5hZGVkY2JFcmdyNHo0bUFWRUJ3TDJzQW5KcGdWRHhpalpWRDlYcFowaHFmLWRvTERacklhdHlHMG1jVnpuTmtWdlJBeWdXTHowS3cxQQ?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "Google Begins Global Gemini Agent Rollout for Business ERP Today",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "8642554179c36654",
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "Medium",
       "impact_score": 43,
       "title": "Google's New Gemini Agent Wants to Run Your Digital Life - Gizmodo",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQbmQ1YV9XUDNCdHZkWmhEcmFsSHZ3X3piR2FURDI5Wmx1bDBmMVRMYjFqQ3g1b2xtOVBRV0tHNXV3a3laLVRRS3lad292UWdid2NXX3NNaHEzMGJ5VDFlWVNSbjFNSnE2OVVIdUduSmRkTTlJUEgzVjBkMXNDZmRCM1lQaVhnWENhbGVRbjE3YVhjWlFNdzQzNF96OU43dFQyRWZfb2FNOTQ1dDVOZUdUN1NB?oc=5",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "source_name": "AI Engineering & MCP News (7d)",
       "published_at": "2026-12-14",
       "summary": "Google's New Gemini Agent Wants to Run Your Digital Life Gizmodo",
       "matched_lessons": [],
-      "recommended_action": "Add to Foundation Models & MCP curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "2d6b4640046c31cd",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 43,
+      "title": "Google’s new Gemini agent takes on Muse and Instinct - TechCrunch",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQdC1fWmNDX0FLbl9ic3Q2aHdrZVRkUGFmWjlUQlp5M1NDbEZEQ3Z2b2k0azVBWnV2UWtTMU9qTFpoZkU2bDlHT1VHZUthVEpFWTEtWjFNakt6emp2WG9fTC1mSW1tSXJRV1A0UFNNeUlUcldlM2pSc3YwMHo4MmFFVzNnWjZFNDR4ZjZVR2QtYw?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "Google’s new Gemini agent takes on Muse and Instinct TechCrunch",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "2216a9f72ee9eb51",
@@ -3131,6 +3795,51 @@
       "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "0f64b371c2c179a4",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Google's new agent may cannibalize its business. But it has a good reason not to care. - Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPeVhBbG1WcEw3ZThDVFNzb25ILW5EZHB4S0NpNEVYSmhBaFJrMnl1andzSUxibE9UTVdDZ01nTmEtbEkzbVBDTEVqN1gycjU0LXhBWnhwUmI5QUNCOVB1LTU5VThXWUExQURCVWtKU3N0anNZazRQUXY2NmFoVHNkZGpOemljQnhob3VfVzNWV2xJWF9WWWRqVEUwVDlReUlpc1VPaTJTMDYzRnRCSEZ6VUZuejNNX2w2M3RCeWVsN0N2ZHhBaGtTTEllNUY0ZFpIRmdleTc5eXVyRkE?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "Google's new agent may cannibalize its business. But it has a good reason not to care. Yahoo Finance",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "0ce0a81b6e49ae65",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Ollama Cloud Pricing vs vLLM: $20 Pro vs Your GPU [2026] - shattered.io",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNbGJYQmJYSENQR0ZnNUN3ZjhTc2RMQ0pBTHB2aFdVS21tcF9jMGxIN1ltN29tM1NmSEFsNWc5Tl9qV29sWGtDS2ZFUkJKUndqVDNKYWl4WE90bnNhYUpVdm5RRTB5MGpVcWRJb3BzZnpvSFlpSmc2aGdheDJnTU9lZm5kY0ZlUQ?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "Ollama Cloud Pricing vs vLLM: $20 Pro vs Your GPU [2026] shattered.io",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "113c054b02102c75",
+      "ecosystem_id": "full_stack_foundation",
+      "ecosystem_name": "Full Stack Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Zcash Labs Releases zcash.js 2.0.0 With Bonsai Post-Quantum Payment and React Native Support - TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxObGY0OGV3U212bzBnQVYyQ0tfdlQ4YmxqeEVtX3ZDQTVCcmVVbklfbG8xWHNVcWR4a3FFQ1RKaktsM2plNmw1c1p6UnVfZ2x2U3FRTzRaZGZfNWpEV0R3eXRkbGlOM1Z0eFBYZXpIWmMwaGw0T3Q2T01QczFzUEpNRFQ1TFRQVGgxeVVPRzBkRHlnV25XUE4yS3B3Z01lcDlxWFVadl9VY2dXWE4wOGw1VmtrRmc5bldJQm14dTQ5eXdRMEtEQ1RFTEZ4QXExaDBLM29nV0I4YWszOWVadWhISXpoUjMzWUpNSC1z?oc=5",
+      "source_name": "Full Stack & Supabase News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "Zcash Labs Releases zcash.js 2.0.0 With Bonsai Post-Quantum Payment and React Native Support TradingView",
+      "matched_lessons": [],
+      "recommended_action": "Add to Full Stack Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "051adfa0cb2403aa",
       "ecosystem_id": "servicenow",
       "ecosystem_name": "ServiceNow",
@@ -3144,6 +3853,51 @@
       "summary": "ServiceNow’s President Says the Era of Sidecar AI Is Over — Here’s What Replaces It The Motley Fool",
       "matched_lessons": [],
       "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "a5537df2280361fc",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Cloudflare Releases Infire AI Inference Engine Code, Has No Plans to Use It for New Models - Tech Times",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNZ09VWnhaVzU0a2FKeFVtWDBRRnBkQXJOUkxZV1NzVUxHSjNrU0c0VXdSZ2oweHhJNzBibGZtM3pJSnVLUFRVMEdRN2NjU3F1eGoxZTRIOUhYYjdKeDU4RjRIQ29TVnFZMEpsZTVuOWx5Q3o3U21YUHFjdVZjaHBnT1lDRV9zY3RSS1h5UWlCLVRKaXhONTFFSWF4OWhkZy05VHFDUTFhNXFNU29JZ2IzUFZ6dGhaQV9fel9raFJOMnlkZnJ5anBOeFV5anVXdkpCXzZV?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "Cloudflare Releases Infire AI Inference Engine Code, Has No Plans to Use It for New Models Tech Times",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "c41979bada160037",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Google Announces End of New Feature Development for TensorFlow as AI Framework Landscape Shifts to PyTorch Dominance - BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9wcUJfeVNJWlk3czA3RkY5Rlg1VC03U2EzODM4QWZUSC1uVFp3alJSRFFxT0dfQ21XaWxJNU5VN3ozRUJ2ZjZtSENBM1VueWZNRXIycHNUbjlROEVCUlFhYlh3WGJ3dlVzODh2XzQ0NU1LemlUMUE?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "Google Announces End of New Feature Development for TensorFlow as AI Framework Landscape Shifts to PyTorch Dominance BigGo Finance",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "bc67cc3c7e786aa9",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 41,
+      "title": "Build an MCP Server in Python: 12 Steps, 70 Min - shattered.io",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5BckRsaU01VXZtdmtXN1E3aFota3E2SFNuaUV0bGxZVEc2NndWRVU5MEJTaXpLX2hVRWt0VkFfRm5KeGdrMWNoOHNOamFPdGh0UUFWemxJaVRHeTNTRE1Ob0d3SWV2YUZteF94MF9GU2UtVy01Y0xB?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-12",
+      "summary": "Build an MCP Server in Python: 12 Steps, 70 Min shattered.io",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "276d0c7b87a1d584",
@@ -3176,6 +3930,21 @@
       "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "8c9620c54644c4b7",
+      "ecosystem_id": "oracle",
+      "ecosystem_name": "Oracle",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 40,
+      "title": "Agentic apps push enterprise software beyond the system of record - TechCrunch",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZzMyOTdHak9vN21GTjdVZzBfYVg5cVJQb2xzeHlMT3Qtb0Vod3J0cmtwbXpIX0N3Vm5uc2pGTWhrb3BGTWtYLTMyQ3d1b3VWdHNRdlBkNjVRZHU1QU9Vb2FfY1lkSzRobWI1QVRkUWtlRzJHVWU3TGZSX1UtcHlJTHZ6c1NGUHFKYXk1dWpDOHZnRWF1clZNQ3pvNnNFR2N6TnQ2MHdidw?oc=5",
+      "source_name": "Oracle AI & Fusion News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "Agentic apps push enterprise software beyond the system of record TechCrunch",
+      "matched_lessons": [],
+      "recommended_action": "Add to Oracle curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "23947d1de4483a1b",
       "ecosystem_id": "sage",
       "ecosystem_name": "Sage",
@@ -3204,6 +3973,36 @@
       "summary": "A single audit checklist for community health center finance teams: the grant audit trail in the general ledger, year-end steps and questions for vendors. The post Single audit checklist for community health centers: building the grant audit trail appeared first on Sage Advice US .",
       "matched_lessons": [],
       "recommended_action": "Add to Sage curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "643084c6a9174e2f",
+      "ecosystem_id": "sap",
+      "ecosystem_name": "SAP",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 39,
+      "title": "The AI-Powered Future of Sales Performance Management",
+      "url": "https://news.sap.com/2026/12/ai-powered-future-of-sales-performance-management/",
+      "source_name": "SAP News Center",
+      "published_at": "2026-12-18",
+      "summary": "SAP is helping organizations move toward a more intelligent and adaptive model for revenue operations.",
+      "matched_lessons": [],
+      "recommended_action": "Add to SAP curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "2f6d3ee1931607a4",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 39,
+      "title": "Best Free AI Website Builders in 2026 - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5zd2ZHYnMwVXlGRHR1VFNUbEE1Sk1hU2NYdUFPb2g4WHdzSzNSdWdPMHJrajJLWFRyLU1LV3Y4R1c0YUdYYVhvLTllYWV3Y2tiV0dPMHBrSEttMlY5NE5OcE1KNTcxWDMzUFNScDgySHpYRktnY1ZrWA?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "Best Free AI Website Builders in 2026 Hostinger",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "03ef2e7c32c251f8",
@@ -3249,6 +4048,36 @@
       "summary": "Promocean was named a 2026 SAP Innovation Awards winner in the Technology Pathfinder category.",
       "matched_lessons": [],
       "recommended_action": "Add to SAP curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "c04fb98838abb485",
+      "ecosystem_id": "oracle",
+      "ecosystem_name": "Oracle",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Medium",
+      "impact_score": 38,
+      "title": "AI in finance—guidance from DHL Supply Chain - Oracle Blogs",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNdGdVMnAzQm5JdkRPSWoxR3RSQVRYQm05aDRrWEZrTEVISGNIZ1FQMnVCOVdyempmTXh4Y1BKWkZtcEFnRlpEMDZJc2E2UG1Td1VmMVpLRndzdDFqZ1JTUVN4RG9zUHFCbDRydl85dXl4WmpPRnVEdmpiVVNkQnZxNWpTeUdNX09MUVlj?oc=5",
+      "source_name": "Oracle AI & Fusion News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "AI in finance—guidance from DHL Supply Chain Oracle Blogs",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
+    },
+    {
+      "item_id": "d98368e034f9a382",
+      "ecosystem_id": "syspro",
+      "ecosystem_name": "SYSPRO",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 38,
+      "title": "[GitHub] TAsteroid/Antigravity-SysProxy (0★)",
+      "url": "https://github.com/TAsteroid/Antigravity-SysProxy",
+      "source_name": "GitHub SYSPRO Repos",
+      "published_at": "2026-12-18",
+      "summary": "Self-contained Windows proxy launcher and setup tool for Antigravity",
+      "matched_lessons": [],
+      "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "526cde531942c4fa",
@@ -3311,6 +4140,21 @@
       "recommended_action": "Convert into hands-on lab/case study for Sage First Champion"
     },
     {
+      "item_id": "5a3ebcf5f9a5d1ae",
+      "ecosystem_id": "oracle",
+      "ecosystem_name": "Oracle",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Medium",
+      "impact_score": 36,
+      "title": "[GitHub] oracle-samples/oracle-aidp-samples (66★)",
+      "url": "https://github.com/oracle-samples/oracle-aidp-samples",
+      "source_name": "GitHub Oracle Agentic Repos",
+      "published_at": "2026-12-19",
+      "summary": "Oracle AI Data Platform Workbench Samples",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
+    },
+    {
       "item_id": "1895632460cf05fe",
       "ecosystem_id": "netsuite",
       "ecosystem_name": "NetSuite",
@@ -3326,21 +4170,6 @@
       "recommended_action": "Convert into hands-on lab/case study for NetSuite First Champion"
     },
     {
-      "item_id": "5a3ebcf5f9a5d1ae",
-      "ecosystem_id": "oracle",
-      "ecosystem_name": "Oracle",
-      "category": "NEW_CLIENT_CASE",
-      "impact": "Medium",
-      "impact_score": 36,
-      "title": "[GitHub] oracle-samples/oracle-aidp-samples (66★)",
-      "url": "https://github.com/oracle-samples/oracle-aidp-samples",
-      "source_name": "GitHub Oracle Agentic Repos",
-      "published_at": "2026-12-13",
-      "summary": "Oracle AI Data Platform Workbench Samples",
-      "matched_lessons": [],
-      "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
-    },
-    {
       "item_id": "627dae1fe0e82891",
       "ecosystem_id": "oracle",
       "ecosystem_name": "Oracle",
@@ -3354,6 +4183,81 @@
       "summary": "Code Examples for Oracle AI Database",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for Oracle First Champion"
+    },
+    {
+      "item_id": "0b6cfdcd08abf428",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 35,
+      "title": "Google launches Gemini Helium AI model that can cut coding costs - CNBC",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFA3WklGRE1VQUFuRFMxLS12WW93MUFVTGZjaFlkOENiRVlQZFNqQW9NbjV6Tm9QTlNWc3RwcU1idnI4Vkt5eDZKSmtic0hmcHUzWElvRkRvcmhUN0VXWjZRSXE4NDlHekhrVW9QRUp3WTlMRFN20gF6QVVfeXFMTjlUUjFKb1h5dkFsLXZxZC15X1hlYjR1SGVldFJEeHZrTDk4aVgwa1JEZmZzMkhyUG1ISTNicDVKX1c5MmxIdjhxWnZGNDN1RTdURFA2azkzRWZ5RW5pUkpIWm1rMXJ2VW5YTjN2S25XTEF3R0h5cDU0MVE?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Google launches Gemini Helium AI model that can cut coding costs CNBC",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "0049f8d3b8c6e8c2",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 35,
+      "title": "uv vs pip: Claimed 8-10x Faster, Both Free - shattered.io",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOd2VlTXdzSXhDVk8zRHgtenVNZEJ0amdGOHBiTjg5dDZJS1JIeWJrN0YxSnhPRzR6S2FEc3VOdFpYdVpNdVNwNFFoVDNxbmJTNkVtZkx3VkZUdzhDMFZ4b3IxOW5MNFVpQnk3TjJJZmEyMmtia0pPaGVzcVo5dkRURzBRc0owQQ?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "uv vs pip: Claimed 8-10x Faster, Both Free shattered.io",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "015f2220c7fe572c",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 35,
+      "title": "To Be a Good, Wise, Virtuous Agent - Los Angeles Review of Books",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPUjJuQzNkMW1ianZ6cThWN0dYWlVLQzlEajhmOUFWTE13TE91SG1RcjJVSEV1UEcycVpxLUk4elNaNFBCc1dWQ3dQNjl2cWNMNWdsekpfNGwwNnlBMHV3Q3dXeTQzUEpzTmZIV1FsNm1hZUZmR0VTWFJyN3ZhTTNLM3pwR3RMeGt6RENjX1p4VUZJdTREak9XQU1saEhxd0dfQUJfM0NyYkdWaElnWEdF?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "To Be a Good, Wise, Virtuous Agent Los Angeles Review of Books",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "6469ff1d99a045a9",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 35,
+      "title": "OpenAI's Skydive feels like the future - Platformer",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBtNHUzM0ZHUHlack9XcUliYnFQMWxqQUk2c1FrUHh1U3NDYzF2bkxGcWhjT0w2M2pqcWNYX3ItblhfLTVwdlFJT3Jua3ptNnJlTTI3OXBKMzRTTG54eVVLbVlLdHYwMllqdDRsM1NoNXBxV0dN?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "OpenAI's Skydive feels like the future Platformer",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "c2b4cc5b5ba69e3a",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 35,
+      "title": "Google’s answer to Meta Muse and OpenAI Dots is here – and it’s free - ZDNET",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQM1VSQVFhb3hZVkJ4ZjRQWmY0T1BEOGhWeHBwaXBQc0lKdm1IQzQxb0dMVWVZVzVabVJDQTdyNi1pTkY3QkkwVGV4d29RR3Nzd0ZwTS1KTTBOWnh0LUxwd2NLVkgyOWF4OGl0R290R1NmSElKX096UmV6TS1LYkZPWXdMZVFnU3o2VDg5QnpJNUtJQQ?oc=5",
+      "source_name": "AI Engineering & MCP News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "Google’s answer to Meta Muse and OpenAI Dots is here – and it’s free ZDNET",
+      "matched_lessons": [],
+      "recommended_action": "Add to AI Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "a64152574d6a1693",
@@ -3401,6 +4305,21 @@
       "recommended_action": "Add to Sage curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "635e4a619f8ae185",
+      "ecosystem_id": "acumatica",
+      "ecosystem_name": "Acumatica",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "[GitHub] Acumatica/CoreCompatibilyzer (2★)",
+      "url": "https://github.com/Acumatica/CoreCompatibilyzer",
+      "source_name": "GitHub Acumatica Repos",
+      "published_at": "2026-12-19",
+      "summary": "CoreCompatibilyzer is the static code analyzer developed by Acumatica to check .Net Framework code for the compatibility with modern .Net runtimes",
+      "matched_lessons": [],
+      "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "54be2a15745185ac",
       "ecosystem_id": "acumatica",
       "ecosystem_name": "Acumatica",
@@ -3410,10 +4329,40 @@
       "title": "[GitHub] milan-randjelovic-acumatica/AcuTools (1★)",
       "url": "https://github.com/milan-randjelovic-acumatica/AcuTools",
       "source_name": "GitHub Acumatica Repos",
-      "published_at": "2026-12-17",
+      "published_at": "2026-12-18",
       "summary": "Utility tool for cleaning Acumatica developers.",
       "matched_lessons": [],
       "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "903bf262b3ad0c63",
+      "ecosystem_id": "acumatica",
+      "ecosystem_name": "Acumatica",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "[GitHub] jparks-marshall-stevens/acumatica-sharepoint-project-creation (0★)",
+      "url": "https://github.com/jparks-marshall-stevens/acumatica-sharepoint-project-creation",
+      "source_name": "GitHub Acumatica Repos",
+      "published_at": "2026-12-18",
+      "summary": "No description provided.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "ea3ae2f47993495b",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "Agent-to-Agent Authorization: Lessons From 2026 Incidents - Security Boulevard",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNRFl0SU5TYVZzQjZXZVc4dDVEb3Z4RHVubHFONFduZTU3Q1JzQjMyMTNnVGVXb3R6WVcyVkJGMmg0VVFVNFlHUTdWdmVJUVg5SkxmblNid2RFWHIwY0ZKMWI5T3R3aWY2RUJmT1A5OEpKckw5ajNDMkMzR0ZXbVNtSDFuV3E5MVVvQVVvZ3AwTHBIWklWb3hxZWpTbw?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Agent-to-Agent Authorization: Lessons From 2026 Incidents Security Boulevard",
+      "matched_lessons": [],
+      "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "bc8d961ba2fdd0d9",
@@ -3446,6 +4395,51 @@
       "recommended_action": "Add to Low-Code & Voice AI curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "e50d174a6ce0de2e",
+      "ecosystem_id": "acumatica",
+      "ecosystem_name": "Acumatica",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "[GitHub] oleg-bolshakov-acumatica/acumatica-web (0★)",
+      "url": "https://github.com/oleg-bolshakov-acumatica/acumatica-web",
+      "source_name": "GitHub Acumatica Repos",
+      "published_at": "2026-12-17",
+      "summary": "No description provided.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "2eb4f95c693b85e2",
+      "ecosystem_id": "servicenow",
+      "ecosystem_name": "ServiceNow",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "How Napster's AI Concierge Turned F1 Ticket Browsers Into Buyers - CX Today",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPaEp2VDQ0RnVtLXR5cjdEMEhjQzJEdnNjZ1NHTFlQRG0zMlNkaE9yVFUtTUI3bm1QeVg3Si1vWHBWam5FenoxUUgtZ1YyNUJsZXJoY1NOWkt4WkotYXFVOXBHQUlkTUY0OU54eTJ4SmVYYWlNRDBUWlFWdVFSMFBncDBob0FxdG9vTmtr?oc=5",
+      "source_name": "ServiceNow Now Assist & AI News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "How Napster's AI Concierge Turned F1 Ticket Browsers Into Buyers CX Today",
+      "matched_lessons": [],
+      "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "3b065f43d19975f3",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Medium",
+      "impact_score": 33,
+      "title": "7 best AI product photography tools for ecommerce in 2026 - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPQXhhM2tMRVJmWmNMbVVBMUZOejIyX216QUtHOVVmVFU0RGE0QnVuRUF0enhlR0FLT3lZNFpCajJVU3BMeDN6UDgtVk9jcVBfaUJRc3FlUzl4dG8wTHhaMC1nZlIwT3UwUk03Rk9qWmNTVUtzSnJjbmpaMVhBWnVzcS13cy0?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "7 best AI product photography tools for ecommerce in 2026 Hostinger",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "dad6961c95d69dc9",
       "ecosystem_id": "acumatica",
       "ecosystem_name": "Acumatica",
@@ -3476,19 +4470,19 @@
       "recommended_action": "Add to Low-Code & Voice AI curriculum backlog & draft Lesson Requirement Doc"
     },
     {
-      "item_id": "e50d174a6ce0de2e",
-      "ecosystem_id": "acumatica",
-      "ecosystem_name": "Acumatica",
+      "item_id": "9aef9e55dfacfbc1",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
       "category": "NEW_AGENTIC_FEATURE",
       "impact": "Medium",
       "impact_score": 33,
-      "title": "[GitHub] oleg-bolshakov-acumatica/acumatica-web (0★)",
-      "url": "https://github.com/oleg-bolshakov-acumatica/acumatica-web",
-      "source_name": "GitHub Acumatica Repos",
-      "published_at": "2026-12-15",
-      "summary": "No description provided.",
+      "title": "25 best AI business ideas to start in 2026 - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9DWWhOV010azNKM3FaLXNOenRDa2NXN2hqeVowdWpEWlFydVdMSjFxZEZKWWFOUGxhMi1tdDh5aDRSd2h3TnItYXFGN3FpVUJNMUh6TjZDdkJSd3c0Y0N4cDZVbzhycl9Z?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-16",
+      "summary": "25 best AI business ideas to start in 2026 Hostinger",
       "matched_lessons": [],
-      "recommended_action": "Add to Acumatica curriculum backlog & draft Lesson Requirement Doc"
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "e217c0f5141b93e2",
@@ -3617,13 +4611,60 @@
       "category": "NEW_CLIENT_CASE",
       "impact": "Medium",
       "impact_score": 32,
-      "title": "[GitHub] vinomv705-max/sage-intacct-utility (149★)",
+      "title": "[GitHub] vinomv705-max/sage-intacct-utility (223★)",
       "url": "https://github.com/vinomv705-max/sage-intacct-utility",
       "source_name": "GitHub Sage AI/ERP Repos",
-      "published_at": "2026-12-10",
+      "published_at": "2026-12-15",
       "summary": "Sage Intacct Utility automates invoice approvals and payments with real-time dashboards.",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for Sage First Champion"
+    },
+    {
+      "item_id": "61fa0753f13af96c",
+      "ecosystem_id": "netsuite",
+      "ecosystem_name": "NetSuite",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Low",
+      "impact_score": 30,
+      "title": "[GitHub] linuxathlon/LArayTech-Netsuite-Tools (0★)",
+      "url": "https://github.com/linuxathlon/LArayTech-Netsuite-Tools",
+      "source_name": "GitHub NetSuite AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Chrome extension for NetSuite: build and run SuiteQL queries visually, with a side-panel builder and an Access-style Query Designer. Runs in your logged-in session, so no OAuth or tokens.",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for NetSuite First Champion"
+    },
+    {
+      "item_id": "7a89d91f10f1f402",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 30,
+      "title": "[GitHub] AndresHG/HyperMe (1★)",
+      "url": "https://github.com/AndresHG/HyperMe",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "The open-source voice copilot for your workday. Starts with dictation; light, on your own keys.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "8c42d7bcf80248d6",
+      "ecosystem_id": "syspro",
+      "ecosystem_name": "SYSPRO",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 30,
+      "title": "[GitHub] hamza-nahhas/sysprog-project2 (0★)",
+      "url": "https://github.com/hamza-nahhas/sysprog-project2",
+      "source_name": "GitHub SYSPRO Repos",
+      "published_at": "2026-12-18",
+      "summary": "Mini-shell and file system analysis tool in C (System Programming Term Project 2)",
+      "matched_lessons": [
+        "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 4: Working Directory Grounding, File Attachments (+), Pricing Out-of-Position Analysis & Steps Auditing"
+      ],
+      "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "9271953dc186adee",
@@ -3641,21 +4682,6 @@
         "SAP_Joule_Work_Course_Tracker.xlsx: Lesson 4: Working Directory Grounding, File Attachments (+), Pricing Out-of-Position Analysis & Steps Auditing"
       ],
       "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
-    },
-    {
-      "item_id": "61fa0753f13af96c",
-      "ecosystem_id": "netsuite",
-      "ecosystem_name": "NetSuite",
-      "category": "NEW_CLIENT_CASE",
-      "impact": "Low",
-      "impact_score": 30,
-      "title": "[GitHub] linuxathlon/LArayTech-Netsuite-Tools (0★)",
-      "url": "https://github.com/linuxathlon/LArayTech-Netsuite-Tools",
-      "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-15",
-      "summary": "Chrome extension for NetSuite: build and run SuiteQL queries visually, with a side-panel builder and an Access-style Query Designer. Runs in your logged-in session, so no OAuth or tokens.",
-      "matched_lessons": [],
-      "recommended_action": "Convert into hands-on lab/case study for NetSuite First Champion"
     },
     {
       "item_id": "01cb8d812d0b539a",
@@ -3718,6 +4744,141 @@
       "recommended_action": "Add to Oracle curriculum backlog & draft Lesson Requirement Doc"
     },
     {
+      "item_id": "0ccbee7505742553",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Should you worry about post-quantum encryption? A security expert explains - Hostinger",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFA0RzN3MzNXcUo3b1hrcmpkLVRHYWlpXzgwdXNRWGNkejdSUkN3b2FDQ2pjcHhvOFRNeGpVMTZUYnJURTRCNkpUWndLMndJZENZd2hXQi1wVV9jdVNEMlNvWUNreFFISXY0S2dJWGg2WGU0Zkk?oc=5",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Should you worry about post-quantum encryption? A security expert explains Hostinger",
+      "matched_lessons": [],
+      "recommended_action": "Add to Low-Code curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "32dfd33b9f68c6e7",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Perceptron NuXS: MoE Skips Experts, 46.3% Faster Claim - explainx.ai",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNTHF6OVBoaUZkUXplbzA5azBlcmVScTEtdzF3N0prUlBHbUFYeFMxSEd3N0lYS1plTWx3R25GZzhtMHVPR0xpbnRwdGlNc1YzWFl2VnN3Xy1Na2VsSlk2aGdKV1RNU01sYktWeUVMSFJVREhkelBwQ0h5MDl3MWRQMFdSc2trSEVQYk9MaTRUUVlEV1k4dXc0NENjNk9wdTgyX0h6MmF5T2FXTjRyc3FtMDlDZUdXTjJmYnR0YS1oaWk?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Perceptron NuXS: MoE Skips Experts, 46.3% Faster Claim explainx.ai",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "3629ab1a167b024a",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Cursor vs Copilot Poll App: 12 Steps, 80 Min - shattered.io",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPWXZZNWs4SUNaVnVTNEg0LXlpamdnYmF1SDNfT2tUY0QtaG8zMDFRN2wtQXAxX0RBWkJtM0J1anpaZGdKaGNuUDhHQVhVY2tFWVFKaHZUWGNDUjhhdUIzMUF0bVd4NGlRRDNvOXVZMk4yeGFDandkWFBUdGUzOEUtRFdYVVYtX1ZYcldSRXZmdEt5dw?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Cursor vs Copilot Poll App: 12 Steps, 80 Min shattered.io",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "be7cbd2ac86c9060",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Multi-cluster is where you start, not where you end up - Together AI",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9udlk2S0t4TWZsdVN3T3ZodHFQN3VyQjNDSmVvYmo2eFR2QldfeUg2NFNtVXdzNTRRcTNncHlkU1l0VGpJZ2Faa0xYOXJlTHVfWDN5dDRiMUZObzVWNDNfd1NfRTA?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "Multi-cluster is where you start, not where you end up Together AI",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "baec97db56d77fc7",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Mistral 5. Nano and Flash - Mistral AI",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1YWDhqNkZNZzBMMUJmMWNER25Ma2lZXzVnUzB1TnpIV0FZNENwNjNHdEJPYUQzcDRWS3RxRXdfWHZHVktLcjI1THZ3?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "Mistral 5. Nano and Flash Mistral AI",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "ed89b105f43ea518",
+      "ecosystem_id": "full_stack_foundation",
+      "ecosystem_name": "Full Stack Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "\"Disgust\": Republicans rage over Trump's Epstein act veto - Axios",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNYW5SRnNid3F4VW9yWl9PNWFhaUVDN2UyWU5qZXdOVzhCc3NwaTJOM2xIcWpXY2g3TzFJMHFVWWc3TmdxS3dkazhod1M0S1NGNnN0Q04zS2FjUl8tazB1bmUzalNaOFgyLWNDMHVNaDNnd25TVXhaaTNBVm5ISzAtRlB5YjdwQQ?oc=5",
+      "source_name": "Full Stack & Supabase News (7d)",
+      "published_at": "2026-12-17",
+      "summary": "\"Disgust\": Republicans rage over Trump's Epstein act veto Axios",
+      "matched_lessons": [],
+      "recommended_action": "Add to Full Stack Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "5bb2656d0bdf7c37",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "Simon Willison's AI Setup and the Future of Programming Languages - YouTube",
+      "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE84c0xtWlY1SXN1emNHYkxlVDZGYXoyZ2YwYV84QnFIai1KQW54MU5oQlhFa1VpUXBybXgyM1U1N2RFZw?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "Simon Willison's AI Setup and the Future of Programming Languages YouTube",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "7af18043f883b439",
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "A 13-Year-Old Turned His Science Fair Project Into a Space Race Between 20 AI Models - RuntimeWire",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxONm1GTi1TaGVHVjRzMWQtZUJKa0NNamdBem93b1ZDN1Z0dFVMNWpMWWFLTDJ1clhGMUtlbEhSMkZWbE9pQVRfa2VEUWIwX20xV1V4VnBmM2EzOUlwRWN4c1JwNlVuWnFBa1Z2R1hjOWJTb29ENHBLcjlSZ0psOFdnTS1DMzJWQ2RpM0RKb0tTemhvcXItcmZsVjdhZWZnN3BMMGJzQkM4dkZueFRNaFhvUQ?oc=5",
+      "source_name": "Python & FastAPI News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "A 13-Year-Old Turned His Science Fair Project Into a Space Race Between 20 AI Models RuntimeWire",
+      "matched_lessons": [],
+      "recommended_action": "Add to Python Foundation curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "dfe74e1a94c26b0b",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "GPU.ai Surpasses $1 Million Annualized Revenue Run Rate in 6 Months - El Paso Times",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNSjR6OGEzcXpHcDE0RVJPbmRsNUF1dEllRzRsV0tEeUxhRk90X1psU2Y3OTRUMlREbndSNGs4QXlnb2M0eTJNQV92Y3FvX1dDSVFMaU5IcVlnSDdSY1BsVk5naXpuNy1naXQ2Wnk5Q0FUQk9XbF9wbG1iSzVpM1FKVng2UkY4SGF5ZTdWcFpQa25pT3RyajBoencwakJsRE9QazJ4R0FvejVPdzlNRnU3X3k3ZEt0WUhNb0lWbHlZaw?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-15",
+      "summary": "GPU.ai Surpasses $1 Million Annualized Revenue Run Rate in 6 Months El Paso Times",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
       "item_id": "1626d861d0553b9e",
       "ecosystem_id": "salesforce",
       "ecosystem_name": "Salesforce",
@@ -3761,6 +4922,21 @@
       "summary": "Why Cheap AI Is Often Expensive, and What Leaders Should Do About It CX Today",
       "matched_lessons": [],
       "recommended_action": "Add to ServiceNow curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "4b7e5ad038779a61",
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 27,
+      "title": "DeepSeek V4.1-Flash-1214 arrives as open weights under MIT License with autonomous desktop control - VentureBeat",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQS0hNYnpWQTgtX1NWWktYY2dzd1NvTEU0aGIwMWJkS1NTV2Y1QklmQkt2XzdrZHFjelVYOWFQajNzLUN6cmxvRTlTd3V3Z3RFc2NRaEdmeXJqQWQzVDlvNmZUbU8xanF0cjVBMHRHM2tpMnZGcl9ueF9KVWZKdlkwOENWQVd2TE5NTGIyS2piV0N3M29KeDFEQmJWTVlqcHFYQlJ0a1lLekltOEJpd2R5X09pTG43alA4cGo5YWxKanl5MXJvT0tqcURxUmhmdw?oc=5",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "published_at": "2026-12-14",
+      "summary": "DeepSeek V4.1-Flash-1214 arrives as open weights under MIT License with autonomous desktop control VentureBeat",
+      "matched_lessons": [],
+      "recommended_action": "Add to ML Engineering curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "2bdec1db6b7acd56",
@@ -3821,6 +4997,21 @@
       "summary": "Available on SAP Store, Redwood Software's RunMyJobs orchestrates the background processes that large, complex SAP environments depend on.",
       "matched_lessons": [],
       "recommended_action": "Add to SAP curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "15eaa46e6ecbdeed",
+      "ecosystem_id": "oracle",
+      "ecosystem_name": "Oracle",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 26,
+      "title": "AI in HR—5 lessons on adoption from Spectrum - Oracle Blogs",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOSWwtMzN1UE15NlZmYURDRV95c05OS2dWQ2ZHaDE3V3Bwd1BjNGxNNWU0TGQtWFUyaWExa0phemc0T1I1RUZkN2VWZDBHYXg3Y0tyakhUT2luX0lEMktWbEc4QWNPRXpmR2JZUWZaTkxyMm0tX1cyNVJBTUVBcDIwZmxFY2JZNEdSWmZF?oc=5",
+      "source_name": "Oracle AI & Fusion News (7d)",
+      "published_at": "2026-12-18",
+      "summary": "AI in HR—5 lessons on adoption from Spectrum Oracle Blogs",
+      "matched_lessons": [],
+      "recommended_action": "Add to Oracle curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "e8a74f35b797d64b",
@@ -3967,7 +5158,7 @@
       "title": "[GitHub] 2026SuperSyp/2026_sysprog (0★)",
       "url": "https://github.com/2026SuperSyp/2026_sysprog",
       "source_name": "GitHub SYSPRO Repos",
-      "published_at": "2026-12-17",
+      "published_at": "2026-12-19",
       "summary": "No description provided.",
       "matched_lessons": [],
       "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
@@ -3982,10 +5173,85 @@
       "title": "[GitHub] rafarodrix/syspro-sales-web (0★)",
       "url": "https://github.com/rafarodrix/syspro-sales-web",
       "source_name": "GitHub SYSPRO Repos",
-      "published_at": "2026-12-17",
+      "published_at": "2026-12-19",
       "summary": "syspro-sales-web",
       "matched_lessons": [],
       "recommended_action": "Convert into hands-on lab/case study for SYSPRO First Champion"
+    },
+    {
+      "item_id": "12d01b2d64d82b32",
+      "ecosystem_id": "netsuite",
+      "ecosystem_name": "NetSuite",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 24,
+      "title": "[GitHub] cateladino/tablero-plantillas-oracle (0★)",
+      "url": "https://github.com/cateladino/tablero-plantillas-oracle",
+      "source_name": "GitHub NetSuite AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Tablero de seguimiento de plantillas de migracion a Oracle NetSuite - Grupo Estevez",
+      "matched_lessons": [],
+      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "1d942035f10b04a0",
+      "ecosystem_id": "netsuite",
+      "ecosystem_name": "NetSuite",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 24,
+      "title": "[GitHub] RaccoDeck/raccodeck (1★)",
+      "url": "https://github.com/RaccoDeck/raccodeck",
+      "source_name": "GitHub NetSuite AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "RaccoDeck beta, a modular productivity toolbox for NetSuite.",
+      "matched_lessons": [],
+      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "df202611d93ebf8d",
+      "ecosystem_id": "netsuite",
+      "ecosystem_name": "NetSuite",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 24,
+      "title": "[GitHub] rilozano2/nonprofit-recon (0★)",
+      "url": "https://github.com/rilozano2/nonprofit-recon",
+      "source_name": "GitHub NetSuite AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "NetSuite to Adaptive Planning reconciliation for an international nonprofit: SQL checks, grants subledger, Excel tie-out workbook, Power BI report and CFO memo",
+      "matched_lessons": [],
+      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "3b82ad9fce791a21",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 24,
+      "title": "[GitHub] kentlee406/2026wd-WorkDay (0★)",
+      "url": "https://github.com/kentlee406/2026wd-WorkDay",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "No description provided.",
+      "matched_lessons": [],
+      "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "85fdd42b73c48b49",
+      "ecosystem_id": "workday",
+      "ecosystem_name": "Workday",
+      "category": "NEW_CLIENT_CASE",
+      "impact": "Low",
+      "impact_score": 24,
+      "title": "[GitHub] LewisSwan24/resume-autofill (0★)",
+      "url": "https://github.com/LewisSwan24/resume-autofill",
+      "source_name": "GitHub Workday AI/MCP Repos",
+      "published_at": "2026-12-19",
+      "summary": "Fills job applications from your own resume, and leaves a box to you when it isn't sure. Chrome extension and Android app for Moka, Feishu, Workday, Greenhouse and more. Your resume stays on your device. · 网申简历一键填写，拿不准的格子留给你，简历只存在你自己的设备上。",
+      "matched_lessons": [],
+      "recommended_action": "Convert into hands-on lab/case study for Workday First Champion"
     },
     {
       "item_id": "c8f3049615ca000b",
@@ -4003,21 +5269,6 @@
       "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
     },
     {
-      "item_id": "12d01b2d64d82b32",
-      "ecosystem_id": "netsuite",
-      "ecosystem_name": "NetSuite",
-      "category": "NEW_AGENTIC_FEATURE",
-      "impact": "Low",
-      "impact_score": 24,
-      "title": "[GitHub] cateladino/tablero-plantillas-oracle (0★)",
-      "url": "https://github.com/cateladino/tablero-plantillas-oracle",
-      "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-17",
-      "summary": "Tablero de seguimiento de plantillas de migracion a Oracle NetSuite - Grupo Estevez",
-      "matched_lessons": [],
-      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
-    },
-    {
       "item_id": "60e6d0d6d74a5ea7",
       "ecosystem_id": "workday",
       "ecosystem_name": "Workday",
@@ -4031,21 +5282,6 @@
       "summary": "This is a security monitoring dashboard that connects to Workday data sources to show activity and support alerts. It turns security data into real-time information for monitoring and alerts.",
       "matched_lessons": [],
       "recommended_action": "Add to Workday curriculum backlog & draft Lesson Requirement Doc"
-    },
-    {
-      "item_id": "1d942035f10b04a0",
-      "ecosystem_id": "netsuite",
-      "ecosystem_name": "NetSuite",
-      "category": "NEW_AGENTIC_FEATURE",
-      "impact": "Low",
-      "impact_score": 24,
-      "title": "[GitHub] RaccoDeck/raccodeck (1★)",
-      "url": "https://github.com/RaccoDeck/raccodeck",
-      "source_name": "GitHub NetSuite AI/MCP Repos",
-      "published_at": "2026-12-15",
-      "summary": "RaccoDeck beta, a modular productivity toolbox for NetSuite.",
-      "matched_lessons": [],
-      "recommended_action": "Add to NetSuite curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "e38fefffd896e245",
@@ -4121,6 +5357,36 @@
       "summary": "Will Oracle's AI Infrastructure Momentum Drive Results in Q2? Nasdaq",
       "matched_lessons": [],
       "recommended_action": "Add to Oracle curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "c0dea15f0818340a",
+      "ecosystem_id": "syspro",
+      "ecosystem_name": "SYSPRO",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 18,
+      "title": "[GitHub] mohamed-ahmed223/sysprog-project (0★)",
+      "url": "https://github.com/mohamed-ahmed223/sysprog-project",
+      "source_name": "GitHub SYSPRO Repos",
+      "published_at": "2026-12-18",
+      "summary": "No description provided.",
+      "matched_lessons": [],
+      "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
+    },
+    {
+      "item_id": "f6870251b0a2cc4e",
+      "ecosystem_id": "syspro",
+      "ecosystem_name": "SYSPRO",
+      "category": "NEW_AGENTIC_FEATURE",
+      "impact": "Low",
+      "impact_score": 18,
+      "title": "[GitHub] nikitapodkolzin3745/ose-syspro-course (0★)",
+      "url": "https://github.com/nikitapodkolzin3745/ose-syspro-course",
+      "source_name": "GitHub SYSPRO Repos",
+      "published_at": "2026-12-18",
+      "summary": "No description provided.",
+      "matched_lessons": [],
+      "recommended_action": "Add to SYSPRO curriculum backlog & draft Lesson Requirement Doc"
     },
     {
       "item_id": "428dee6f64e860fe",
@@ -4485,9 +5751,9 @@
       "source_name": "Sage Advice Blog",
       "source_type": "rss",
       "url": "https://www.sage.com/en-us/blog/feed/",
-      "ok": true,
-      "items_fetched": 15,
-      "error": ""
+      "ok": false,
+      "items_fetched": 0,
+      "error": "403 Client Error: Forbidden for url: https://www.sage.com/en-us/blog/feed/"
     },
     {
       "ecosystem_id": "sage",
@@ -4610,9 +5876,89 @@
       "error": ""
     },
     {
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
-      "source_name": "Foundation AI & MCP News (7d)",
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "source_name": "Low-Code & n8n AI News (7d)",
+      "source_type": "rss",
+      "url": "https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22Copilot+Studio%22)+when:7d&hl=en-US&gl=US&ceid=US:en",
+      "ok": true,
+      "items_fetched": 15,
+      "error": ""
+    },
+    {
+      "ecosystem_id": "low_code",
+      "ecosystem_name": "Low-Code",
+      "source_name": "GitHub n8n & Low-Code Repos",
+      "source_type": "github_search",
+      "url": "https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8",
+      "ok": false,
+      "items_fetched": 0,
+      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8"
+    },
+    {
+      "ecosystem_id": "pro_code",
+      "ecosystem_name": "Pro-Code",
+      "source_name": "LangChain & Pro-Code Agent Blog",
+      "source_type": "rss",
+      "url": "https://blog.langchain.dev/rss/",
+      "ok": true,
+      "items_fetched": 0,
+      "error": ""
+    },
+    {
+      "ecosystem_id": "pro_code",
+      "ecosystem_name": "Pro-Code",
+      "source_name": "GitHub Pro-Code Agent Repos",
+      "source_type": "github_search",
+      "url": "https://api.github.com/search/repositories?q=langgraph+OR+crewai+OR+fastmcp+agent&sort=updated&order=desc&per_page=8",
+      "ok": false,
+      "items_fetched": 0,
+      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=langgraph+OR+crewai+OR+fastmcp+agent&sort=updated&order=desc&per_page=8"
+    },
+    {
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "source_name": "Python & FastAPI News (7d)",
+      "source_type": "rss",
+      "url": "https://news.google.com/rss/search?q=(Python+3.12+OR+FastAPI+OR+Pydantic+OR+uv)+release+when:7d&hl=en-US&gl=US&ceid=US:en",
+      "ok": true,
+      "items_fetched": 15,
+      "error": ""
+    },
+    {
+      "ecosystem_id": "python_foundation",
+      "ecosystem_name": "Python Foundation",
+      "source_name": "GitHub Python Foundation Repos",
+      "source_type": "github_search",
+      "url": "https://api.github.com/search/repositories?q=fastapi+pydantic+template+language:Python&sort=updated&order=desc&per_page=6",
+      "ok": false,
+      "items_fetched": 0,
+      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=fastapi+pydantic+template+language:Python&sort=updated&order=desc&per_page=6"
+    },
+    {
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "source_name": "ML Engineering & MLOps News (7d)",
+      "source_type": "rss",
+      "url": "https://news.google.com/rss/search?q=(MLOps+OR+PyTorch+OR+%22fine-tuning%22+OR+vLLM)+release+when:7d&hl=en-US&gl=US&ceid=US:en",
+      "ok": true,
+      "items_fetched": 15,
+      "error": ""
+    },
+    {
+      "ecosystem_id": "ml_engineering",
+      "ecosystem_name": "ML Engineering",
+      "source_name": "GitHub ML Engineering Repos",
+      "source_type": "github_search",
+      "url": "https://api.github.com/search/repositories?q=mlops+OR+fine-tuning+vllm+language:Python&sort=updated&order=desc&per_page=6",
+      "ok": false,
+      "items_fetched": 0,
+      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=mlops+OR+fine-tuning+vllm+language:Python&sort=updated&order=desc&per_page=6"
+    },
+    {
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
+      "source_name": "AI Engineering & MCP News (7d)",
       "source_type": "rss",
       "url": "https://news.google.com/rss/search?q=(Anthropic+Claude+OR+OpenAI+OR+Google+Gemini+OR+%22Model+Context+Protocol%22)+agent+when:7d&hl=en-US&gl=US&ceid=US:en",
       "ok": true,
@@ -4620,8 +5966,8 @@
       "error": ""
     },
     {
-      "ecosystem_id": "foundation_models_mcp",
-      "ecosystem_name": "Foundation Models & MCP",
+      "ecosystem_id": "ai_engineering",
+      "ecosystem_name": "AI Engineering",
       "source_name": "GitHub Official MCP Repos",
       "source_type": "github_search",
       "url": "https://api.github.com/search/repositories?q=org:modelcontextprotocol&sort=updated&order=desc&per_page=8",
@@ -4630,44 +5976,24 @@
       "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=org:modelcontextprotocol&sort=updated&order=desc&per_page=8"
     },
     {
-      "ecosystem_id": "lowcode_voice_ai",
-      "ecosystem_name": "Low-Code & Voice AI",
-      "source_name": "Low-Code & Voice AI News (7d)",
+      "ecosystem_id": "full_stack_foundation",
+      "ecosystem_name": "Full Stack Foundation",
+      "source_name": "Full Stack & Supabase News (7d)",
       "source_type": "rss",
-      "url": "https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22voice+AI+agent%22)+when:7d&hl=en-US&gl=US&ceid=US:en",
+      "url": "https://news.google.com/rss/search?q=(Next.js+OR+React+OR+TypeScript+OR+Supabase)+release+when:7d&hl=en-US&gl=US&ceid=US:en",
       "ok": true,
       "items_fetched": 15,
       "error": ""
     },
     {
-      "ecosystem_id": "lowcode_voice_ai",
-      "ecosystem_name": "Low-Code & Voice AI",
-      "source_name": "GitHub n8n & Low-Code AI Repos",
+      "ecosystem_id": "full_stack_foundation",
+      "ecosystem_name": "Full Stack Foundation",
+      "source_name": "GitHub Full Stack AI Starter Repos",
       "source_type": "github_search",
-      "url": "https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8",
+      "url": "https://api.github.com/search/repositories?q=nextjs+supabase+ai+starter&sort=updated&order=desc&per_page=6",
       "ok": false,
       "items_fetched": 0,
-      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8"
-    },
-    {
-      "ecosystem_id": "procode_agent_frameworks",
-      "ecosystem_name": "Pro-Code Agent Frameworks",
-      "source_name": "LangChain & Agentic Engineering Blog",
-      "source_type": "rss",
-      "url": "https://blog.langchain.dev/rss/",
-      "ok": true,
-      "items_fetched": 0,
-      "error": ""
-    },
-    {
-      "ecosystem_id": "procode_agent_frameworks",
-      "ecosystem_name": "Pro-Code Agent Frameworks",
-      "source_name": "GitHub Agent Frameworks (LangGraph/CrewAI)",
-      "source_type": "github_search",
-      "url": "https://api.github.com/search/repositories?q=langgraph+OR+crewai+agent+template&sort=updated&order=desc&per_page=8",
-      "ok": false,
-      "items_fetched": 0,
-      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=langgraph+OR+crewai+agent+template&sort=updated&order=desc&per_page=8"
+      "error": "403 Client Error: rate limit exceeded for url: https://api.github.com/search/repositories?q=nextjs+supabase+ai+starter&sort=updated&order=desc&per_page=6"
     }
   ]
 }

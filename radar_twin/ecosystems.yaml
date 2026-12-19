@@ -161,47 +161,92 @@ ecosystems:
         type: github_search
         url: https://api.github.com/search/repositories?q=workday+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6
 
-  - id: foundation_models_mcp
-    name: Foundation Models & MCP
+  - id: low_code
+    name: Low-Code
     priority: high
-    roadmap_stage: "Production (2026)"
-    default_champion: "Durgesh & Deepesh"
-    platforms: ["Claude", "OpenAI", "Gemini", "Model Context Protocol (MCP)"]
-    keywords: ["claude", "anthropic", "openai", "gemini", "mcp", "model context protocol", "fastmcp", "tool use", "agent", "reasoning", "multimodal"]
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "Deepesh (Low-Code)"
+    platforms: ["n8n", "Microsoft Copilot Studio", "Retell AI", "Power Automate"]
+    keywords: ["n8n", "retell", "copilot studio", "low-code", "no-code", "workflow", "automation", "voice agent", "webhook"]
     sources:
-      - name: Foundation AI & MCP News (7d)
+      - name: Low-Code & n8n AI News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22Copilot+Studio%22)+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub n8n & Low-Code Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
+
+  - id: pro_code
+    name: Pro-Code
+    priority: high
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "Durgesh (Pro-Code)"
+    platforms: ["LangGraph", "CrewAI", "AutoGen", "FastMCP", "Agent SDKs"]
+    keywords: ["langgraph", "crewai", "autogen", "fastmcp", "mcp", "sdk", "pro-code", "multi-agent", "agentic"]
+    sources:
+      - name: LangChain & Pro-Code Agent Blog
+        type: rss
+        url: https://blog.langchain.dev/rss/
+      - name: GitHub Pro-Code Agent Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=langgraph+OR+crewai+OR+fastmcp+agent&sort=updated&order=desc&per_page=8
+
+  - id: python_foundation
+    name: Python Foundation
+    priority: high
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "Durgesh (Pro-Code)"
+    platforms: ["Python 3.12+", "FastAPI", "Pydantic", "AsyncIO", "pytest"]
+    keywords: ["python", "fastapi", "pydantic", "asyncio", "pytest", "uv", "ruff", "typing", "api"]
+    sources:
+      - name: Python & FastAPI News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=(Python+3.12+OR+FastAPI+OR+Pydantic+OR+uv)+release+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub Python Foundation Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=fastapi+pydantic+template+language:Python&sort=updated&order=desc&per_page=6
+
+  - id: ml_engineering
+    name: ML Engineering
+    priority: high
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "ML Engineering Champion"
+    platforms: ["PyTorch", "scikit-learn", "MLflow", "Fine-Tuning", "vLLM"]
+    keywords: ["machine learning", "mlops", "pytorch", "fine-tuning", "mlflow", "vllm", "inference", "dataset", "training"]
+    sources:
+      - name: ML Engineering & MLOps News (7d)
+        type: rss
+        url: https://news.google.com/rss/search?q=(MLOps+OR+PyTorch+OR+%22fine-tuning%22+OR+vLLM)+release+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub ML Engineering Repos
+        type: github_search
+        url: https://api.github.com/search/repositories?q=mlops+OR+fine-tuning+vllm+language:Python&sort=updated&order=desc&per_page=6
+
+  - id: ai_engineering
+    name: AI Engineering
+    priority: high
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "Durgesh & Deepesh"
+    platforms: ["Claude", "OpenAI", "Gemini", "MCP", "RAG & Evals"]
+    keywords: ["claude", "anthropic", "openai", "gemini", "mcp", "model context protocol", "rag", "evals", "guardrails", "agent"]
+    sources:
+      - name: AI Engineering & MCP News (7d)
         type: rss
         url: https://news.google.com/rss/search?q=(Anthropic+Claude+OR+OpenAI+OR+Google+Gemini+OR+%22Model+Context+Protocol%22)+agent+when:7d&hl=en-US&gl=US&ceid=US:en
       - name: GitHub Official MCP Repos
         type: github_search
         url: https://api.github.com/search/repositories?q=org:modelcontextprotocol&sort=updated&order=desc&per_page=8
 
-  - id: lowcode_voice_ai
-    name: Low-Code & Voice AI
+  - id: full_stack_foundation
+    name: Full Stack Foundation
     priority: high
-    roadmap_stage: "Production (2026)"
-    default_champion: "Deepesh (Low-Code)"
-    platforms: ["n8n AI Agents", "Retell AI", "Dify", "Voice Agents"]
-    keywords: ["n8n", "retell", "voice agent", "low-code", "workflow", "dify", "automation", "ai agent", "webhook", "mcp"]
+    roadmap_stage: "Core Track (2026)"
+    default_champion: "Full Stack Champion"
+    platforms: ["React / Next.js", "TypeScript", "Node.js", "Supabase / Postgres", "Docker"]
+    keywords: ["next.js", "react", "typescript", "supabase", "postgres", "full stack", "docker", "tailwind", "api"]
     sources:
-      - name: Low-Code & Voice AI News (7d)
+      - name: Full Stack & Supabase News (7d)
         type: rss
-        url: https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22voice+AI+agent%22)+when:7d&hl=en-US&gl=US&ceid=US:en
-      - name: GitHub n8n & Low-Code AI Repos
+        url: https://news.google.com/rss/search?q=(Next.js+OR+React+OR+TypeScript+OR+Supabase)+release+when:7d&hl=en-US&gl=US&ceid=US:en
+      - name: GitHub Full Stack AI Starter Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
-
-  - id: procode_agent_frameworks
-    name: Pro-Code Agent Frameworks
-    priority: high
-    roadmap_stage: "Production (2026)"
-    default_champion: "Durgesh (Pro-Code)"
-    platforms: ["LangGraph", "CrewAI", "AutoGen", "PydanticAI", "RAG & Evals"]
-    keywords: ["langgraph", "langchain", "crewai", "autogen", "pydantic", "multi-agent", "rag", "evals", "python", "sdk"]
-    sources:
-      - name: LangChain & Agentic Engineering Blog
-        type: rss
-        url: https://blog.langchain.dev/rss/
-      - name: GitHub Agent Frameworks (LangGraph/CrewAI)
-        type: github_search
-        url: https://api.github.com/search/repositories?q=langgraph+OR+crewai+agent+template&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=nextjs+supabase+ai+starter&sort=updated&order=desc&per_page=6

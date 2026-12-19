@@ -550,7 +550,7 @@
     }
 
     function statusDot(status) {
-      if (status === 'Approved' || status === 'Healthy' || status === 'Production (2026)') return 'dot-green';
+      if (status === 'Approved' || status === 'Healthy' || status === 'Production (2026)' || status === 'Core Track (2026)') return 'dot-green';
       if (status === 'In Progress' || status === 'Augmenting (2026)') return 'dot-blue';
       if (status === 'Rejected' || status === 'Error' || status === 'High') return 'dot-red';
       if (status === 'Medium') return 'dot-amber';
@@ -614,7 +614,7 @@
       const ac = STATE.approval_counts || {};
       const approvedCourses = courses.filter(c => c.approval_status === 'Approved' || c.approval_status === 'In Progress').length;
       document.getElementById('kpis').innerHTML = `
-        <button type="button" class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP &amp; 3 Core AI Platforms</div></button>
+        <button type="button" class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP + 6 Core Tracks</div></button>
         <button type="button" class="kpi clickable" onclick="switchTab('lifecycle')"><div class="kpi-label">Research Hours Saved</div><div class="kpi-value">${brief.estimated_hours_saved || 0} hrs</div><div class="kpi-sub">Automated daily monitoring</div></button>
         <button type="button" class="kpi clickable" onclick="switchTab('courses')"><div class="kpi-label">Trending Courses</div><div class="kpi-value">${courses.length}</div><div class="kpi-sub">${approvedCourses} approved for build</div></button>
         <button type="button" class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending review</div></button>
