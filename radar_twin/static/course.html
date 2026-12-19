@@ -48,6 +48,10 @@
 
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
     header {
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: saturate(180%) blur(20px);
@@ -76,6 +80,7 @@
       border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
       background: var(--surface); color: var(--text); text-decoration: none;
       cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; white-space: nowrap;
+      touch-action: manipulation;
     }
     .btn:hover, a.btn:hover { background: var(--surface-subtle); border-color: #aeaeb2; }
     .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
@@ -87,7 +92,15 @@
       border-radius: var(--radius-sm);
     }
 
-    main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 48px; }
+    main { max-width: 1360px; margin: 0 auto; padding: 14px 24px 48px; }
+    .page-breadcrumb {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 11.5px; color: var(--text-muted); margin: 0 0 12px;
+    }
+    .page-breadcrumb a { color: var(--text-secondary); font-weight: 500; text-decoration: none; }
+    .page-breadcrumb a:hover { color: var(--blue); text-decoration: underline; }
+    .page-breadcrumb .sep { color: var(--border-strong); }
+    select.course-select { max-width: 260px; font-weight: 500; }
 
     .course-layout {
       display: grid;
@@ -119,8 +132,8 @@
     .dot-blue { background: var(--blue); }
     .dot-amber { background: var(--amber); }
 
-    h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
-    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    h1 { margin: 8px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+    h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 
     .meta-grid {
       display: grid;
@@ -145,8 +158,9 @@
       padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
       background: var(--surface-subtle);
     }
-    .evidence-item a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .evidence-item a { color: var(--blue); text-decoration: none; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
     .evidence-item a:hover { text-decoration: underline; }
+    .evidence-item .status-tag { flex-shrink: 0; }
 
     .checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     .checklist label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
@@ -169,12 +183,13 @@
   <header>
     <div class="brand">
       <a href="/?tab=courses" aria-label="Back to Tayana Academy Dashboard" style="display:flex;align-items:center;">
-        <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:30px;width:auto;display:block;" />
+        <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:32px;width:auto;display:block;" />
       </a>
-      <span class="sep" aria-hidden="true">/</span>
-      <p>8-Topic Course Specification</p>
     </div>
     <div class="actions">
+      <select id="courseSwitcher" class="course-select" aria-label="Switch course" onchange="if(this.value) window.location.href='/course?id='+encodeURIComponent(this.value)">
+        <option value="">Switch Course…</option>
+      </select>
       <a class="btn" href="/?tab=courses">← Back to Courses</a>
       <button type="button" class="btn" onclick="copyMd()">Copy Markdown</button>
       <button type="button" class="btn" onclick="downloadMd()">Download .md</button>
@@ -218,6 +233,12 @@
         COURSE = data.course;
         MARKDOWN = data.markdown;
         document.title = `${COURSE.proposed_title} — Tayana Academy`;
+        const sw = document.getElementById('courseSwitcher');
+        if (sw && Array.isArray(data.all_courses)) {
+          sw.innerHTML = data.all_courses.map(item =>
+            `<option value="${escapeHtml(item.course_id)}" ${item.course_id === COURSE.course_id ? 'selected' : ''}>${escapeHtml(item.proposed_title)}</option>`
+          ).join('');
+        }
         renderPage(data.run_date || '');
       } catch (err) {
         document.getElementById('content').innerHTML = `<div class="card">Unable to load course specification. <a href="/?tab=courses">Return to Trending Courses</a>.</div>`;
@@ -240,6 +261,13 @@
       ];
 
       document.getElementById('content').innerHTML = `
+        <nav class="page-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Tayana Academy</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/?tab=courses">Trending Courses</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>${escapeHtml(c.proposed_title)}</span>
+        </nav>
         <section class="card">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">

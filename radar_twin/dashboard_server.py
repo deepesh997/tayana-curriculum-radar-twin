@@ -576,7 +576,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": "Course not found"}, status=404)
                 return
             draft_path, md = _generate_course_draft_file(cid)
-            self._send_json({"course": course, "markdown": md, "draft_path": draft_path, "run_date": state.get("run_date")})
+            all_courses = [{"course_id": c["course_id"], "proposed_title": c["proposed_title"]} for c in state["trending_courses"]]
+            self._send_json({"course": course, "markdown": md, "draft_path": draft_path, "all_courses": all_courses, "run_date": state.get("run_date")})
         elif parsed.path == "/api/intel":
             from urllib.parse import parse_qs
             qs = parse_qs(parsed.query)

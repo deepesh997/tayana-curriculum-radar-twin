@@ -338,8 +338,7 @@
         <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabIntel" onclick="switchTab('intel')">Competitor Intel (<span id="countIntel">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
-        <button type="button" aria-pressed="false" id="tabSources" onclick="switchTab('sources')">Source Health (<span id="countSources">0</span>)</button>
-        <button type="button" aria-pressed="false" id="tabLogs" onclick="switchTab('logs')">Schedule &amp; Activity Log (<span id="countLogs">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabOps" onclick="switchTab('ops')">Ops &amp; Logs (<span id="countOps">0</span>)</button>
       </div>
       <div id="liveTaskBadge"></div>
     </div>
@@ -405,6 +404,28 @@
     </div>
 
     <div id="coursesView" style="display:none;">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="courseSearch" aria-label="Search trending courses" autocomplete="off" placeholder="Search course or track…" oninput="renderCourses()" style="width:210px" />
+          <select id="courseEcoFilter" aria-label="Filter courses by track" onchange="renderCourses()">
+            <option value="">All Tracks</option>
+          </select>
+          <select id="courseStatusFilter" aria-label="Filter courses by status" onchange="renderCourses()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <select id="courseQuadFilter" aria-label="Filter courses by opportunity" onchange="renderCourses()">
+            <option value="">All Opportunities</option>
+            <option value="Blue Ocean">Blue Ocean</option>
+            <option value="High Growth">High Growth</option>
+            <option value="Differentiate">Differentiate</option>
+            <option value="Crowded">Crowded</option>
+          </select>
+        </div>
+      </div>
       <div class="course-grid" id="courseGrid"></div>
     </div>
 
@@ -498,25 +519,7 @@
       <div class="highlights-grid" id="intelLiveFeed"></div>
     </div>
 
-    <div id="sourcesView" style="display:none;">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ecosystem</th>
-              <th>Source</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Items Fetched</th>
-              <th>URL / Error</th>
-            </tr>
-          </thead>
-          <tbody id="sourceRows"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="logsView" style="display:none;">
+    <div id="opsView" style="display:none;">
       <div class="section-heading">Scheduled Tasks (Automated &amp; Upcoming)</div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
@@ -531,6 +534,23 @@
             </tr>
           </thead>
           <tbody id="scheduleRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Source Health (Live Feeds &amp; GitHub API)</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ecosystem</th>
+              <th>Source</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Items Fetched</th>
+              <th>URL / Error</th>
+            </tr>
+          </thead>
+          <tbody id="sourceRows"></tbody>
         </table>
       </div>
 
@@ -626,11 +646,25 @@
       if (drill && STATE) openEcosystemDrilldown(drill);
     }
 
-    function toast(msg) {
+    let TOAST_TIMER = null;
+    function toast(msg, undoFn) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 2600);
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (typeof undoFn === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Undo';
+        btn.style.cssText = 'margin-left:10px;background:#fff;color:#1d1d1f;border:none;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;cursor:pointer;';
+        btn.onclick = () => { el.style.display = 'none'; undoFn(); };
+        el.appendChild(btn);
+      }
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      if (TOAST_TIMER) clearTimeout(TOAST_TIMER);
+      TOAST_TIMER = setTimeout(() => { el.style.display = 'none'; }, undoFn ? 5000 : 2600);
     }
 
     function statusDot(status) {
@@ -670,6 +704,13 @@
         renderAll();
       } catch (err) {
         document.getElementById('subtitle').textContent = 'Unable to reach Digital Twin server — check connection and refresh.';
+        document.getElementById('kpis').innerHTML = `
+          <div class="kpi" style="grid-column:1/-1;text-align:center;padding:20px;">
+            <div style="font-weight:600;margin-bottom:4px;">Unable to load Digital Twin state</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">The server may be waking up or restarting.</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadState()">Retry Connection</button>
+          </div>
+        `;
         toast('Failed to load state. Retry in a moment.');
       }
     }
@@ -687,8 +728,7 @@
       document.getElementById('countIntel').textContent = (ci.rows || []).length;
       document.getElementById('countLifecycle').textContent = (lm.new_count || 0) + (lm.retire_count || 0);
       document.getElementById('countDeltas').textContent = (STATE.deltas || []).length;
-      document.getElementById('countSources').textContent = `${STATE.sources_ok}/${STATE.sources_total}`;
-      document.getElementById('countLogs').textContent = logs.length;
+      document.getElementById('countOps').textContent = `${STATE.sources_ok}/${STATE.sources_total}`;
 
       const ct = STATE.current_task;
       if (ct) {
@@ -718,12 +758,21 @@
         ecoCounts[d.ecosystem_name] = (ecoCounts[d.ecosystem_name] || 0) + 1;
       }
       const ecoSel = document.getElementById('ecoFilter');
+      const courseEcoSel = document.getElementById('courseEcoFilter');
       let ecoHtml = `<option value="">All Tracks (${STATE.deltas.length})</option>`;
+      let courseEcoHtml = `<option value="">All Tracks (${courses.length})</option>`;
       for (const eco of STATE.ecosystems) {
         const cnt = ecoCounts[eco.name] || 0;
+        const cCnt = courses.filter(c => c.ecosystem === eco.name).length;
         ecoHtml += `<option value="${escapeHtml(eco.name)}" ${ACTIVE_ECO === eco.name ? 'selected' : ''}>${escapeHtml(eco.name)} (${cnt})</option>`;
+        courseEcoHtml += `<option value="${escapeHtml(eco.name)}">${escapeHtml(eco.name)} (${cCnt})</option>`;
       }
       ecoSel.innerHTML = ecoHtml;
+      if (courseEcoSel) {
+        const prev = courseEcoSel.value;
+        courseEcoSel.innerHTML = courseEcoHtml;
+        if (prev) courseEcoSel.value = prev;
+      }
 
       renderTable();
       renderSources();
@@ -733,9 +782,9 @@
     function renderExecutiveOverview() {
       const sc = STATE.ecosystem_scorecard || [];
       document.getElementById('scorecardRows').innerHTML = sc.map(row => `
-        <tr class="clickable" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')">
+        <tr>
           <td>
-            <button type="button" class="row-link" onclick="event.stopPropagation(); openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')">${escapeHtml(row.ecosystem)} →</button>
+            <a class="row-link" style="text-decoration:none;" href="/intel?track=${encodeURIComponent(row.ecosystem)}">${escapeHtml(row.ecosystem)} →</a>
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-flex;align-items:center;gap:4px;"><span class="dot ${statusDot(row.roadmap_stage)}"></span>${escapeHtml(row.roadmap_stage)}</div>
           </td>
           <td>${escapeHtml(row.champion)}</td>
@@ -818,10 +867,25 @@
     }
 
     function renderCourses() {
-      const courses = STATE.trending_courses || [];
+      const allCourses = STATE.trending_courses || [];
       const grid = document.getElementById('courseGrid');
-      if (!courses.length) {
+      const q = (document.getElementById('courseSearch')?.value || '').toLowerCase().trim();
+      const eco = document.getElementById('courseEcoFilter')?.value || '';
+      const st = document.getElementById('courseStatusFilter')?.value || '';
+      const quad = document.getElementById('courseQuadFilter')?.value || '';
+      const courses = allCourses.filter(c => {
+        if (eco && c.ecosystem !== eco) return false;
+        if (st && c.approval_status !== st) return false;
+        if (quad && c.opportunity_quadrant !== quad) return false;
+        if (q && !(`${c.proposed_title} ${c.ecosystem} ${c.why_trending}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!allCourses.length) {
         grid.innerHTML = `<div style="color:var(--text-secondary);">No trending courses synthesized yet. Click Refresh Scan.</div>`;
+        return;
+      }
+      if (!courses.length) {
+        grid.innerHTML = `<div class="course-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No courses match your current filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('courseSearch').value='';document.getElementById('courseEcoFilter').value='';document.getElementById('courseStatusFilter').value='';document.getElementById('courseQuadFilter').value='';renderCourses();">Clear filters</button></div></div>`;
         return;
       }
       grid.innerHTML = courses.map(c => {
@@ -890,10 +954,14 @@
     }
 
     async function updateCourse(courseId, status) {
+      const prev = (STATE.trending_courses || []).find(c => c.course_id === courseId)?.approval_status || 'Pending';
       const champion = document.getElementById(`champ-${courseId}`).value.trim();
       const lesson4_stage = document.getElementById(`l4-${courseId}`).value;
       const data = await postJson('/api/approve', { item_id: courseId, status, champion, lesson4_stage });
-      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+      if (data && data.ok) {
+        STATE = data.state; renderAll();
+        toast(`Saved: ${status}`, status === 'Rejected' ? () => updateCourse(courseId, prev) : null);
+      }
     }
 
     async function updateLesson4(courseId, lesson4_stage) {
@@ -1179,11 +1247,15 @@
     }
 
     async function updateItem(itemId, statusOverride) {
+      const prev = (STATE.deltas || []).find(d => d.item_id === itemId)?.approval_status || 'Pending';
       const status = statusOverride || document.getElementById(`status-${itemId}`).value;
       const champion = document.getElementById(`champ-${itemId}`).value.trim();
       const notes = document.getElementById(`note-${itemId}`).value.trim();
       const data = await postJson('/api/approve', { item_id: itemId, status, champion, notes });
-      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Saved: ${status}`); }
+      if (data && data.ok) {
+        STATE = data.state; renderAll();
+        toast(`Saved: ${status}`, status === 'Rejected' ? () => updateItem(itemId, prev) : null);
+      }
     }
 
     async function bulkAction(status) {
@@ -1228,18 +1300,18 @@
     }
 
     function switchTab(tab, skipSync) {
-      const valid = ['exec', 'lifecycle', 'courses', 'intel', 'deltas', 'sources', 'logs'];
-      ACTIVE_TAB = valid.includes(tab) ? tab : 'exec';
+      const normalized = (tab === 'sources' || tab === 'logs') ? 'ops' : tab;
+      const valid = ['exec', 'lifecycle', 'courses', 'intel', 'deltas', 'ops'];
+      ACTIVE_TAB = valid.includes(normalized) ? normalized : 'exec';
       document.getElementById('execView').style.display = ACTIVE_TAB === 'exec' ? 'block' : 'none';
       document.getElementById('lifecycleView').style.display = ACTIVE_TAB === 'lifecycle' ? 'block' : 'none';
       document.getElementById('coursesView').style.display = ACTIVE_TAB === 'courses' ? 'block' : 'none';
       document.getElementById('intelView').style.display = ACTIVE_TAB === 'intel' ? 'block' : 'none';
       document.getElementById('deltasView').style.display = ACTIVE_TAB === 'deltas' ? 'block' : 'none';
-      document.getElementById('sourcesView').style.display = ACTIVE_TAB === 'sources' ? 'block' : 'none';
-      document.getElementById('logsView').style.display = ACTIVE_TAB === 'logs' ? 'block' : 'none';
+      document.getElementById('opsView').style.display = ACTIVE_TAB === 'ops' ? 'block' : 'none';
       const tabMap = {
-        exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses', intel: 'tabIntel',
-        deltas: 'tabDeltas', sources: 'tabSources', logs: 'tabLogs'
+        exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses',
+        intel: 'tabIntel', deltas: 'tabDeltas', ops: 'tabOps'
       };
       for (const [key, id] of Object.entries(tabMap)) {
         const el = document.getElementById(id);
