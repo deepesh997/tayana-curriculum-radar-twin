@@ -207,9 +207,37 @@ def _default_scheduled_tasks() -> list[Dict[str, Any]]:
             "next_run": "2026-12-21 09:00 IST",
             "engine": "n8n + Curriculum Twin",
             "status": "Scheduled",
-            "description": "Audits Lesson 4 milestones across Deepesh, Durgesh, and ecosystem champions.",
+            "description": "Audits Topic 4 milestones across Deepesh, Durgesh, and ecosystem champions.",
+        },
+        {
+            "task_id": "sched-competitor-intel",
+            "task_name": "Competitor Intel & Opportunity Scoring",
+            "cadence": "Daily at 08:20 IST",
+            "next_run": "2026-12-20 08:20 IST",
+            "engine": "Python Market Intel",
+            "status": "Scheduled",
+            "description": "Refreshes competitor course launches, hiring demand scores, and pain reports.",
         },
     ]
+
+
+def _compute_next_ist_run(cadence: str, fallback: str = "") -> str:
+    import re
+    now_ist = datetime.now(IST)
+    m = re.search(r"(\d{1,2}):(\d{2})", cadence or "")
+    hh, mm = (int(m.group(1)), int(m.group(2))) if m else (8, 0)
+    if "monday" in (cadence or "").lower():
+        days_ahead = (0 - now_ist.weekday()) % 7
+        candidate = now_ist.replace(hour=hh, minute=mm, second=0, microsecond=0) + timedelta(days=days_ahead)
+        if candidate <= now_ist:
+            candidate += timedelta(days=7)
+        return candidate.strftime("%Y-%m-%d %H:%M IST")
+    if "daily" in (cadence or "").lower():
+        candidate = now_ist.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if candidate <= now_ist:
+            candidate += timedelta(days=1)
+        return candidate.strftime("%Y-%m-%d %H:%M IST")
+    return fallback or (now_ist + timedelta(days=1)).strftime("%Y-%m-%d %H:%M IST")
 
 
 def _load_scheduled_tasks() -> list[Dict[str, Any]]:
@@ -218,12 +246,19 @@ def _load_scheduled_tasks() -> list[Dict[str, Any]]:
         os.makedirs(STATE_DIR, exist_ok=True)
         with open(SCHEDULE_PATH, "w", encoding="utf-8") as f:
             json.dump(tasks, f, indent=2, ensure_ascii=False)
-        return tasks
-    try:
-        with open(SCHEDULE_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return _default_scheduled_tasks()
+    else:
+        try:
+            with open(SCHEDULE_PATH, "r", encoding="utf-8") as f:
+                tasks = json.load(f)
+        except Exception:
+            tasks = _default_scheduled_tasks()
+    existing_ids = {t.get("task_id") for t in tasks}
+    for d in _default_scheduled_tasks():
+        if d["task_id"] not in existing_ids:
+            tasks.append(d)
+    for t in tasks:
+        t["next_run"] = _compute_next_ist_run(t.get("cadence", ""), t.get("next_run", ""))
+    return tasks
 
 
 def _save_scheduled_tasks(tasks: list[Dict[str, Any]]) -> None:
@@ -722,7 +757,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     entry = approvals.get(cid, {})
                     if entry.get("status", "Pending") == "Pending":
                         entry["status"] = "Approved"
-                    entry["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                    entry["updated_at"] = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
                     approvals[cid] = entry
                     _save_approvals(approvals)
                 _record_activity(
@@ -743,8 +778,36 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/schedule":
             body = self._read_json_body()
             task_id = body.get("task_id")
-            action = body.get("action")  # toggle | run_now
+            action = body.get("action")  # toggle | run_now | add
             tasks = _load_scheduled_tasks()
+            if action == "add":
+                tname = (body.get("task_name") or "").strip()
+                cadence = (body.get("cadence") or "Daily at 08:30 IST").strip()
+                engine = (body.get("engine") or "Digital Twin Scheduler").strip()
+                desc = (body.get("description") or "Custom scheduled monitoring & approval task.").strip()
+                if not tname:
+                    self._send_json({"ok": False, "error": "task_name required"}, status=400)
+                    return
+                new_task = {
+                    "task_id": f"sched-{uuid.uuid4().hex[:6]}",
+                    "task_name": tname,
+                    "cadence": cadence,
+                    "next_run": _compute_next_ist_run(cadence),
+                    "engine": engine,
+                    "status": "Scheduled",
+                    "description": desc,
+                }
+                tasks.append(new_task)
+                _save_scheduled_tasks(tasks)
+                _record_activity(
+                    task_name=f"Added Schedule: {tname}",
+                    status="Completed",
+                    actor="User / Reviewer",
+                    duration_sec=0.02,
+                    details=f"Cadence: {cadence} ({engine})",
+                )
+                self._send_json({"ok": True, "state": _build_dashboard_state()})
+                return
             target = next((t for t in tasks if t["task_id"] == task_id), None)
             if not target:
                 self._send_json({"ok": False, "error": "Unknown task_id"}, status=404)
@@ -760,13 +823,30 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     details=f"Cadence: {target['cadence']}",
                 )
             elif action == "run_now":
-                _record_activity(
-                    task_name=target["task_name"],
-                    status="Completed",
-                    actor="Scheduled Trigger (Manual Run)",
-                    duration_sec=0.35,
-                    details=f"Executed scheduled job '{target['task_name']}' ({target['engine']}).",
-                )
+                if task_id == "sched-daily-scan":
+                    if not _RADAR_LOCK.acquire(blocking=False):
+                        self._send_json({"ok": False, "error": "Radar scan is already running"}, status=409)
+                        return
+                    t0 = time.monotonic()
+                    try:
+                        run_radar_main([])
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Completed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details="Executed full 16-track market scan and refreshed Pending approvals.",
+                        )
+                    finally:
+                        _RADAR_LOCK.release()
+                else:
+                    _record_activity(
+                        task_name=target["task_name"],
+                        status="Completed",
+                        actor="Scheduled Trigger (Manual Run)",
+                        duration_sec=0.35,
+                        details=f"Executed scheduled job '{target['task_name']}' ({target['engine']}).",
+                    )
             self._send_json({"ok": True, "state": _build_dashboard_state()})
         else:
             self._send_json({"error": "Not found"}, status=404)

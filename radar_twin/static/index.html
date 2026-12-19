@@ -521,6 +521,14 @@
 
     <div id="opsView" style="display:none;">
       <div class="section-heading">Scheduled Tasks (Automated &amp; Upcoming)</div>
+      <div class="toolbar">
+        <div class="toolbar-group" style="flex:1;">
+          <input type="text" id="newSchedName" aria-label="New scheduled task name" autocomplete="off" placeholder="New scheduled task name…" style="width:220px;" />
+          <input type="text" id="newSchedCadence" aria-label="Cadence in IST" autocomplete="off" value="Daily at 08:30 IST" placeholder="Daily at 08:30 IST" style="width:165px;" />
+          <input type="text" id="newSchedEngine" aria-label="Engine or runner" autocomplete="off" value="Python + n8n" placeholder="Engine…" style="width:150px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="addScheduledTask()">+ Add Schedule</button>
+        </div>
+      </div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
           <thead>
@@ -1234,6 +1242,20 @@
       if (data && data.ok) {
         STATE = data.state; renderAll();
         toast(action === 'run_now' ? 'Scheduled task executed' : 'Schedule updated');
+      }
+    }
+
+    async function addScheduledTask() {
+      const nameEl = document.getElementById('newSchedName');
+      const task_name = (nameEl?.value || '').trim();
+      const cadence = (document.getElementById('newSchedCadence')?.value || '').trim();
+      const engine = (document.getElementById('newSchedEngine')?.value || '').trim();
+      if (!task_name) { toast('Enter a task name first.'); return; }
+      const data = await postJson('/api/schedule', { action: 'add', task_name, cadence, engine });
+      if (data && data.ok) {
+        nameEl.value = '';
+        STATE = data.state; renderAll();
+        toast(`Scheduled: ${task_name}`);
       }
     }
 
