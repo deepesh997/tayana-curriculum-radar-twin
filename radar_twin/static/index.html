@@ -480,12 +480,15 @@
   </main>
 
   <dialog id="briefDialog">
-    <h3 id="dialogTitle" style="margin:0 0 10px;font-size:14px;font-weight:600;">Executive Daily Report</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="dialogTitle" style="margin:0;font-size:14px;font-weight:600;">Executive Daily Report</h3>
+      <button type="button" class="btn btn-sm" aria-label="Close dialog" onclick="document.getElementById('briefDialog').close()">Close</button>
+    </div>
     <div id="reportHtml" class="report-preview"></div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button class="btn" onclick="copyBrief()">Copy Markdown</button>
-      <button class="btn" onclick="window.print()">Print / Save PDF</button>
-      <button class="btn btn-primary" onclick="document.getElementById('briefDialog').close()">Done</button>
+      <button type="button" class="btn" onclick="copyBrief()">Copy Markdown</button>
+      <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('briefDialog').close()">Done</button>
     </div>
   </dialog>
 
@@ -895,6 +898,11 @@
       ACTIVE_DRILL = '';
       syncUrl();
     });
+    for (const dlgId of ['briefDialog', 'drillDialog']) {
+      document.getElementById(dlgId).addEventListener('click', (e) => {
+        if (e.target.id === dlgId) e.target.close();
+      });
+    }
 
     function setEco(name) { ACTIVE_ECO = name; syncUrl(); renderAll(); }
 
