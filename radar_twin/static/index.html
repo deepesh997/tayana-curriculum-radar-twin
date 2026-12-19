@@ -68,8 +68,8 @@
       z-index: 20;
     }
 
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     .brand .sep { color: var(--border-strong); }
     .brand p { margin: 0; font-size: 11.5px; color: var(--text-muted); }
 
@@ -276,7 +276,8 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header>
     <div class="brand">
-      <h1>Tayana Academy</h1>
+      <h1 class="sr-only">Tayana Academy</h1>
+      <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:32px;width:auto;display:block;" />
       <span class="sep" aria-hidden="true">/</span>
       <p id="subtitle">Market &amp; Curriculum Intelligence</p>
     </div>
@@ -336,10 +337,11 @@
           <thead>
             <tr>
               <th style="width:90px;">Date</th>
-              <th style="width:130px;">Ecosystem</th>
+              <th style="width:125px;">Ecosystem</th>
               <th>To Be Retired (Legacy / Outdated)</th>
               <th>Modern Replacement</th>
-              <th style="width:165px;">Approval</th>
+              <th style="width:110px;">Status</th>
+              <th style="width:140px;">Approval</th>
             </tr>
           </thead>
           <tbody id="retireReplaceRows"></tbody>
@@ -352,10 +354,11 @@
           <thead>
             <tr>
               <th style="width:90px;">Date</th>
-              <th style="width:130px;">Ecosystem</th>
+              <th style="width:125px;">Ecosystem</th>
               <th>New Capability / Case</th>
               <th style="width:95px;">Impact</th>
-              <th style="width:165px;">Approval</th>
+              <th style="width:110px;">Status</th>
+              <th style="width:140px;">Approval</th>
             </tr>
           </thead>
           <tbody id="newItemsRows"></tbody>
@@ -700,17 +703,15 @@
           <td>
             <a class="item-title" style="font-size:12px;" href="${escapeHtml(r.replacement_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.replacement)}</a>
           </td>
+          <td><span class="status-tag"><span class="dot ${statusDot(r.approval_status)}"></span>${escapeHtml(r.approval_status)}</span></td>
           <td>
-            <div style="display:flex;flex-direction:column;gap:5px;">
-              <span class="status-tag"><span class="dot ${statusDot(r.approval_status)}"></span>${escapeHtml(r.approval_status)}</span>
-              <div class="btn-row">
-                <button class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${r.item_id}', 'Approved')">Approve</button>
-                <button class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${r.item_id}', 'Rejected')">Reject</button>
-              </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${r.item_id}', 'Approved')">Approve</button>
+              <button type="button" class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${r.item_id}', 'Rejected')">Reject</button>
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items flagged.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items flagged.</td></tr>`;
 
       document.getElementById('newItemsRows').innerHTML = (lm.new_items || []).map(n => `
         <tr>
@@ -721,17 +722,15 @@
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(n.recommended_action)}</div>
           </td>
           <td><span class="status-tag"><span class="dot ${statusDot(n.impact)}"></span>${escapeHtml(n.impact)}</span></td>
+          <td><span class="status-tag"><span class="dot ${statusDot(n.approval_status)}"></span>${escapeHtml(n.approval_status)}</span></td>
           <td>
-            <div style="display:flex;flex-direction:column;gap:5px;">
-              <span class="status-tag"><span class="dot ${statusDot(n.approval_status)}"></span>${escapeHtml(n.approval_status)}</span>
-              <div class="btn-row">
-                <button class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${n.item_id}', 'Approved')">Approve</button>
-                <button class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${n.item_id}', 'Rejected')">Reject</button>
-              </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${n.item_id}', 'Approved')">Approve</button>
+              <button type="button" class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${n.item_id}', 'Rejected')">Reject</button>
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No new items flagged.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No new items flagged.</td></tr>`;
     }
 
     async function quickLifecycleApprove(itemId, status) {

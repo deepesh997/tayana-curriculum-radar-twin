@@ -513,6 +513,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"status": "ok", "service": "tayana-curriculum-radar-twin"})
         elif parsed.path in ("/", "/index.html"):
             self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+        elif parsed.path == "/tayana-logo.png":
+            self._send_file(os.path.join(STATIC_DIR, "tayana-logo.png"), "image/png")
         elif parsed.path == "/api/state":
             self._send_json(_build_dashboard_state())
         elif parsed.path == "/api/export-approved":
