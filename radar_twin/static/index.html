@@ -242,8 +242,13 @@
     .item-match { font-size: 11px; color: var(--amber); margin-top: 4px; font-weight: 500; }
     .item-action { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
 
-    .actions-col { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
-    .actions-col input[type="text"] { width: 100%; height: 26px; font-size: 11.5px; background: var(--surface-subtle); }
+    .actions-col { display: flex; flex-direction: column; gap: 5px; min-width: 195px; }
+    .actions-col input[type="text"], .actions-col select { width: 100%; height: 27px; font-size: 11.5px; background: var(--surface-subtle); }
+    .pagination-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 10px 14px; background: var(--surface-subtle); border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-secondary);
+    }
 
     dialog {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -363,24 +368,25 @@
     </div>
 
     <div id="deltasView" style="display:none;">
-      <div class="eco-pills" id="ecoPills"></div>
-
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="searchBox" aria-label="Search deltas" autocomplete="off" placeholder="Search title, summary, or lesson…" oninput="renderTable()" style="width:210px" />
-          <select id="catFilter" aria-label="Filter by category" onchange="renderTable()">
+          <input type="text" id="searchBox" aria-label="Search deltas" autocomplete="off" placeholder="Search title, summary, or lesson…" oninput="PAGE=1; renderTable()" style="width:200px" />
+          <select id="ecoFilter" aria-label="Filter by ecosystem or AI track" onchange="ACTIVE_ECO=this.value; PAGE=1; renderTable()">
+            <option value="">All Tracks</option>
+          </select>
+          <select id="catFilter" aria-label="Filter by category" onchange="PAGE=1; renderTable()">
             <option value="">All Categories</option>
             <option value="NEW_AGENTIC_FEATURE">New Agentic Features</option>
             <option value="OUTDATED_LESSON_ALERT">Outdated Lesson Alerts</option>
             <option value="NEW_CLIENT_CASE">New Client / Industry Cases</option>
           </select>
-          <select id="impactFilter" aria-label="Filter by impact" onchange="renderTable()">
+          <select id="impactFilter" aria-label="Filter by impact" onchange="PAGE=1; renderTable()">
             <option value="">All Impacts</option>
             <option value="High">High Impact</option>
             <option value="Medium">Medium Impact</option>
             <option value="Low">Low Impact</option>
           </select>
-          <select id="statusFilter" aria-label="Filter by approval status" onchange="renderTable()">
+          <select id="statusFilter" aria-label="Filter by approval status" onchange="PAGE=1; renderTable()">
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Approved">Approved</option>
@@ -389,7 +395,13 @@
           </select>
         </div>
         <div class="toolbar-group">
-          <input type="text" id="bulkChampion" aria-label="Bulk assign champion" autocomplete="off" placeholder="Champion (Deepesh / Durgesh)" style="width:185px" />
+          <select id="bulkChampion" aria-label="Bulk assign champion" style="width:175px">
+            <option value="">Assign Champion…</option>
+            <option value="Deepesh (Low-Code)">Deepesh (Low-Code)</option>
+            <option value="Durgesh (Pro-Code)">Durgesh (Pro-Code)</option>
+            <option value="First Champion">First Champion</option>
+            <option value="2027 Cohort">2027 Cohort</option>
+          </select>
           <button type="button" class="btn btn-approve" onclick="bulkAction('Approved')">Approve Selected</button>
           <button type="button" class="btn" onclick="bulkAction('In Progress')">Start Selected</button>
         </div>
@@ -401,13 +413,14 @@
             <tr>
               <th style="width:32px;"><input type="checkbox" id="selectAll" aria-label="Select all visible deltas" onchange="toggleSelectAll(this.checked)" /></th>
               <th style="width:140px;">Ecosystem &amp; Impact</th>
-              <th style="width:145px;">Category</th>
+              <th style="width:140px;">Category</th>
               <th>Discovery &amp; Curriculum Match</th>
-              <th style="width:225px;">Approval &amp; Champion</th>
+              <th style="width:215px;">Status &amp; Champion</th>
             </tr>
           </thead>
           <tbody id="deltaRows"></tbody>
         </table>
+        <div class="pagination-bar" id="paginationBar"></div>
       </div>
     </div>
 
@@ -491,8 +504,11 @@
     let ACTIVE_ECO = '';
     let ACTIVE_TAB = 'exec';
     let ACTIVE_DRILL = '';
+    let PAGE = 1;
+    let PAGE_SIZE = 25;
     let LAST_MARKDOWN = '';
     const SELECTED = new Set();
+    const CHAMPIONS = ['Deepesh (Low-Code)', 'Durgesh (Pro-Code)', 'First Champion', '2027 Cohort'];
 
     function syncUrl() {
       const params = new URLSearchParams();
@@ -517,6 +533,7 @@
       const tab = params.get('tab') || 'exec';
       ACTIVE_ECO = params.get('eco') || '';
       if (params.get('q')) document.getElementById('searchBox').value = params.get('q');
+      if (params.get('eco')) document.getElementById('ecoFilter').value = params.get('eco');
       if (params.get('cat')) document.getElementById('catFilter').value = params.get('cat');
       if (params.get('impact')) document.getElementById('impactFilter').value = params.get('impact');
       if (params.get('status')) document.getElementById('statusFilter').value = params.get('status');
@@ -612,12 +629,13 @@
       for (const d of STATE.deltas) {
         ecoCounts[d.ecosystem_name] = (ecoCounts[d.ecosystem_name] || 0) + 1;
       }
-      let pillsHtml = `<button type="button" class="pill ${ACTIVE_ECO === '' ? 'active' : ''}" onclick="setEco('')">All Tracks (${STATE.deltas.length})</button>`;
+      const ecoSel = document.getElementById('ecoFilter');
+      let ecoHtml = `<option value="">All Tracks (${STATE.deltas.length})</option>`;
       for (const eco of STATE.ecosystems) {
         const cnt = ecoCounts[eco.name] || 0;
-        pillsHtml += `<button type="button" class="pill ${ACTIVE_ECO === eco.name ? 'active' : ''}" onclick="setEco('${eco.name}')">${eco.name} (${cnt})</button>`;
+        ecoHtml += `<option value="${escapeHtml(eco.name)}" ${ACTIVE_ECO === eco.name ? 'selected' : ''}>${escapeHtml(eco.name)} (${cnt})</option>`;
       }
-      document.getElementById('ecoPills').innerHTML = pillsHtml;
+      ecoSel.innerHTML = ecoHtml;
 
       renderTable();
       renderSources();
@@ -900,10 +918,18 @@
 
     function renderTable() {
       syncUrl();
-      const rows = getFilteredDeltas();
+      const allRows = getFilteredDeltas();
+      const total = allRows.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (PAGE > totalPages) PAGE = totalPages;
+      const startIdx = (PAGE - 1) * PAGE_SIZE;
+      const rows = allRows.slice(startIdx, startIdx + PAGE_SIZE);
       const tbody = document.getElementById('deltaRows');
-      if (!rows.length) {
+      const pBar = document.getElementById('paginationBar');
+
+      if (!total) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:28px;">No deltas match current filters.</td></tr>`;
+        pBar.innerHTML = `<span>Showing 0 of 0</span>`;
         return;
       }
       tbody.innerHTML = rows.map(d => {
@@ -911,6 +937,10 @@
         const matchHtml = (d.matched_lessons && d.matched_lessons.length)
           ? `<div class="item-match">Matched: ${escapeHtml(d.matched_lessons[0])}</div>` : '';
         const checked = SELECTED.has(d.item_id) ? 'checked' : '';
+        const curStatus = d.approval_status || 'Pending';
+        const curChamp = d.assigned_champion || '';
+        const champOpts = ['', ...CHAMPIONS];
+        if (curChamp && !champOpts.includes(curChamp)) champOpts.push(curChamp);
         return `
           <tr>
             <td><input type="checkbox" aria-label="Select ${escapeHtml(d.title)}" ${checked} onchange="toggleOne('${d.item_id}', this.checked)" /></td>
@@ -928,19 +958,53 @@
             </td>
             <td>
               <div class="actions-col">
-                <div><span class="status-tag"><span class="dot ${statusDot(d.approval_status)}"></span>${escapeHtml(d.approval_status || 'Pending')}</span></div>
-                <input type="text" id="champ-${d.item_id}" aria-label="Assign Champion for ${escapeHtml(d.title)}" autocomplete="off" value="${escapeHtml(d.assigned_champion || '')}" placeholder="Assign Champion…" />
-                <input type="text" id="note-${d.item_id}" aria-label="Reviewer notes for ${escapeHtml(d.title)}" autocomplete="off" value="${escapeHtml(d.reviewer_notes || '')}" placeholder="Reviewer notes…" />
-                <div class="btn-row">
-                  <button class="btn btn-sm btn-approve" onclick="updateItem('${d.item_id}', 'Approved')">Approve</button>
-                  <button class="btn btn-sm" onclick="updateItem('${d.item_id}', 'In Progress')">Start</button>
-                  <button class="btn btn-sm btn-reject" onclick="updateItem('${d.item_id}', 'Rejected')">Reject</button>
-                </div>
+                <select id="status-${d.item_id}" aria-label="Approval status for ${escapeHtml(d.title)}" onchange="updateItem('${d.item_id}', this.value)">
+                  ${['Pending', 'Approved', 'In Progress', 'Rejected'].map(st =>
+                    `<option value="${st}" ${curStatus === st ? 'selected' : ''}>Status: ${st}</option>`
+                  ).join('')}
+                </select>
+                <select id="champ-${d.item_id}" aria-label="Assign Champion for ${escapeHtml(d.title)}" onchange="onChampionSelect('${d.item_id}', this)">
+                  ${champOpts.map(ch =>
+                    `<option value="${escapeHtml(ch)}" ${curChamp === ch ? 'selected' : ''}>${ch ? escapeHtml(ch) : 'Assign Champion…'}</option>`
+                  ).join('')}
+                  <option value="__custom__">+ Custom Champion…</option>
+                </select>
+                <input type="text" id="note-${d.item_id}" aria-label="Reviewer notes for ${escapeHtml(d.title)}" autocomplete="off" value="${escapeHtml(d.reviewer_notes || '')}" placeholder="Notes (Enter to save)…" onkeydown="if(event.key==='Enter'){updateItem('${d.item_id}');}" />
               </div>
             </td>
           </tr>
         `;
       }).join('');
+
+      const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+      pBar.innerHTML = `
+        <span>Showing <strong>${startIdx + 1}–${endIdx}</strong> of <strong>${total}</strong> deltas</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <select aria-label="Rows per page" onchange="PAGE_SIZE=Number(this.value); PAGE=1; renderTable()" style="height:26px;font-size:11.5px;">
+            ${[25, 50, 100].map(n => `<option value="${n}" ${PAGE_SIZE === n ? 'selected' : ''}>${n} / page</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm" ${PAGE <= 1 ? 'disabled' : ''} onclick="PAGE--; renderTable()">Previous</button>
+          <span>Page ${PAGE} of ${totalPages}</span>
+          <button type="button" class="btn btn-sm" ${PAGE >= totalPages ? 'disabled' : ''} onclick="PAGE++; renderTable()">Next</button>
+        </div>
+      `;
+    }
+
+    function onChampionSelect(itemId, sel) {
+      if (sel.value === '__custom__') {
+        const custom = window.prompt('Enter First Champion name:');
+        if (custom && custom.trim()) {
+          const opt = document.createElement('option');
+          opt.value = custom.trim();
+          opt.textContent = custom.trim();
+          sel.insertBefore(opt, sel.lastElementChild);
+          sel.value = custom.trim();
+        } else {
+          sel.value = '';
+          return;
+        }
+      }
+      updateItem(itemId);
     }
 
     function renderSources() {
@@ -1010,11 +1074,15 @@
 
     function toggleOne(id, checked) { if (checked) SELECTED.add(id); else SELECTED.delete(id); }
     function toggleSelectAll(checked) {
-      for (const r of getFilteredDeltas()) { if (checked) SELECTED.add(r.item_id); else SELECTED.delete(r.item_id); }
+      const startIdx = (PAGE - 1) * PAGE_SIZE;
+      for (const r of getFilteredDeltas().slice(startIdx, startIdx + PAGE_SIZE)) {
+        if (checked) SELECTED.add(r.item_id); else SELECTED.delete(r.item_id);
+      }
       renderTable();
     }
 
-    async function updateItem(itemId, status) {
+    async function updateItem(itemId, statusOverride) {
+      const status = statusOverride || document.getElementById(`status-${itemId}`).value;
       const champion = document.getElementById(`champ-${itemId}`).value.trim();
       const notes = document.getElementById(`note-${itemId}`).value.trim();
       const data = await postJson('/api/approve', { item_id: itemId, status, champion, notes });
