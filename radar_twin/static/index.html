@@ -26,6 +26,22 @@
 
     * { box-sizing: border-box; }
 
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 100;
+      background: var(--blue); color: #fff; padding: 6px 12px; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -79,7 +95,7 @@
       color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
     }
-    input[type="text"]:focus, select:focus {
+    input[type="text"]:focus-visible, select:focus-visible {
       outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14);
     }
 
@@ -98,9 +114,12 @@
       border-radius: var(--radius);
       padding: 12px 14px;
       box-shadow: var(--shadow-xs);
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
     }
     .kpi-label { font-size: 11px; font-weight: 500; color: var(--text-muted); }
-    .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin-top: 2px; color: var(--text); }
+    .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin-top: 2px; color: var(--text); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     /* Segmented control */
@@ -229,6 +248,7 @@
     dialog {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
       border-radius: 12px; padding: 20px; max-width: 780px; width: 92vw; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+      overscroll-behavior: contain;
     }
     dialog::backdrop { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(4px); }
     .report-preview {
@@ -248,22 +268,23 @@
   </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <header>
     <div class="brand">
       <h1>Tayana Academy</h1>
-      <span class="sep">/</span>
+      <span class="sep" aria-hidden="true">/</span>
       <p id="subtitle">Market &amp; Curriculum Intelligence</p>
     </div>
     <div class="header-actions">
-      <a class="btn" href="https://n8n.tayanasolutions.com/workflow/wYgEWH933bzCHkNR" target="_blank">n8n Automation</a>
+      <a class="btn" href="https://n8n.tayanasolutions.com/workflow/wYgEWH933bzCHkNR" target="_blank" rel="noopener noreferrer">n8n Automation</a>
       <a class="btn" href="/api/download/xlsx">Export .xlsx</a>
       <a class="btn" href="/api/download/md">Export .md</a>
-      <button class="btn" onclick="openBriefModal()">Executive Report</button>
-      <button class="btn btn-primary" id="runBtn" onclick="runRadarNow()">Refresh Scan</button>
+      <button type="button" class="btn" onclick="openBriefModal()">Executive Report</button>
+      <button type="button" class="btn btn-primary" id="runBtn" onclick="runRadarNow()">Refresh Scan</button>
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="kpis" id="kpis"></section>
 
     <div class="top-bar">
@@ -346,20 +367,20 @@
 
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="searchBox" placeholder="Search title, summary, or lesson..." oninput="renderTable()" style="width:210px" />
-          <select id="catFilter" onchange="renderTable()">
+          <input type="text" id="searchBox" aria-label="Search deltas" autocomplete="off" placeholder="Search title, summary, or lesson…" oninput="renderTable()" style="width:210px" />
+          <select id="catFilter" aria-label="Filter by category" onchange="renderTable()">
             <option value="">All Categories</option>
             <option value="NEW_AGENTIC_FEATURE">New Agentic Features</option>
             <option value="OUTDATED_LESSON_ALERT">Outdated Lesson Alerts</option>
             <option value="NEW_CLIENT_CASE">New Client / Industry Cases</option>
           </select>
-          <select id="impactFilter" onchange="renderTable()">
+          <select id="impactFilter" aria-label="Filter by impact" onchange="renderTable()">
             <option value="">All Impacts</option>
             <option value="High">High Impact</option>
             <option value="Medium">Medium Impact</option>
             <option value="Low">Low Impact</option>
           </select>
-          <select id="statusFilter" onchange="renderTable()">
+          <select id="statusFilter" aria-label="Filter by approval status" onchange="renderTable()">
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Approved">Approved</option>
@@ -368,9 +389,9 @@
           </select>
         </div>
         <div class="toolbar-group">
-          <input type="text" id="bulkChampion" placeholder="Champion (Deepesh / Durgesh)" style="width:185px" />
-          <button class="btn btn-approve" onclick="bulkAction('Approved')">Approve Selected</button>
-          <button class="btn" onclick="bulkAction('In Progress')">Start Selected</button>
+          <input type="text" id="bulkChampion" aria-label="Bulk assign champion" autocomplete="off" placeholder="Champion (Deepesh / Durgesh)" style="width:185px" />
+          <button type="button" class="btn btn-approve" onclick="bulkAction('Approved')">Approve Selected</button>
+          <button type="button" class="btn" onclick="bulkAction('In Progress')">Start Selected</button>
         </div>
       </div>
 
@@ -463,7 +484,7 @@
     <div id="drillBody" class="report-preview" style="max-height:520px;background:var(--bg);"></div>
   </dialog>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     let STATE = null;
@@ -487,9 +508,15 @@
     }
 
     async function loadState() {
-      const res = await fetch('/api/state');
-      STATE = await res.json();
-      renderAll();
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        STATE = await res.json();
+        renderAll();
+      } catch (err) {
+        document.getElementById('subtitle').textContent = 'Unable to reach Digital Twin server — check connection and refresh.';
+        toast('Failed to load state. Retry in a moment.');
+      }
     }
 
     function renderAll() {
@@ -517,11 +544,11 @@
       const ac = STATE.approval_counts || {};
       const approvedCourses = courses.filter(c => c.approval_status === 'Approved' || c.approval_status === 'In Progress').length;
       document.getElementById('kpis').innerHTML = `
-        <div class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP + 3 Core AI Platforms</div></div>
-        <div class="kpi clickable" onclick="switchTab('lifecycle')"><div class="kpi-label">Research Hours Saved</div><div class="kpi-value">${brief.estimated_hours_saved || 0} hrs</div><div class="kpi-sub">Automated daily monitoring</div></div>
-        <div class="kpi clickable" onclick="switchTab('courses')"><div class="kpi-label">Trending Courses</div><div class="kpi-value">${courses.length}</div><div class="kpi-sub">${approvedCourses} approved for build</div></div>
-        <div class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending review</div></div>
-        <div class="kpi clickable" onclick="switchTab('deltas')"><div class="kpi-label">Curriculum Baseline</div><div class="kpi-value">${STATE.baseline_curriculum_items}</div><div class="kpi-sub">Indexed lessons &amp; workflows</div></div>
+        <button type="button" class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP &amp; 3 Core AI Platforms</div></button>
+        <button type="button" class="kpi clickable" onclick="switchTab('lifecycle')"><div class="kpi-label">Research Hours Saved</div><div class="kpi-value">${brief.estimated_hours_saved || 0} hrs</div><div class="kpi-sub">Automated daily monitoring</div></button>
+        <button type="button" class="kpi clickable" onclick="switchTab('courses')"><div class="kpi-label">Trending Courses</div><div class="kpi-value">${courses.length}</div><div class="kpi-sub">${approvedCourses} approved for build</div></button>
+        <button type="button" class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending review</div></button>
+        <button type="button" class="kpi clickable" onclick="switchTab('deltas')"><div class="kpi-label">Curriculum Baseline</div><div class="kpi-value">${STATE.baseline_curriculum_items}</div><div class="kpi-sub">Indexed lessons &amp; workflows</div></button>
       `;
 
       renderExecutiveOverview();
@@ -532,10 +559,10 @@
       for (const d of STATE.deltas) {
         ecoCounts[d.ecosystem_name] = (ecoCounts[d.ecosystem_name] || 0) + 1;
       }
-      let pillsHtml = `<span class="pill ${ACTIVE_ECO === '' ? 'active' : ''}" onclick="setEco('')">All Tracks (${STATE.deltas.length})</span>`;
+      let pillsHtml = `<button type="button" class="pill ${ACTIVE_ECO === '' ? 'active' : ''}" onclick="setEco('')">All Tracks (${STATE.deltas.length})</button>`;
       for (const eco of STATE.ecosystems) {
         const cnt = ecoCounts[eco.name] || 0;
-        pillsHtml += `<span class="pill ${ACTIVE_ECO === eco.name ? 'active' : ''}" onclick="setEco('${eco.name}')">${eco.name} (${cnt})</span>`;
+        pillsHtml += `<button type="button" class="pill ${ACTIVE_ECO === eco.name ? 'active' : ''}" onclick="setEco('${eco.name}')">${eco.name} (${cnt})</button>`;
       }
       document.getElementById('ecoPills').innerHTML = pillsHtml;
 
@@ -547,7 +574,7 @@
     function renderExecutiveOverview() {
       const sc = STATE.ecosystem_scorecard || [];
       document.getElementById('scorecardRows').innerHTML = sc.map(row => `
-        <tr class="clickable" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')" title="Click to drill down into ${escapeHtml(row.ecosystem)}">
+        <tr class="clickable" tabindex="0" role="button" onclick="openEcosystemDrilldown('${escapeHtml(row.ecosystem)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEcosystemDrilldown('${escapeHtml(row.ecosystem)}');}" title="Click to drill down into ${escapeHtml(row.ecosystem)}">
           <td style="font-weight:600;color:var(--blue);">${escapeHtml(row.ecosystem)} →</td>
           <td><span class="status-tag"><span class="dot ${statusDot(row.roadmap_stage)}"></span>${escapeHtml(row.roadmap_stage)}</span></td>
           <td>${escapeHtml(row.champion)}</td>
@@ -979,14 +1006,16 @@
 
     async function runRadarNow() {
       const btn = document.getElementById('runBtn');
-      btn.disabled = true; btn.textContent = 'Scanning...';
+      btn.disabled = true; btn.textContent = 'Scanning…';
       try {
         const res = await fetch('/api/run-radar', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
         });
         const data = await res.json();
         if (data.ok) { STATE = data.state; renderAll(); toast('Scan complete'); }
-        else { toast(data.error || 'Scan failed'); }
+        else { toast(data.error || 'Scan failed — check Source Health'); }
+      } catch (err) {
+        toast('Scan request failed — check server connection');
       } finally { btn.disabled = false; btn.textContent = 'Refresh Scan'; }
     }
 
