@@ -465,7 +465,7 @@ def _generate_course_draft_file(course_id: str) -> tuple[str, str]:
         lines.append(f"- **[{s['impact']}]** [{s['title']}]({s['url']}) ({s['published_at']})")
     lines.extend([
         "",
-        "## First Champion Execution Checklist (Lesson 4 Standard)",
+        "## First Champion Execution Checklist (Topic 4 Standard)",
         "- [ ] Validate vendor API / studio workflow in sandbox",
         "- [ ] Record end-to-end walkthrough + architecture diagram",
         "- [ ] Package prompt templates, n8n/Python starter repo, and assessment rubric",
@@ -484,6 +484,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -496,6 +497,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             data = f.read()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
+        if not download_name:
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Content-Length", str(len(data)))
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
