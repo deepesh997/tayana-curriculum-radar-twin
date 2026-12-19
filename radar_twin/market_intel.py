@@ -29,6 +29,80 @@ DEMAND_BENCHMARKS: Dict[str, Dict[str, Any]] = {
     "Workday": {"hiring_signal": "High", "base_demand": 78, "market_maturity": "Early Preview", "top_roles": "Workday Extend + AI Integration Lead, HCM Automation Architect", "rate_band": "$145–$215/hr Enterprise"},
 }
 
+PAIN_POINT_PATTERNS: Dict[str, set[str]] = {
+    "Auth, SSO & Permissions": {"auth", "oauth", "sso", "rbac", "permission", "token", "credential", "security"},
+    "Licensing, Cost & Quotas": {"license", "licensing", "cost", "pricing", "quota", "rate limit", "latency"},
+    "Legacy Integration & Schema Drift": {"legacy", "migrate", "migration", "deprecated", "odata", "webhook", "connector", "schema"},
+    "Reliability, Evals & Guardrails": {"hallucination", "eval", "guardrail", "error", "retry", "timeout", "debug", "observability", "audit"},
+}
+
+TRACK_PAIN_HOOKS: Dict[str, Dict[str, Any]] = {
+    "Low-Code": {
+        "buyer_pain_points": ["Webhook retries & silent failures in multi-step ERP flows", "Copilot Studio licensing & connector auth bottlenecks"],
+        "topic4_lab_hook": "Build an idempotent n8n + webhook ERP approval workflow with dead-letter error recovery & Slack escalation.",
+    },
+    "Pro-Code": {
+        "buyer_pain_points": ["Unbounded agent loops & non-deterministic tool calls in production", "Wiring FastMCP servers safely to legacy enterprise APIs"],
+        "topic4_lab_hook": "Build a bounded LangGraph + FastMCP agent with Pydantic tool schemas, retry guardrails & automated eval suite.",
+    },
+    "Python Foundation": {
+        "buyer_pain_points": ["AsyncIO race conditions & blocking I/O in AI API backends", "Broken dependency/schema contracts before deploying agents"],
+        "topic4_lab_hook": "Build a typed FastAPI + Pydantic v2 + AsyncIO microservice ready to host MCP tools with pytest coverage.",
+    },
+    "ML Engineering": {
+        "buyer_pain_points": ["High GPU inference cost & latency on enterprise RAG/agent workloads", "Data leakage when fine-tuning on sensitive ERP records"],
+        "topic4_lab_hook": "Fine-tune & benchmark a private domain model with vLLM serving, MLflow tracking & PII-redacted evals.",
+    },
+    "AI Engineering": {
+        "buyer_pain_points": ["Prompt brittleness across Claude/OpenAI/Gemini model swaps", "No objective pass/fail evals before shipping agent changes"],
+        "topic4_lab_hook": "Build a multi-model MCP client + automated regression eval harness scoring tool accuracy and hallucination rate.",
+    },
+    "Full Stack Foundation": {
+        "buyer_pain_points": ["Streaming long-running agent tool calls cleanly in React/Next.js UI", "Multi-tenant Supabase RLS leaks between enterprise orgs"],
+        "topic4_lab_hook": "Build a Next.js + Supabase RLS human-in-the-loop approval console streaming live agent steps.",
+    },
+    "SAP": {
+        "buyer_pain_points": ["SAP BTP / Joule OAuth & principal propagation across S/4HANA", "OData v2/v4 schema drift breaking autonomous agent actions"],
+        "topic4_lab_hook": "Build an authenticated FastMCP server over S/4HANA OData with SAP BTP role checks & human approval.",
+    },
+    "Microsoft Dynamics": {
+        "buyer_pain_points": ["Dataverse permission boundaries & Copilot Studio action limits", "Syncing Finance & Supply Chain exceptions without duplicate posts"],
+        "topic4_lab_hook": "Build a D365 Copilot Studio + Azure AI agent that triages PO/invoice exceptions with Dataverse RBAC.",
+    },
+    "Acumatica": {
+        "buyer_pain_points": ["REST API session/rate-limit throttling during batch ERP syncs", "Manual AP/order exception handling across VAR customizations"],
+        "topic4_lab_hook": "Build a rate-limited Acumatica REST + MCP agent that reconciles vendor bills with human sign-off.",
+    },
+    "Oracle": {
+        "buyer_pain_points": ["Complex Oracle Fusion REST/SOAP payloads & OCI auth setup", "Auditability of autonomous finance/procurement updates"],
+        "topic4_lab_hook": "Build an OCI + Oracle Fusion procurement triage agent with immutable audit logging & approval gates.",
+    },
+    "Sage": {
+        "buyer_pain_points": ["Audit-readiness & SOX compliance fears for GL/AP AI automation", "Fragmented Sage Intacct vs. X3 API integration patterns"],
+        "topic4_lab_hook": "Build an audit-ready Sage finance reconciliation agent that outputs explainable variance trails.",
+    },
+    "SYSPRO": {
+        "buyer_pain_points": ["Legacy e.net XML business objects blocking modern AI tooling", "Shop-floor BOM & inventory stockout alerts arriving too late"],
+        "topic4_lab_hook": "Wrap SYSPRO e.net into a clean JSON/MCP tool server for real-time BOM & inventory exception agents.",
+    },
+    "NetSuite": {
+        "buyer_pain_points": ["NetSuite RESTlet governance limits & SuiteQL query timeouts", "Manual month-end close & order-to-cash exception chasing"],
+        "topic4_lab_hook": "Build a SuiteQL + MCP close-assistant agent that flags unbilled orders and drafts journal adjustments.",
+    },
+    "ServiceNow": {
+        "buyer_pain_points": ["Now Assist siloed inside ITSM without cross-ERP context", "Inconsistent ticket routing & hallucinated KB resolutions"],
+        "topic4_lab_hook": "Build a ServiceNow + external MCP triage agent that verifies entitlements in ERP before auto-resolving.",
+    },
+    "Salesforce": {
+        "buyer_pain_points": ["Agentforce prompt/action failures when CRM data is incomplete", "Cross-system quote-to-cash gaps between Salesforce and ERP"],
+        "topic4_lab_hook": "Build an Agentforce + MCP tool bridge that validates ERP inventory & pricing live inside opportunity flows.",
+    },
+    "Workday": {
+        "buyer_pain_points": ["Strict HCM/payroll PII privacy & role-scoped data access", "Brittle custom reports & Workday Extend integration handoffs"],
+        "topic4_lab_hook": "Build a privacy-scoped Workday Extend + MCP onboarding/approval agent with PII redaction & audit logs.",
+    },
+}
+
 COMPETITOR_BENCHMARKS: Dict[str, Dict[str, Any]] = {
     "Low-Code": {
         "track_group": "Core Track",
@@ -254,11 +328,16 @@ def build_competitor_intel(
     live_launch_feed: List[Dict[str, Any]] = []
     by_eco_live: Dict[str, List[Dict[str, Any]]] = {}
     eco_signal_counts: Dict[str, int] = {}
+    eco_pain_counts: Dict[str, Dict[str, int]] = {}
 
     for d in deltas:
         ename = d.get("ecosystem_name", "")
         eco_signal_counts[ename] = eco_signal_counts.get(ename, 0) + 1
         txt = f"{d.get('title', '')} {d.get('summary', '')}".lower()
+        for theme, kws in PAIN_POINT_PATTERNS.items():
+            if any(k in txt for k in kws):
+                bucket = eco_pain_counts.setdefault(ename, {})
+                bucket[theme] = bucket.get(theme, 0) + 1
         if any(kw in txt for kw in COMPETITOR_SIGNALS_KW):
             entry = {
                 "item_id": d.get("item_id", ""),
@@ -283,6 +362,9 @@ def build_competitor_intel(
         demand_score = min(99, round(base_demand * 0.78 + min(22, sig_count * 0.6)))
         saturation = bench.get("saturation", "Medium")
         opp_score, opp_quadrant = _compute_opportunity(saturation, demand_score)
+        pain_hook = TRACK_PAIN_HOOKS.get(ename, {})
+        pain_map = eco_pain_counts.get(ename, {})
+        top_pain_themes = [k for k, _ in sorted(pain_map.items(), key=lambda kv: kv[1], reverse=True)[:3]]
 
         rows.append({
             "ecosystem": ename,
@@ -301,6 +383,10 @@ def build_competitor_intel(
             "rate_band": dem.get("rate_band", ""),
             "opportunity_score": opp_score,
             "opportunity_quadrant": opp_quadrant,
+            "buyer_pain_points": pain_hook.get("buyer_pain_points", []),
+            "topic4_lab_hook": pain_hook.get("topic4_lab_hook", ""),
+            "pain_signal_count": sum(pain_map.values()),
+            "top_pain_themes": top_pain_themes,
             "total_market_signals": sig_count,
             "live_signals_count": len(live_hits),
             "live_signals": live_hits[:3],

@@ -232,7 +232,7 @@
         { num: 'Topic 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
         { num: 'Topic 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
         { num: 'Topic 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
-        { num: 'Topic 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
+        { num: 'Topic 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}${c.topic4_lab_hook ? ` (${c.topic4_lab_hook})` : ''}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
         { num: 'Topic 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
         { num: 'Topic 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
         { num: 'Topic 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
@@ -296,6 +296,21 @@
           </section>
 
           <div>
+            ${(c.buyer_pain_points || []).length || c.topic4_lab_hook ? `
+              <section class="card">
+                <h2>Practitioner Pain Points &amp; Topic 4 Lab Hook</h2>
+                ${(c.buyer_pain_points || []).length ? `
+                  <ul style="margin:0 0 10px;padding-left:18px;color:var(--text-secondary);font-size:12.5px;line-height:1.5;">
+                    ${(c.buyer_pain_points || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+                  </ul>
+                ` : ''}
+                ${c.topic4_lab_hook ? `
+                  <div style="padding:9px 11px;border-radius:var(--radius-sm);background:#f4f8ff;border:1px solid #dbeafe;font-size:12px;color:var(--text);">
+                    <strong style="color:var(--blue);">Topic 4 Capstone Lab:</strong> ${escapeHtml(c.topic4_lab_hook)}
+                  </div>
+                ` : ''}
+              </section>
+            ` : ''}
             <section class="card">
               <h2>Market Evidence &amp; Reference Links</h2>
               <div class="evidence-list">

@@ -828,6 +828,12 @@
               <div class="box-label">Proposed 4-Module Outline</div>
               <ul class="course-modules">${mods}</ul>
             </div>
+            ${c.topic4_lab_hook ? `
+              <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-size:11.5px;line-height:1.4;">
+                <div style="font-weight:600;color:var(--text);margin-bottom:2px;">Topic 4 Lab Hook${c.pain_signal_count ? ` · ${c.pain_signal_count} pain signals` : ''}</div>
+                <div style="color:var(--text-secondary);">${escapeHtml(c.topic4_lab_hook)}</div>
+              </div>
+            ` : ''}
             <div>
               <div class="box-label">Market Evidence</div>
               <div class="course-links">${links}</div>
@@ -1300,9 +1306,19 @@
             <div style="font-size:11.5px;color:var(--amber);margin-bottom:5px;">
               <strong>White-Space Gap:</strong> ${escapeHtml(r.white_space_gap)}
             </div>
-            <div style="font-size:11.5px;color:var(--green);">
+            <div style="font-size:11.5px;color:var(--green);margin-bottom:5px;">
               <strong>Tayana Edge:</strong> ${escapeHtml(r.tayana_edge)}
             </div>
+            ${(r.buyer_pain_points || []).length ? `
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:4px;">
+                <strong style="color:var(--text);">Buyer Pain Points${r.pain_signal_count ? ` (${r.pain_signal_count} live)` : ''}:</strong> ${escapeHtml((r.buyer_pain_points || []).join(' · '))}
+              </div>
+            ` : ''}
+            ${r.topic4_lab_hook ? `
+              <div style="font-size:11.5px;color:var(--blue);">
+                <strong>Topic 4 Lab Hook:</strong> ${escapeHtml(r.topic4_lab_hook)}
+              </div>
+            ` : ''}
           </td>
           <td>
             <div style="font-size:11.5px;font-weight:600;margin-bottom:6px;">${r.live_signals_count} live signals</div>
