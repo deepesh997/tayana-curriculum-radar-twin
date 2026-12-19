@@ -25,6 +25,17 @@
 
     * { box-sizing: border-box; }
 
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 100;
+      background: var(--blue); color: #fff; padding: 6px 12px; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -91,6 +102,7 @@
       display: inline-flex; align-items: center; gap: 5px;
       font-size: 11.5px; font-weight: 500; color: var(--text-secondary);
       padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle);
+      white-space: nowrap;
     }
     .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
     .dot-green { background: var(--green); }
@@ -127,7 +139,7 @@
     .evidence-item a:hover { text-decoration: underline; }
 
     .checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-    .checklist li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); }
+    .checklist label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer; }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
@@ -143,9 +155,10 @@
   </style>
 </head>
 <body>
+  <a href="#content" class="skip-link">Skip to main content</a>
   <header>
     <div class="brand">
-      <a href="/?tab=courses" style="display:flex;align-items:center;">
+      <a href="/?tab=courses" aria-label="Back to Tayana Academy Dashboard" style="display:flex;align-items:center;">
         <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:30px;width:auto;display:block;" />
       </a>
       <span class="sep" aria-hidden="true">/</span>
@@ -209,7 +222,7 @@
         { num: 'Lesson 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
         { num: 'Lesson 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
         { num: 'Lesson 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
-        { num: 'Lesson 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo (${c.assigned_champion || 'Champion'})`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
+        { num: 'Lesson 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
         { num: 'Lesson 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
         { num: 'Lesson 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
         { num: 'Lesson 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
@@ -251,7 +264,7 @@
               <tr>
                 <th style="width:95px;">Lesson</th>
                 <th>Topic &amp; Hands-On Scope</th>
-                <th style="width:165px;">Format</th>
+                <th style="width:190px;">Format</th>
                 <th style="width:85px;">Duration</th>
               </tr>
             </thead>
@@ -283,15 +296,23 @@
         <section class="card">
           <h2>First Champion Execution Checklist (Lesson 4 Standard)</h2>
           <ul class="checklist">
-            <li><input type="checkbox" aria-label="Validate vendor API in sandbox" /> Validate vendor API / studio workflow in sandbox</li>
-            <li><input type="checkbox" aria-label="Record end-to-end walkthrough" /> Record end-to-end walkthrough &amp; architecture diagram</li>
-            <li><input type="checkbox" aria-label="Package templates and assessment rubric" /> Package prompt templates, n8n/Python starter repo, and assessment rubric</li>
+            ${[
+              'Validate vendor API / studio workflow in sandbox',
+              'Record end-to-end walkthrough & architecture diagram',
+              'Package prompt templates, n8n/Python starter repo, and assessment rubric'
+            ].map((label, i) => {
+              const key = `l4chk:${c.course_id}:${i}`;
+              const checked = localStorage.getItem(key) === '1' ? 'checked' : '';
+              return `<li><label><input type="checkbox" ${checked} onchange="localStorage.setItem('${key}', this.checked ? '1' : '0')" /> ${escapeHtml(label)}</label></li>`;
+            }).join('')}
           </ul>
         </section>
       `;
     }
 
     async function updateL4(stage) {
+      const sel = document.getElementById('l4Select');
+      sel.disabled = true;
       try {
         const res = await fetch('/api/approve', {
           method: 'POST',
@@ -299,15 +320,23 @@
           body: JSON.stringify({ item_id: COURSE.course_id, status: null, lesson4_stage: stage })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        COURSE.lesson4_stage = stage;
         toast(`Lesson 4 updated: ${stage}`);
       } catch (err) {
-        toast('Failed to update Lesson 4 status');
+        sel.value = COURSE.lesson4_stage || 'Not Started';
+        toast('Failed to update Lesson 4 status — please retry');
+      } finally {
+        sel.disabled = false;
       }
     }
 
-    function copyMd() {
-      navigator.clipboard.writeText(MARKDOWN);
-      toast('Course Markdown copied');
+    async function copyMd() {
+      try {
+        await navigator.clipboard.writeText(MARKDOWN);
+        toast('Course Markdown copied');
+      } catch (err) {
+        toast('Clipboard blocked — use Download .md instead');
+      }
     }
 
     function downloadMd() {
