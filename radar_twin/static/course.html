@@ -172,7 +172,7 @@
         <img src="/tayana-logo.png" alt="Tayana Academy" width="112" height="40" style="height:30px;width:auto;display:block;" />
       </a>
       <span class="sep" aria-hidden="true">/</span>
-      <p>8-Lesson Course Specification</p>
+      <p>8-Topic Course Specification</p>
     </div>
     <div class="actions">
       <a class="btn" href="/?tab=courses">← Back to Courses</a>
@@ -229,14 +229,14 @@
       const eco = escapeHtml(c.ecosystem);
       const champ = escapeHtml(c.assigned_champion || 'Unassigned');
       const lessons = [
-        { num: 'Lesson 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
-        { num: 'Lesson 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
-        { num: 'Lesson 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
-        { num: 'Lesson 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
-        { num: 'Lesson 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
-        { num: 'Lesson 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
-        { num: 'Lesson 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
-        { num: 'Lesson 8', title: 'End-to-End Enterprise Case Study & Voice/Quiz Assessment', mins: '60 min', type: 'Final Assessment' }
+        { num: 'Topic 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
+        { num: 'Topic 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
+        { num: 'Topic 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
+        { num: 'Topic 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
+        { num: 'Topic 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
+        { num: 'Topic 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
+        { num: 'Topic 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
+        { num: 'Topic 8', title: 'End-to-End Enterprise Case Study & Voice/Quiz Assessment', mins: '60 min', type: 'Final Assessment' }
       ];
 
       document.getElementById('content').innerHTML = `
@@ -248,7 +248,7 @@
               <span class="status-tag"><span class="dot ${c.approval_status === 'Approved' ? 'dot-green' : 'dot-amber'}"></span>${escapeHtml(c.approval_status)}</span>
             </div>
             <div class="no-print" style="display:flex;gap:6px;align-items:center;">
-              <label for="l4Select" style="font-size:11.5px;color:var(--text-muted);">Lesson 4 Milestone:</label>
+              <label for="l4Select" style="font-size:11.5px;color:var(--text-muted);">Topic 4 Milestone:</label>
               <select id="l4Select" onchange="updateL4(this.value)">
                 ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
                   `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>${s}</option>`
@@ -262,19 +262,19 @@
           <div class="meta-grid">
             <div><div class="meta-label">Assigned First Champion</div><div class="meta-value">${champ}</div></div>
             <div><div class="meta-label">Target Roles</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_roles)}</div></div>
-            <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Lessons)</div></div>
+            <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Topics)</div></div>
             <div><div class="meta-label">Generated Date</div><div class="meta-value">${escapeHtml(runDate || 'Today')}</div></div>
           </div>
         </section>
 
         <div class="course-layout">
           <section class="card">
-            <h2>8-Lesson Enterprise Curriculum &amp; Lab Blueprint</h2>
+            <h2>8-Topic Enterprise Curriculum &amp; Lab Blueprint</h2>
             <table>
               <thead>
                 <tr>
-                  <th style="width:95px;">Lesson</th>
-                  <th>Topic &amp; Hands-On Scope</th>
+                  <th style="width:95px;">Topic</th>
+                  <th>Title &amp; Hands-On Scope</th>
                   <th style="width:190px;">Format</th>
                   <th style="width:85px;">Duration</th>
                 </tr>
@@ -306,7 +306,7 @@
             </section>
 
             <section class="card">
-              <h2>First Champion Execution Checklist (Lesson 4 Standard)</h2>
+              <h2>First Champion Execution Checklist (Topic 4 Standard)</h2>
               <ul class="checklist">
                 ${[
                   'Validate vendor API / studio workflow in sandbox',

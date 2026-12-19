@@ -774,14 +774,14 @@
             <div class="course-footer">
               <div style="display:flex;gap:6px;">
                 <input type="text" id="champ-${c.course_id}" aria-label="Assign First Champion for ${escapeHtml(c.proposed_title)}" autocomplete="off" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion…" style="flex:1;" />
-                <select id="l4-${c.course_id}" aria-label="Lesson 4 milestone for ${escapeHtml(c.proposed_title)}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Lesson 4 Milestone">
+                <select id="l4-${c.course_id}" aria-label="Topic 4 milestone for ${escapeHtml(c.proposed_title)}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Topic 4 Milestone">
                   ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
-                    `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>L4: ${s}</option>`
+                    `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>T4: ${s}</option>`
                   ).join('')}
                 </select>
               </div>
               <div class="btn-row">
-                <button class="btn btn-sm btn-primary" onclick="generateCourseDraft('${c.course_id}')">${c.has_draft ? 'View 8-Lesson Spec' : 'Draft 8-Lesson Spec'}</button>
+                <button class="btn btn-sm btn-primary" onclick="generateCourseDraft('${c.course_id}')">${c.has_draft ? 'View 8-Topic Spec' : 'Draft 8-Topic Spec'}</button>
                 <button class="btn btn-sm btn-approve" onclick="updateCourse('${c.course_id}', 'Approved')">Approve</button>
                 <button class="btn btn-sm btn-reject" onclick="updateCourse('${c.course_id}', 'Rejected')">Reject</button>
               </div>
