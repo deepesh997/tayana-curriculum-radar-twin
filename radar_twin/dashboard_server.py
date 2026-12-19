@@ -8,7 +8,7 @@ import os
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
@@ -21,6 +21,7 @@ from .market_intel import build_competitor_intel
 from .run_radar import main as run_radar_main
 
 PKG_DIR = os.path.dirname(os.path.abspath(__file__))
+IST = timezone(timedelta(hours=5, minutes=30))
 STATIC_DIR = os.path.join(PKG_DIR, "static")
 OUTPUT_DIR = os.path.join(PKG_DIR, "output")
 DRAFTS_DIR = os.path.join(OUTPUT_DIR, "drafts")
@@ -37,7 +38,7 @@ _LOG_LOCK = threading.Lock()
 
 
 def _default_activity_logs() -> list[Dict[str, Any]]:
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    now = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
     return [
         {
             "log_id": "init-5",
@@ -87,6 +88,18 @@ def _default_activity_logs() -> list[Dict[str, Any]]:
     ]
 
 
+def _to_ist_label(ts: str) -> str:
+    if not ts or "IST" in ts:
+        return ts
+    for fmt, out_fmt in (("%Y-%m-%d %H:%M:%S UTC", "%Y-%m-%d %H:%M:%S IST"), ("%Y-%m-%d %H:%M UTC", "%Y-%m-%d %H:%M IST")):
+        try:
+            dt = datetime.strptime(ts.strip(), fmt).replace(tzinfo=timezone.utc).astimezone(IST)
+            return dt.strftime(out_fmt)
+        except ValueError:
+            pass
+    return ts
+
+
 def _load_activity_logs() -> list[Dict[str, Any]]:
     with _LOG_LOCK:
         if not os.path.exists(ACTIVITY_LOG_PATH):
@@ -97,7 +110,11 @@ def _load_activity_logs() -> list[Dict[str, Any]]:
             return logs
         try:
             with open(ACTIVITY_LOG_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
+                logs = json.load(f)
+            for item in logs:
+                if "timestamp" in item:
+                    item["timestamp"] = _to_ist_label(item["timestamp"])
+            return logs
         except Exception:
             return []
 
@@ -111,7 +128,7 @@ def _record_activity(
     log_id: str | None = None,
 ) -> str:
     lid = log_id or uuid.uuid4().hex[:10]
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    now = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
     with _LOG_LOCK:
         if os.path.exists(ACTIVITY_LOG_PATH):
             try:
@@ -424,7 +441,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
 
 def _build_approved_markdown() -> str:
     state = _build_dashboard_state()
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(IST).strftime("%Y-%m-%d")
     approved_courses = [c for c in state["trending_courses"] if c["approval_status"] in ("Approved", "In Progress")]
     approved = [d for d in state["deltas"] if d["approval_status"] in ("Approved", "In Progress")]
     lines = [
@@ -471,7 +488,7 @@ def _generate_course_draft_file(course_id: str) -> tuple[str, str]:
 
     os.makedirs(DRAFTS_DIR, exist_ok=True)
     draft_path = os.path.join(DRAFTS_DIR, f"{course_id}.md")
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(IST).strftime("%Y-%m-%d")
 
     lines = [
         f"# Full 8-Topic Course Specification — {course['proposed_title']}",
@@ -621,7 +638,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             champion = body.get("champion")
             notes = body.get("notes")
             lesson4_stage = body.get("lesson4_stage")
-            now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            now = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
 
             with _STATE_LOCK:
                 approvals = _load_approvals()
@@ -760,10 +777,9 @@ def _scheduler_loop() -> None:
     last_run_date = ""
     while True:
         try:
-            # IST = UTC + 5:30
-            now_utc = datetime.now(timezone.utc)
-            ist_hour = (now_utc.hour + 5 + (now_utc.minute + 30) // 60) % 24
-            ist_date = now_utc.strftime("%Y-%m-%d")
+            now_ist = datetime.now(IST)
+            ist_hour = now_ist.hour
+            ist_date = now_ist.strftime("%Y-%m-%d")
             if ist_hour == 8 and last_run_date != ist_date:
                 tasks = _load_scheduled_tasks()
                 scan_task = next((t for t in tasks if t["task_id"] == "sched-daily-scan"), None)

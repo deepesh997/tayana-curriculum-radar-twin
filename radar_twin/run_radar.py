@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 import yaml
@@ -47,7 +47,7 @@ def main(argv: List[str] | None = None) -> int:
     paths = write_reports(output_dir, deltas, statuses, len(curriculum))
 
     # Persist all fetched item IDs so tomorrow's run only surfaces new deltas
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     full_seen = load_seen_ids(state_path)
     for item in raw_items:
         full_seen.setdefault(item.item_id, today)
