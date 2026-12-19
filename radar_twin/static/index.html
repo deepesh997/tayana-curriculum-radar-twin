@@ -307,6 +307,7 @@
         <button type="button" class="active" aria-pressed="true" id="tabExec" onclick="switchTab('exec')">Executive Overview</button>
         <button type="button" aria-pressed="false" id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabIntel" onclick="switchTab('intel')">Competitor Intel (<span id="countIntel">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabSources" onclick="switchTab('sources')">Source Health (<span id="countSources">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabLogs" onclick="switchTab('logs')">Schedule &amp; Activity Log (<span id="countLogs">0</span>)</button>
@@ -434,6 +435,45 @@
         </table>
         <div class="pagination-bar" id="paginationBar"></div>
       </div>
+    </div>
+
+    <div id="intelView" style="display:none;">
+      <div class="kpis" id="intelKpis" style="margin-bottom:14px;"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="intelSearch" aria-label="Search competitor intel" autocomplete="off" placeholder="Search provider, offering, or gap…" oninput="renderCompetitorIntel()" style="width:220px" />
+          <select id="intelGroupFilter" aria-label="Filter by track group" onchange="renderCompetitorIntel()">
+            <option value="">All Track Groups</option>
+            <option value="Core Track">Core Track (6)</option>
+            <option value="ERP Ecosystem">ERP Ecosystem (10)</option>
+          </select>
+          <select id="intelSatFilter" aria-label="Filter by competitive saturation" onchange="renderCompetitorIntel()">
+            <option value="">All Saturation Levels</option>
+            <option value="Low">Low (Blue Ocean)</option>
+            <option value="Medium">Medium (Growing)</option>
+            <option value="High">High (Crowded)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-heading">Competitor Offerings &amp; White-Space Matrix</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:155px;">Track &amp; Saturation</th>
+              <th style="width:270px;">Who Is Selling &amp; Price Band</th>
+              <th>Market Coverage vs. White-Space Gap</th>
+              <th style="width:165px;">Live Signals &amp; Drilldown</th>
+            </tr>
+          </thead>
+          <tbody id="intelRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Live Competitor, Certification &amp; Course Signals</div>
+      <div class="highlights-grid" id="intelLiveFeed"></div>
     </div>
 
     <div id="sourcesView" style="display:none;">
@@ -620,7 +660,9 @@
       const courses = STATE.trending_courses || [];
       const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
       const logs = STATE.activity_logs || [];
+      const ci = STATE.competitor_intel || { summary: {}, rows: [], live_launch_feed: [] };
       document.getElementById('countCourses').textContent = courses.length;
+      document.getElementById('countIntel').textContent = (ci.rows || []).length;
       document.getElementById('countLifecycle').textContent = (lm.new_count || 0) + (lm.retire_count || 0);
       document.getElementById('countDeltas').textContent = (STATE.deltas || []).length;
       document.getElementById('countSources').textContent = `${STATE.sources_ok}/${STATE.sources_total}`;
@@ -647,6 +689,7 @@
       renderExecutiveOverview();
       renderLifecycle();
       renderCourses();
+      renderCompetitorIntel();
 
       const ecoCounts = {};
       for (const d of STATE.deltas) {
@@ -1151,16 +1194,17 @@
     }
 
     function switchTab(tab, skipSync) {
-      const valid = ['exec', 'lifecycle', 'courses', 'deltas', 'sources', 'logs'];
+      const valid = ['exec', 'lifecycle', 'courses', 'intel', 'deltas', 'sources', 'logs'];
       ACTIVE_TAB = valid.includes(tab) ? tab : 'exec';
       document.getElementById('execView').style.display = ACTIVE_TAB === 'exec' ? 'block' : 'none';
       document.getElementById('lifecycleView').style.display = ACTIVE_TAB === 'lifecycle' ? 'block' : 'none';
       document.getElementById('coursesView').style.display = ACTIVE_TAB === 'courses' ? 'block' : 'none';
+      document.getElementById('intelView').style.display = ACTIVE_TAB === 'intel' ? 'block' : 'none';
       document.getElementById('deltasView').style.display = ACTIVE_TAB === 'deltas' ? 'block' : 'none';
       document.getElementById('sourcesView').style.display = ACTIVE_TAB === 'sources' ? 'block' : 'none';
       document.getElementById('logsView').style.display = ACTIVE_TAB === 'logs' ? 'block' : 'none';
       const tabMap = {
-        exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses',
+        exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses', intel: 'tabIntel',
         deltas: 'tabDeltas', sources: 'tabSources', logs: 'tabLogs'
       };
       for (const [key, id] of Object.entries(tabMap)) {
@@ -1169,6 +1213,97 @@
         el.setAttribute('aria-pressed', ACTIVE_TAB === key ? 'true' : 'false');
       }
       if (!skipSync) syncUrl();
+    }
+
+    function saturationDot(sat) {
+      if (sat === 'Low') return 'dot-green';
+      if (sat === 'Medium') return 'dot-amber';
+      return 'dot-red';
+    }
+
+    function saturationLabel(sat) {
+      if (sat === 'Low') return 'Low · Blue Ocean';
+      if (sat === 'Medium') return 'Medium · Growing';
+      return 'High · Crowded';
+    }
+
+    function renderCompetitorIntel() {
+      const ci = STATE.competitor_intel || { summary: {}, rows: [], live_launch_feed: [] };
+      const sum = ci.summary || {};
+      document.getElementById('intelKpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Tracks Benchmarked</div><div class="kpi-value">${sum.total_tracks || 0}</div><div class="kpi-sub">Core Tracks first, then ERP</div></div>
+        <div class="kpi"><div class="kpi-label">Blue Ocean Tracks</div><div class="kpi-value" style="color:var(--green);">${sum.blue_ocean_count || 0}</div><div class="kpi-sub">Low competitor saturation</div></div>
+        <div class="kpi"><div class="kpi-label">Growing Markets</div><div class="kpi-value">${sum.growing_count || 0}</div><div class="kpi-sub">Medium saturation · differentiation key</div></div>
+        <div class="kpi"><div class="kpi-label">Live Course Signals</div><div class="kpi-value">${sum.live_signals_count || 0}</div><div class="kpi-sub">Detected across daily feeds</div></div>
+      `;
+
+      const q = (document.getElementById('intelSearch')?.value || '').toLowerCase().trim();
+      const grp = document.getElementById('intelGroupFilter')?.value || '';
+      const sat = document.getElementById('intelSatFilter')?.value || '';
+
+      const rows = (ci.rows || []).filter(r => {
+        if (grp && r.track_group !== grp) return false;
+        if (sat && r.saturation !== sat) return false;
+        if (q) {
+          const hay = [
+            r.ecosystem, r.price_band, r.what_they_cover, r.white_space_gap, r.tayana_edge,
+            ...(r.competitors || []).map(c => `${c.provider} ${c.offering} ${c.price}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('intelRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td>
+            <div style="font-weight:600;color:var(--text);">${escapeHtml(r.ecosystem)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin:2px 0 6px;">${escapeHtml(r.track_group)}</div>
+            <span class="status-tag"><span class="dot ${saturationDot(r.saturation)}"></span>${saturationLabel(r.saturation)}</span>
+          </td>
+          <td>
+            <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;">Band: ${escapeHtml(r.price_band)}</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              ${(r.competitors || []).map(c => `
+                <div style="font-size:11.5px;line-height:1.35;">
+                  <span style="font-weight:600;">${escapeHtml(c.provider)}</span>: ${escapeHtml(c.offering)}
+                  <span style="color:var(--text-muted);">(${escapeHtml(c.price)})</span>
+                </div>
+              `).join('')}
+            </div>
+          </td>
+          <td>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:5px;">
+              <strong style="color:var(--text);">Competitors cover:</strong> ${escapeHtml(r.what_they_cover)}
+            </div>
+            <div style="font-size:11.5px;color:var(--amber);margin-bottom:5px;">
+              <strong>White-Space Gap:</strong> ${escapeHtml(r.white_space_gap)}
+            </div>
+            <div style="font-size:11.5px;color:var(--green);">
+              <strong>Tayana Edge:</strong> ${escapeHtml(r.tayana_edge)}
+            </div>
+          </td>
+          <td>
+            <div style="font-size:11.5px;font-weight:600;margin-bottom:6px;">${r.live_signals_count} live signals</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <button type="button" class="btn btn-sm" onclick="drillEcosystem('${escapeHtml(r.ecosystem)}')">View Deltas →</button>
+              <button type="button" class="btn btn-sm" onclick="switchTab('courses')">Trending Courses →</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter.</td></tr>`;
+
+      const feed = ci.live_launch_feed || [];
+      document.getElementById('intelLiveFeed').innerHTML = feed.length ? feed.slice(0, 9).map(item => `
+        <div class="highlight-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${escapeHtml(item.ecosystem)}</span>
+            <span class="status-tag"><span class="dot ${statusDot(item.impact)}"></span>${escapeHtml(item.impact)}</span>
+          </div>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>
+          <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(item.source_name)} · ${escapeHtml(item.published_at)}</div>
+        </div>
+      `).join('') : `<div class="highlight-card"><div style="color:var(--text-muted);">No live course/certification signals detected in the current scan.</div></div>`;
     }
 
     function escapeHtml(s) {
