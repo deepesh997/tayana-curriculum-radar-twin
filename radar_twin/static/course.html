@@ -87,7 +87,17 @@
       border-radius: var(--radius-sm);
     }
 
-    main { max-width: 1040px; margin: 0 auto; padding: 22px 24px 60px; }
+    main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 48px; }
+
+    .course-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .course-layout { grid-template-columns: 1fr; }
+    }
 
     .card {
       background: var(--surface);
@@ -257,56 +267,60 @@
           </div>
         </section>
 
-        <section class="card">
-          <h2>8-Lesson Enterprise Curriculum &amp; Lab Blueprint</h2>
-          <table>
-            <thead>
-              <tr>
-                <th style="width:95px;">Lesson</th>
-                <th>Topic &amp; Hands-On Scope</th>
-                <th style="width:190px;">Format</th>
-                <th style="width:85px;">Duration</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${lessons.map(l => `
-                <tr class="${l.isL4 ? 'l4-row' : ''}">
-                  <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${l.num}</td>
-                  <td style="font-weight:${l.isL4 ? '600' : '400'};">${escapeHtml(l.title)}</td>
-                  <td><span class="status-tag">${escapeHtml(l.type)}</span></td>
-                  <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${l.mins}</td>
+        <div class="course-layout">
+          <section class="card">
+            <h2>8-Lesson Enterprise Curriculum &amp; Lab Blueprint</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:95px;">Lesson</th>
+                  <th>Topic &amp; Hands-On Scope</th>
+                  <th style="width:190px;">Format</th>
+                  <th style="width:85px;">Duration</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </section>
+              </thead>
+              <tbody>
+                ${lessons.map(l => `
+                  <tr class="${l.isL4 ? 'l4-row' : ''}">
+                    <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${l.num}</td>
+                    <td style="font-weight:${l.isL4 ? '600' : '400'};">${escapeHtml(l.title)}</td>
+                    <td><span class="status-tag">${escapeHtml(l.type)}</span></td>
+                    <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${l.mins}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </section>
 
-        <section class="card">
-          <h2>Market Evidence &amp; Reference Links</h2>
-          <div class="evidence-list">
-            ${(c.supporting_items || []).map(s => `
-              <div class="evidence-item">
-                <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>
-                <span class="status-tag">${escapeHtml(s.impact)} · ${escapeHtml(s.published_at)}</span>
+          <div>
+            <section class="card">
+              <h2>Market Evidence &amp; Reference Links</h2>
+              <div class="evidence-list">
+                ${(c.supporting_items || []).map(s => `
+                  <div class="evidence-item">
+                    <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>
+                    <span class="status-tag">${escapeHtml(s.impact)} · ${escapeHtml(s.published_at)}</span>
+                  </div>
+                `).join('')}
               </div>
-            `).join('')}
-          </div>
-        </section>
+            </section>
 
-        <section class="card">
-          <h2>First Champion Execution Checklist (Lesson 4 Standard)</h2>
-          <ul class="checklist">
-            ${[
-              'Validate vendor API / studio workflow in sandbox',
-              'Record end-to-end walkthrough & architecture diagram',
-              'Package prompt templates, n8n/Python starter repo, and assessment rubric'
-            ].map((label, i) => {
-              const key = `l4chk:${c.course_id}:${i}`;
-              const checked = localStorage.getItem(key) === '1' ? 'checked' : '';
-              return `<li><label><input type="checkbox" ${checked} onchange="localStorage.setItem('${key}', this.checked ? '1' : '0')" /> ${escapeHtml(label)}</label></li>`;
-            }).join('')}
-          </ul>
-        </section>
+            <section class="card">
+              <h2>First Champion Execution Checklist (Lesson 4 Standard)</h2>
+              <ul class="checklist">
+                ${[
+                  'Validate vendor API / studio workflow in sandbox',
+                  'Record end-to-end walkthrough & architecture diagram',
+                  'Package prompt templates, n8n/Python starter repo, and assessment rubric'
+                ].map((label, i) => {
+                  const key = `l4chk:${c.course_id}:${i}`;
+                  const checked = localStorage.getItem(key) === '1' ? 'checked' : '';
+                  return `<li><label><input type="checkbox" ${checked} onchange="localStorage.setItem('${key}', this.checked ? '1' : '0')" /> ${escapeHtml(label)}</label></li>`;
+                }).join('')}
+              </ul>
+            </section>
+          </div>
+        </div>
       `;
     }
 
