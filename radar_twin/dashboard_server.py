@@ -340,6 +340,14 @@ def _build_dashboard_state() -> Dict[str, Any]:
         vendor_first = [d for d in e_deltas if not d["title"].startswith("[GitHub]")]
         top_pick = (vendor_first or e_deltas)[0] if (vendor_first or e_deltas) else None
         mkt = intel_by_eco.get(ename, {})
+        mkt["linked_courses"] = [
+            {
+                "course_id": c["course_id"],
+                "proposed_title": c["proposed_title"],
+                "approval_status": c["approval_status"],
+            }
+            for c in e_courses
+        ]
         ecosystem_scorecard.append({
             "ecosystem": ename,
             "roadmap_stage": eco["roadmap_stage"],
