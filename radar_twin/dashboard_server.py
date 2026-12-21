@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 import yaml
 
 from .analyzer import build_lifecycle_matrix, synthesize_trending_courses
+from .fetcher import load_rss_config, save_rss_config
 from .market_intel import build_competitor_intel, build_costing_stack
 from .run_radar import main as run_radar_main
 
@@ -464,6 +465,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         "lifecycle_matrix": lifecycle_matrix,
         "competitor_intel": competitor_intel,
         "costing_stack": costing_stack,
+        "rss_config": load_rss_config(STATE_DIR),
         "activity_logs": activity_logs,
         "scheduled_tasks": scheduled_tasks,
         "current_task": current_task,
@@ -854,6 +856,63 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         duration_sec=0.35,
                         details=f"Executed scheduled job '{target['task_name']}' ({target['engine']}).",
                     )
+            self._send_json({"ok": True, "state": _build_dashboard_state()})
+        elif parsed.path == "/api/rss-config":
+            body = self._read_json_body()
+            action = body.get("action")  # save_params | add_source | remove_source
+            cfg = load_rss_config(STATE_DIR)
+            if action == "save_params":
+                params = cfg.get("params", {})
+                params["timeout_sec"] = max(3, min(60, int(body.get("timeout_sec", params.get("timeout_sec", 12)))))
+                params["max_items_per_feed"] = max(3, min(50, int(body.get("max_items_per_feed", params.get("max_items_per_feed", 15)))))
+                params["lookback_days"] = max(1, min(30, int(body.get("lookback_days", params.get("lookback_days", 7)))))
+                params["dedup_enabled"] = bool(body.get("dedup_enabled", True))
+                cfg["params"] = params
+                save_rss_config(STATE_DIR, cfg)
+                _record_activity(
+                    task_name="Updated RSS Feed Parameters",
+                    status="Completed",
+                    actor="User / Reviewer",
+                    duration_sec=0.02,
+                    details=f"Timeout: {params['timeout_sec']}s · Max items: {params['max_items_per_feed']} · Lookback: {params['lookback_days']}d · Dedup: {params['dedup_enabled']}",
+                )
+            elif action == "add_source":
+                eid = (body.get("ecosystem_id") or "").strip()
+                name = (body.get("name") or "").strip()
+                stype = (body.get("type") or "rss").strip()
+                url = (body.get("url") or "").strip()
+                if not eid or not name or not url:
+                    self._send_json({"ok": False, "error": "ecosystem_id, name, and url are required"}, status=400)
+                    return
+                custom = cfg.get("custom_sources", [])
+                custom.append({"ecosystem_id": eid, "name": name, "type": stype, "url": url})
+                cfg["custom_sources"] = custom
+                save_rss_config(STATE_DIR, cfg)
+                _record_activity(
+                    task_name=f"Added Feed: {name}",
+                    status="Completed",
+                    actor="User / Reviewer",
+                    duration_sec=0.02,
+                    details=f"{eid} ({stype}): {url}",
+                )
+            elif action == "remove_source":
+                eid = (body.get("ecosystem_id") or "").strip()
+                url = (body.get("url") or "").strip()
+                cfg["custom_sources"] = [
+                    s for s in cfg.get("custom_sources", [])
+                    if not (s.get("ecosystem_id") == eid and s.get("url") == url)
+                ]
+                save_rss_config(STATE_DIR, cfg)
+                _record_activity(
+                    task_name="Removed Custom RSS Feed",
+                    status="Completed",
+                    actor="User / Reviewer",
+                    duration_sec=0.02,
+                    details=f"{eid}: {url}",
+                )
+            else:
+                self._send_json({"ok": False, "error": "Unknown action"}, status=400)
+                return
             self._send_json({"ok": True, "state": _build_dashboard_state()})
         else:
             self._send_json({"error": "Not found"}, status=404)

@@ -11,7 +11,13 @@ from typing import List
 import yaml
 
 from .analyzer import analyze_items
-from .fetcher import fetch_ecosystem_sources, load_seen_ids, save_seen_ids
+from .fetcher import (
+    fetch_ecosystem_sources,
+    load_rss_config,
+    load_seen_ids,
+    merge_custom_sources,
+    save_seen_ids,
+)
 from .reporter import write_reports
 from .tracker_loader import load_curriculum_baseline
 
@@ -32,15 +38,23 @@ def main(argv: List[str] | None = None) -> int:
     with open(config_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
-    ecosystems = cfg.get("ecosystems", [])
+    rss_cfg = load_rss_config(os.path.join(pkg_dir, "state"))
+    rss_params = rss_cfg.get("params", {})
+    ecosystems = merge_custom_sources(cfg.get("ecosystems", []), rss_cfg)
     if args.ecosystem:
         wanted = {x.strip().lower() for x in args.ecosystem.split(",") if x.strip()}
         ecosystems = [e for e in ecosystems if e["id"].lower() in wanted]
 
     curriculum = load_curriculum_baseline(workspace_dir)
-    raw_items, statuses = fetch_ecosystem_sources(ecosystems)
+    raw_items, statuses = fetch_ecosystem_sources(
+        ecosystems,
+        timeout=int(rss_params.get("timeout_sec", 12)),
+        max_items=int(rss_params.get("max_items_per_feed", 15)),
+        lookback_days=int(rss_params.get("lookback_days", 7)),
+    )
 
-    seen = {} if args.ignore_seen else load_seen_ids(state_path)
+    dedup_enabled = bool(rss_params.get("dedup_enabled", True))
+    seen = {} if (args.ignore_seen or not dedup_enabled) else load_seen_ids(state_path)
     new_items = [item for item in raw_items if item.item_id not in seen]
 
     deltas = analyze_items(new_items, ecosystems, curriculum)

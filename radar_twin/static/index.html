@@ -546,6 +546,33 @@
         </table>
       </div>
 
+      <div class="section-heading">RSS Feed Parameters &amp; Custom Feeds</div>
+      <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div class="toolbar-group">
+          <label for="rssTimeout" style="font-size:11.5px;color:var(--text-secondary);">Timeout (s):</label>
+          <input type="number" id="rssTimeout" min="3" max="60" value="12" style="width:70px;height:27px;padding:0 7px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);" />
+          <label for="rssMaxItems" style="font-size:11.5px;color:var(--text-secondary);">Max items/feed:</label>
+          <input type="number" id="rssMaxItems" min="3" max="50" value="15" style="width:70px;height:27px;padding:0 7px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);" />
+          <label for="rssLookback" style="font-size:11.5px;color:var(--text-secondary);">Lookback (days):</label>
+          <input type="number" id="rssLookback" min="1" max="30" value="7" style="width:70px;height:27px;padding:0 7px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);" />
+          <label style="font-size:11.5px;color:var(--text-secondary);display:inline-flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="rssDedup" checked /> Deduplicate seen items
+          </label>
+          <button type="button" class="btn btn-sm" onclick="saveRssParams()">Save Parameters</button>
+        </div>
+        <div class="toolbar-group">
+          <select id="rssEcoSelect" aria-label="Track for new RSS feed" style="width:165px;"></select>
+          <input type="text" id="rssSourceName" aria-label="Feed name" autocomplete="off" placeholder="Feed name (e.g. SAP AI Blog)…" style="width:190px;" />
+          <select id="rssSourceType" aria-label="Feed type" style="width:130px;">
+            <option value="rss">RSS / Atom</option>
+            <option value="github_search">GitHub Search</option>
+          </select>
+          <input type="url" id="rssSourceUrl" aria-label="Feed URL" autocomplete="off" placeholder="https://…" style="flex:1;min-width:220px;height:29px;padding:0 9px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="addRssSource()">+ Add Feed</button>
+        </div>
+        <div id="customSourcesList" style="font-size:11.5px;color:var(--text-secondary);"></div>
+      </div>
+
       <div class="section-heading">Source Health (Live Feeds &amp; GitHub API)</div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
@@ -822,6 +849,7 @@
 
       renderTable();
       renderSources();
+      renderRssConfig();
       renderLogs();
     }
 
@@ -1522,6 +1550,60 @@
           <td class="num" style="font-weight:600;color:var(--green);">${escapeHtml(t.twin_run_cost)}</td>
         </tr>
       `).join('');
+    }
+
+    function renderRssConfig() {
+      const cfg = STATE.rss_config || { params: {}, custom_sources: [] };
+      const p = cfg.params || {};
+      if (document.getElementById('rssTimeout')) document.getElementById('rssTimeout').value = p.timeout_sec ?? 12;
+      if (document.getElementById('rssMaxItems')) document.getElementById('rssMaxItems').value = p.max_items_per_feed ?? 15;
+      if (document.getElementById('rssLookback')) document.getElementById('rssLookback').value = p.lookback_days ?? 7;
+      if (document.getElementById('rssDedup')) document.getElementById('rssDedup').checked = p.dedup_enabled !== false;
+
+      const ecoSel = document.getElementById('rssEcoSelect');
+      if (ecoSel && STATE.ecosystems) {
+        const prev = ecoSel.value;
+        ecoSel.innerHTML = STATE.ecosystems.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+        if (prev) ecoSel.value = prev;
+      }
+
+      const custom = cfg.custom_sources || [];
+      const listEl = document.getElementById('customSourcesList');
+      if (listEl) {
+        listEl.innerHTML = custom.length ? `<strong>Custom Feeds (${custom.length}):</strong> ` + custom.map(s =>
+          `<span class="status-tag" style="margin:2px 4px 2px 0;">${escapeHtml(s.ecosystem_id)} · ${escapeHtml(s.name)} <button type="button" aria-label="Remove ${escapeHtml(s.name)}" onclick="removeRssSource('${escapeHtml(s.ecosystem_id)}','${escapeHtml(s.url)}')" style="border:none;background:none;color:var(--red);cursor:pointer;font-weight:700;padding:0 2px;">×</button></span>`
+        ).join('') : `<span style="color:var(--text-muted);">No custom feeds added yet — using 35 built-in sources from ecosystems.yaml.</span>`;
+      }
+    }
+
+    async function saveRssParams() {
+      const data = await postJson('/api/rss-config', {
+        action: 'save_params',
+        timeout_sec: parseInt(document.getElementById('rssTimeout').value, 10) || 12,
+        max_items_per_feed: parseInt(document.getElementById('rssMaxItems').value, 10) || 15,
+        lookback_days: parseInt(document.getElementById('rssLookback').value, 10) || 7,
+        dedup_enabled: document.getElementById('rssDedup').checked,
+      });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast('RSS feed parameters saved'); }
+    }
+
+    async function addRssSource() {
+      const ecosystem_id = document.getElementById('rssEcoSelect').value;
+      const name = document.getElementById('rssSourceName').value.trim();
+      const type = document.getElementById('rssSourceType').value;
+      const url = document.getElementById('rssSourceUrl').value.trim();
+      if (!name || !url) { toast('Enter both feed name and URL.'); return; }
+      const data = await postJson('/api/rss-config', { action: 'add_source', ecosystem_id, name, type, url });
+      if (data && data.ok) {
+        document.getElementById('rssSourceName').value = '';
+        document.getElementById('rssSourceUrl').value = '';
+        STATE = data.state; renderAll(); toast(`Added feed: ${name}`);
+      }
+    }
+
+    async function removeRssSource(ecosystem_id, url) {
+      const data = await postJson('/api/rss-config', { action: 'remove_source', ecosystem_id, url });
+      if (data && data.ok) { STATE = data.state; renderAll(); toast('Custom feed removed'); }
     }
 
     function escapeHtml(s) {

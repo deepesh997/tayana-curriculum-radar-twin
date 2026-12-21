@@ -71,13 +71,19 @@ def _parse_date(date_str: str) -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def _parse_rss_or_atom(xml_text: str, eco_id: str, eco_name: str, src_name: str) -> List[RawItem]:
+def _parse_rss_or_atom(
+    xml_text: str,
+    eco_id: str,
+    eco_name: str,
+    src_name: str,
+    max_items: int = 15,
+) -> List[RawItem]:
     items: List[RawItem] = []
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
         soup = BeautifulSoup(xml_text, "html.parser")
-        for entry in soup.find_all(["item", "entry"])[:15]:
+        for entry in soup.find_all(["item", "entry"])[:max_items]:
             title = entry.find("title").get_text(strip=True) if entry.find("title") else ""
             link_tag = entry.find("link")
             url = ""
@@ -106,7 +112,7 @@ def _parse_rss_or_atom(xml_text: str, eco_id: str, eco_name: str, src_name: str)
     # Standard RSS <channel><item>
     channel_items = root.findall(".//item")
     if channel_items:
-        for el in channel_items[:15]:
+        for el in channel_items[:max_items]:
             title = (el.findtext("title") or "").strip()
             url = (el.findtext("link") or "").strip()
             summary = _clean_html(el.findtext("description") or el.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "")
@@ -130,7 +136,7 @@ def _parse_rss_or_atom(xml_text: str, eco_id: str, eco_name: str, src_name: str)
     # Atom <entry>
     ns = {"atom": "http://www.w3.org/2005/Atom"}
     entries = root.findall(".//atom:entry", ns) or root.findall(".//entry")
-    for el in entries[:15]:
+    for el in entries[:max_items]:
         title = (el.findtext("atom:title", default="", namespaces=ns) or el.findtext("title") or "").strip()
         link_el = el.find("atom:link", ns) or el.find("link")
         url = link_el.attrib.get("href", "") if link_el is not None else ""
@@ -164,7 +170,14 @@ def _parse_rss_or_atom(xml_text: str, eco_id: str, eco_name: str, src_name: str)
     return items
 
 
-def _fetch_github_search(url: str, eco_id: str, eco_name: str, src_name: str, timeout: int = 12) -> List[RawItem]:
+def _fetch_github_search(
+    url: str,
+    eco_id: str,
+    eco_name: str,
+    src_name: str,
+    timeout: int = 12,
+    max_items: int = 10,
+) -> List[RawItem]:
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
@@ -176,7 +189,7 @@ def _fetch_github_search(url: str, eco_id: str, eco_name: str, src_name: str, ti
     resp.raise_for_status()
     data = resp.json()
     items: List[RawItem] = []
-    for repo in data.get("items", [])[:10]:
+    for repo in data.get("items", [])[:max_items]:
         full_name = repo.get("full_name", "")
         html_url = repo.get("html_url", "")
         desc = repo.get("description") or "No description provided."
@@ -198,9 +211,63 @@ def _fetch_github_search(url: str, eco_id: str, eco_name: str, src_name: str, ti
     return items
 
 
+def default_rss_config() -> Dict[str, Any]:
+    return {
+        "params": {
+            "timeout_sec": 12,
+            "max_items_per_feed": 15,
+            "lookback_days": 7,
+            "dedup_enabled": True,
+        },
+        "custom_sources": [],
+    }
+
+
+def load_rss_config(state_dir: str) -> Dict[str, Any]:
+    path = os.path.join(state_dir, "rss_config.json")
+    cfg = default_rss_config()
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                cfg["params"].update(raw.get("params") or {})
+                if isinstance(raw.get("custom_sources"), list):
+                    cfg["custom_sources"] = raw["custom_sources"]
+        except Exception:
+            pass
+    return cfg
+
+
+def save_rss_config(state_dir: str, cfg: Dict[str, Any]) -> None:
+    os.makedirs(state_dir, exist_ok=True)
+    path = os.path.join(state_dir, "rss_config.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
+
+
+def merge_custom_sources(ecosystems: List[Dict[str, Any]], cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
+    custom = cfg.get("custom_sources") or []
+    if not custom:
+        return ecosystems
+    by_id = {e["id"]: {**e, "sources": list(e.get("sources", []))} for e in ecosystems}
+    for src in custom:
+        eid = src.get("ecosystem_id")
+        if eid in by_id and src.get("url"):
+            by_id[eid]["sources"].append({
+                "name": src.get("name") or "Custom RSS Feed",
+                "type": src.get("type") or "rss",
+                "url": src["url"],
+                "custom": True,
+            })
+    return [by_id[e["id"]] for e in ecosystems]
+
+
 def fetch_ecosystem_sources(
     ecosystems: List[Dict[str, Any]],
     timeout: int = 12,
+    max_items: int = 15,
+    lookback_days: int = 7,
 ) -> tuple[List[RawItem], List[SourceStatus]]:
     """Fetch all configured sources across ecosystems with fault isolation."""
     all_items: List[RawItem] = []
@@ -213,13 +280,15 @@ def fetch_ecosystem_sources(
             src_name = src["name"]
             src_type = src["type"]
             url = src["url"]
+            if lookback_days != 7 and "when:7d" in url:
+                url = url.replace("when:7d", f"when:{lookback_days}d")
             try:
                 if src_type == "github_search":
-                    fetched = _fetch_github_search(url, eco_id, eco_name, src_name, timeout=timeout)
+                    fetched = _fetch_github_search(url, eco_id, eco_name, src_name, timeout=timeout, max_items=max_items)
                 else:
                     resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
                     resp.raise_for_status()
-                    fetched = _parse_rss_or_atom(resp.text, eco_id, eco_name, src_name)
+                    fetched = _parse_rss_or_atom(resp.text, eco_id, eco_name, src_name, max_items=max_items)
                 all_items.extend(fetched)
                 statuses.append(
                     SourceStatus(
