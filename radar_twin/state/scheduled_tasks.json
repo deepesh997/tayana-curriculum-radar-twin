@@ -1,18 +1,18 @@
 [
   {
     "task_id": "sched-daily-scan",
-    "task_name": "Daily 10-Ecosystem Market Scan",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-16 08:00 IST",
+    "task_name": "Daily 16-Track Market Scan",
+    "cadence": "Daily at 08:00 IST",
+    "next_run": "2026-12-22 08:00 IST",
     "engine": "Python + n8n (wYgEWH933bzCHkNR)",
     "status": "Scheduled",
-    "description": "Polls all 10 enterprise ecosystems, deduplicates items, and updates deltas."
+    "description": "Polls all 16 tracks (6 Core + 10 ERP/CRM), deduplicates items, and updates deltas."
   },
   {
     "task_id": "sched-lifecycle-audit",
     "task_name": "Daily Lifecycle Audit (New / Retire / Replace)",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-16 08:05 IST",
+    "cadence": "Daily at 08:05 IST",
+    "next_run": "2026-12-22 08:05 IST",
     "engine": "Python Analyzer",
     "status": "Scheduled",
     "description": "Identifies outdated lessons to retire and maps modern vendor replacements."
@@ -20,8 +20,8 @@
   {
     "task_id": "sched-supabase-sync",
     "task_name": "Supabase Cloud State Sync",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-16 08:10 IST",
+    "cadence": "Daily at 08:10 IST",
+    "next_run": "2026-12-22 08:10 IST",
     "engine": "Supabase Postgres (qeqxvyfmanvxymszyfhm)",
     "status": "Scheduled",
     "description": "Syncs ecosystems, deltas, trending courses, and activity logs to cloud DB."
@@ -29,8 +29,8 @@
   {
     "task_id": "sched-exec-brief",
     "task_name": "Executive Daily Report Generation",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-16 08:15 IST",
+    "cadence": "Daily at 08:15 IST",
+    "next_run": "2026-12-22 08:15 IST",
     "engine": "Digital Twin Reporter",
     "status": "Scheduled",
     "description": "Compiles approved items, trending courses, and champion progress into .md/.xlsx."
@@ -38,17 +38,17 @@
   {
     "task_id": "sched-weekly-champions",
     "task_name": "Weekly First Champion Progress Review",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-21 09:00 IST",
+    "cadence": "Every Monday at 09:00 IST",
+    "next_run": "2026-12-28 09:00 IST",
     "engine": "n8n + Curriculum Twin",
     "status": "Scheduled",
-    "description": "Audits Lesson 4 milestones across Deepesh, Durgesh, and ecosystem champions."
+    "description": "Audits Topic 4 milestones across Deepesh, Durgesh, and ecosystem champions."
   },
   {
     "task_id": "sched-competitor-intel",
     "task_name": "Competitor Intel & Opportunity Scoring",
-    "cadence": "Daily at 10:30 IST",
-    "next_run": "2026-12-21 10:30 IST",
+    "cadence": "Daily at 08:20 IST",
+    "next_run": "2026-12-22 08:20 IST",
     "engine": "Python Market Intel",
     "status": "Scheduled",
     "description": "Refreshes competitor course launches, hiring demand scores, and pain reports."

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -186,6 +187,11 @@ def _fetch_github_search(
     if token:
         headers["Authorization"] = f"Bearer {token}"
     resp = requests.get(url, headers=headers, timeout=timeout)
+    if resp.status_code in (403, 429):
+        remaining = resp.headers.get("X-RateLimit-Remaining")
+        if remaining == "0" or "rate limit" in resp.text.lower():
+            hint = "Set GITHUB_TOKEN in .env to raise GitHub Search API limit (10 req/min unauthenticated)."
+            raise RuntimeError(f"{resp.status_code} GitHub rate limit exceeded. {hint}")
     resp.raise_for_status()
     data = resp.json()
     items: List[RawItem] = []
@@ -263,6 +269,28 @@ def merge_custom_sources(ecosystems: List[Dict[str, Any]], cfg: Dict[str, Any]) 
     return [by_id[e["id"]] for e in ecosystems]
 
 
+def _get_rss_with_retry(url: str, timeout: int, last_gnews_ts: float) -> tuple[requests.Response, float]:
+    is_gnews = "news.google.com" in url
+    if is_gnews:
+        elapsed = time.monotonic() - last_gnews_ts
+        if elapsed < 0.8:
+            time.sleep(0.8 - elapsed)
+        last_gnews_ts = time.monotonic()
+    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+    if resp.status_code == 429:
+        retry_after = resp.headers.get("Retry-After")
+        try:
+            wait_s = min(float(retry_after), 3.0) if retry_after else 2.0
+        except ValueError:
+            wait_s = 2.0
+        time.sleep(wait_s)
+        if is_gnews:
+            last_gnews_ts = time.monotonic()
+        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+    resp.raise_for_status()
+    return resp, last_gnews_ts
+
+
 def fetch_ecosystem_sources(
     ecosystems: List[Dict[str, Any]],
     timeout: int = 12,
@@ -272,6 +300,9 @@ def fetch_ecosystem_sources(
     """Fetch all configured sources across ecosystems with fault isolation."""
     all_items: List[RawItem] = []
     statuses: List[SourceStatus] = []
+    last_gnews_ts = 0.0
+    last_github_ts = 0.0
+    github_rate_limited = False
 
     for eco in ecosystems:
         eco_id = eco["id"]
@@ -284,10 +315,19 @@ def fetch_ecosystem_sources(
                 url = url.replace("when:7d", f"when:{lookback_days}d")
             try:
                 if src_type == "github_search":
+                    if github_rate_limited:
+                        raise RuntimeError(
+                            "Skipped: GitHub Search API rate limit already exhausted. "
+                            "Set GITHUB_TOKEN in .env to raise the 10 req/min limit."
+                        )
+                    min_gap = 0.2 if os.environ.get("GITHUB_TOKEN") else 0.5
+                    elapsed = time.monotonic() - last_github_ts
+                    if last_github_ts and elapsed < min_gap:
+                        time.sleep(min_gap - elapsed)
+                    last_github_ts = time.monotonic()
                     fetched = _fetch_github_search(url, eco_id, eco_name, src_name, timeout=timeout, max_items=max_items)
                 else:
-                    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-                    resp.raise_for_status()
+                    resp, last_gnews_ts = _get_rss_with_retry(url, timeout=timeout, last_gnews_ts=last_gnews_ts)
                     fetched = _parse_rss_or_atom(resp.text, eco_id, eco_name, src_name, max_items=max_items)
                 all_items.extend(fetched)
                 statuses.append(
@@ -302,6 +342,9 @@ def fetch_ecosystem_sources(
                     )
                 )
             except Exception as exc:
+                msg = str(exc)[:180]
+                if src_type == "github_search" and "rate limit" in msg.lower():
+                    github_rate_limited = True
                 statuses.append(
                     SourceStatus(
                         ecosystem_id=eco_id,
@@ -311,7 +354,7 @@ def fetch_ecosystem_sources(
                         url=url,
                         ok=False,
                         items_fetched=0,
-                        error=str(exc)[:180],
+                        error=msg,
                     )
                 )
     return all_items, statuses

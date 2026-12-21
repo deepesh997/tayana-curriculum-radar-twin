@@ -1,5 +1,5 @@
 # Tayana Academy — Market & Ecosystem Radar Twin
-# Configuration for all 10 Enterprise Ecosystems
+# Configuration for all 16 tracks (6 Core Tracks + 10 Enterprise ERP/CRM Ecosystems)
 
 ecosystems:
   - id: low_code
@@ -166,9 +166,9 @@ ecosystems:
     platforms: ["Sage Intacct", "Sage X3", "Sage Copilot"]
     keywords: ["sage", "copilot", "ai", "agent", "intacct", "x3", "automation", "accounting", "erp"]
     sources:
-      - name: Sage Advice Blog
+      - name: Sage AI & Intacct News (Bing RSS)
         type: rss
-        url: https://www.sage.com/en-us/blog/feed/
+        url: https://www.bing.com/news/search?q=Sage+Intacct+Copilot+AI&format=rss
       - name: GitHub Sage AI/ERP Repos
         type: github_search
         url: https://api.github.com/search/repositories?q=sage+intacct+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6

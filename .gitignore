@@ -1,16 +1,82 @@
-# Python / OS / IDE
-__pycache__/
-*.pyc
-*.pyo
-.env
-.env.local
-.env.*.local
-!.env.example
-*.log
-.DS_Store
-Thumbs.db
+# ==============================================================================
+# Tayana Academy — Market & Curriculum Radar Twin (.gitignore)
+# ==============================================================================
 
-# Local agent / workspace folders not needed for deploy
+# --- Environment & Secrets (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+credentials.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Virtual Environments ---
+.venv/
+venv/
+ENV/
+env/
+
+# --- Testing, Type Checking & Linting ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# --- Logs, PID & Runtime Temp Files ---
+logs/
+*.log
+*.pid
+*.tmp
+tmp/
+temp/
+
+# --- Office Temporary / Lock Files ---
+~$*.xlsx
+~$*.xls
+~$*.docx
+~$*.pptx
+
+# --- OS & Editor Files ---
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Local Agent / Workspace Artifacts ---
 .agent/
 .agents/
 .gemini/
@@ -23,7 +89,7 @@ adapters/
 content-requirements-generator/
 scripts/
 
-# Large non-radar binaries
+# --- Large Non-Radar Binaries ---
 *.pdf
 *.docx
 *.zip
