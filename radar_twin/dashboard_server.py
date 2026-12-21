@@ -919,24 +919,27 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
 
 
 def _scheduler_loop() -> None:
-    """Background loop that triggers daily 08:00 IST scan automatically."""
+    """Background loop that triggers daily 08:00 IST scan (and auto-catches up if digest is stale)."""
     last_run_date = ""
     while True:
         try:
             now_ist = datetime.now(IST)
             ist_hour = now_ist.hour
             ist_date = now_ist.strftime("%Y-%m-%d")
-            if ist_hour == 8 and last_run_date != ist_date:
+            digest_date = (_load_latest_digest().get("run_date") or "")
+            is_stale = bool(digest_date and digest_date < ist_date)
+            if (is_stale or ist_hour == 8) and last_run_date != ist_date:
                 tasks = _load_scheduled_tasks()
                 scan_task = next((t for t in tasks if t["task_id"] == "sched-daily-scan"), None)
                 if scan_task and scan_task.get("status") == "Scheduled":
                     if _RADAR_LOCK.acquire(blocking=False):
                         t0 = time.monotonic()
+                        trigger_note = "Auto catch-up scan (stale digest on startup)" if is_stale else "Scheduled 08:00 IST scan"
                         lid = _record_activity(
                             task_name="Scheduled Daily 10-Ecosystem Market Scan",
                             status="Running",
                             actor="Automated Scheduler",
-                            details="Running scheduled 08:00 IST scan across 10 ecosystems...",
+                            details=f"Running {trigger_note} across all 16 tracks…",
                         )
                         try:
                             run_radar_main([])
@@ -945,7 +948,7 @@ def _scheduler_loop() -> None:
                                 status="Completed",
                                 actor="Automated Scheduler",
                                 duration_sec=time.monotonic() - t0,
-                                details="Completed automated 08:00 IST scan and lifecycle audit.",
+                                details=f"Completed {trigger_note} and lifecycle audit.",
                                 log_id=lid,
                             )
                         finally:

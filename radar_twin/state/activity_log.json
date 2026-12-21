@@ -1,5 +1,257 @@
 [
   {
+    "log_id": "3b6f2a3d4d",
+    "timestamp": "2026-12-21 10:31:12 IST",
+    "task_name": "Competitor Intel & Opportunity Scoring",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Competitor Intel & Opportunity Scoring' (Python Market Intel)."
+  },
+  {
+    "log_id": "a92e056311",
+    "timestamp": "2026-12-21 10:31:12 IST",
+    "task_name": "Weekly First Champion Progress Review",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Weekly First Champion Progress Review' (n8n + Curriculum Twin)."
+  },
+  {
+    "log_id": "e7fd578ddb",
+    "timestamp": "2026-12-21 10:31:12 IST",
+    "task_name": "Executive Daily Report Generation",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Executive Daily Report Generation' (Digital Twin Reporter)."
+  },
+  {
+    "log_id": "6aff05e95b",
+    "timestamp": "2026-12-21 10:31:12 IST",
+    "task_name": "Supabase Cloud State Sync",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Supabase Cloud State Sync' (Supabase Postgres (qeqxvyfmanvxymszyfhm))."
+  },
+  {
+    "log_id": "2570ea1ab1",
+    "timestamp": "2026-12-21 10:31:12 IST",
+    "task_name": "Daily Lifecycle Audit (New / Retire / Replace)",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Daily Lifecycle Audit (New / Retire / Replace)' (Python Analyzer)."
+  },
+  {
+    "log_id": "b4b5f2f70c",
+    "timestamp": "2026-12-21 10:31:11 IST",
+    "task_name": "Daily 10-Ecosystem Market Scan",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 33.74,
+    "details": "Executed full 16-track market scan and refreshed Pending approvals."
+  },
+  {
+    "log_id": "d9d54b6d7a",
+    "timestamp": "2026-12-19 18:40:15 IST",
+    "task_name": "Executive Daily Report Generation",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Executive Daily Report Generation' (Digital Twin Reporter)."
+  },
+  {
+    "log_id": "de22b16b1b",
+    "timestamp": "2026-12-19 18:35:33 IST",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.2,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "f463d74d94",
+    "timestamp": "2026-12-19 18:35:32 IST",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "4f32d79d6b",
+    "timestamp": "2026-12-19 17:41:28 IST",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.11,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "7ecfd73baf",
+    "timestamp": "2026-12-19 17:41:28 IST",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "44d5ab9a3c",
+    "timestamp": "2026-12-19 11:56:05 UTC",
+    "task_name": "Daily 10-Ecosystem Market Scan",
+    "actor": "Scheduled Trigger (Manual Run)",
+    "status": "Completed",
+    "duration_sec": 0.35,
+    "details": "Executed scheduled job 'Daily 10-Ecosystem Market Scan' (Python + n8n (wYgEWH933bzCHkNR))."
+  },
+  {
+    "log_id": "6187fe46b4",
+    "timestamp": "2026-12-19 10:17:32 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "ae8ef853ac",
+    "timestamp": "2026-12-19 10:17:32 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "9bfa95718f",
+    "timestamp": "2026-12-19 10:14:21 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.14,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "e6c1e547a3",
+    "timestamp": "2026-12-19 10:14:21 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "555491542a",
+    "timestamp": "2026-12-19 10:12:12 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.12,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "92dd3a8102",
+    "timestamp": "2026-12-19 10:12:12 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "00d0e2e2e2",
+    "timestamp": "2026-12-19 10:12:06 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.11,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "8bf26e791f",
+    "timestamp": "2026-12-19 10:12:05 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "2d321ecbd2",
+    "timestamp": "2026-12-19 10:12:04 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.14,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "1c32cbc51b",
+    "timestamp": "2026-12-19 10:12:03 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "e3dcb5d01e",
+    "timestamp": "2026-12-19 10:03:02 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.08,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "869575c1cf",
+    "timestamp": "2026-12-19 10:03:01 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "6522efe904",
+    "timestamp": "2026-12-19 10:03:00 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.22,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "5b16d37e15",
+    "timestamp": "2026-12-19 10:02:59 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
+    "log_id": "19ffdac5d5",
+    "timestamp": "2026-12-19 10:02:51 UTC",
+    "task_name": "Generate Course Requirement & Outline",
+    "actor": "Digital Twin Agent",
+    "status": "Completed",
+    "duration_sec": 0.16,
+    "details": "Generated 4-module outline for course-salesforce-13958db4 -> course-salesforce-13958db4.md"
+  },
+  {
+    "log_id": "1b65841a0e",
+    "timestamp": "2026-12-19 10:02:51 UTC",
+    "task_name": "Approval Update (Approved)",
+    "actor": "Durgesh (Pro-Code Champion)",
+    "status": "Completed",
+    "duration_sec": 0.05,
+    "details": "Updated 1 item(s) to 'Approved' · Champion: Durgesh (Pro-Code Champion)"
+  },
+  {
     "log_id": "b5b891cc29",
     "timestamp": "2026-12-17 12:45:19 UTC",
     "task_name": "Daily Ecosystem Scan & Lifecycle Audit",
