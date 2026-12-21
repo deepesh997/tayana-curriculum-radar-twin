@@ -344,8 +344,8 @@
     </div>
 
     <div id="execView">
-      <div class="section-heading">2026–2027 Enterprise ERP &amp; AI Course Readiness</div>
-      <div class="table-wrap">
+      <div class="section-heading">Core Tracks — 2026 Foundation &amp; Agentic Cohorts (6)</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
         <table>
           <thead>
             <tr>
@@ -357,7 +357,24 @@
               <th>Top Highlight</th>
             </tr>
           </thead>
-          <tbody id="scorecardRows"></tbody>
+          <tbody id="coreScorecardRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Enterprise ERP &amp; CRM Ecosystems (10)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ecosystem</th>
+              <th>Lead / Champion</th>
+              <th>Opportunity &amp; Format</th>
+              <th>Updates</th>
+              <th>Courses</th>
+              <th>Top Highlight</th>
+            </tr>
+          </thead>
+          <tbody id="erpScorecardRows"></tbody>
         </table>
       </div>
 
@@ -852,9 +869,8 @@
       renderLogs();
     }
 
-    function renderExecutiveOverview() {
-      const sc = STATE.ecosystem_scorecard || [];
-      document.getElementById('scorecardRows').innerHTML = sc.map(row => `
+    function renderScorecardRow(row) {
+      return `
         <tr>
           <td>
             <a class="row-link" style="text-decoration:none;" href="/intel?track=${encodeURIComponent(row.ecosystem)}">${escapeHtml(row.ecosystem)} →</a>
@@ -869,7 +885,15 @@
           <td class="num">${row.trending_courses}${row.approved_actions ? ` <span style="color:var(--green);font-weight:600;">(${row.approved_actions})</span>` : ''}</td>
           <td onclick="event.stopPropagation()">${row.top_url ? `<a class="item-title truncate-link" style="font-size:12px;font-weight:500;" title="${escapeHtml(row.top_highlight)}" href="${escapeHtml(row.top_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.top_highlight)}</a>` : `<span class="truncate-link">${escapeHtml(row.top_highlight)}</span>`}</td>
         </tr>
-      `).join('');
+      `;
+    }
+
+    function renderExecutiveOverview() {
+      const sc = STATE.ecosystem_scorecard || [];
+      const coreRows = sc.filter(r => (r.roadmap_stage || '').includes('Core Track'));
+      const erpRows = sc.filter(r => !(r.roadmap_stage || '').includes('Core Track'));
+      document.getElementById('coreScorecardRows').innerHTML = coreRows.map(renderScorecardRow).join('');
+      document.getElementById('erpScorecardRows').innerHTML = erpRows.map(renderScorecardRow).join('');
 
       const highs = STATE.executive_highlights || [];
       document.getElementById('highlightsGrid').innerHTML = highs.map(h => `
