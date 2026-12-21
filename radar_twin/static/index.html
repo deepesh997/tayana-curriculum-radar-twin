@@ -1515,7 +1515,6 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);margin-top:auto;">
             <span style="font-size:11px;color:var(--text-muted);font-weight:500;">${(r.competitors || []).length} competitors · ${r.live_signals_count} course updates</span>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm" onclick="drillEcosystem('${escapeHtml(r.ecosystem)}')">View Deltas</button>
               <a class="btn btn-sm btn-primary" href="/intel?track=${encodeURIComponent(r.ecosystem)}">View Details →</a>
             </div>
           </div>
