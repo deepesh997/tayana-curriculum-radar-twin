@@ -434,3 +434,92 @@ def build_competitor_intel(
         "rows": rows,
         "live_launch_feed": live_launch_feed[:15],
     }
+
+
+def build_costing_stack(
+    ecosystems: List[Dict[str, Any]],
+    sources_total: int,
+    est_hours_saved: float,
+    intel_rows: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Summarize the real tools, models, hosting, and costing behind the Digital Twin."""
+    intel_by_eco = {r["ecosystem"]: r for r in intel_rows}
+    components = [
+        {
+            "layer": "Data Collection & Feed Ingestion",
+            "tool_or_model": "Python (requests, BeautifulSoup, ElementTree)",
+            "usage": f"Polls {sources_total} RSS/Atom feeds, Google News RSS, and GitHub Search API",
+            "tier": "Free / Public APIs",
+            "monthly_cost_usd": 0,
+            "notes": "No paid scraping proxy or paid API key required.",
+        },
+        {
+            "layer": "Diffing, Classification & Opportunity Scoring",
+            "tool_or_model": "Deterministic Python Engine (analyzer.py + market_intel.py)",
+            "usage": "Token-overlap diffing against .xlsx baselines, lifecycle audit, and opportunity scoring",
+            "tier": "Pro-Code (0 LLM tokens)",
+            "monthly_cost_usd": 0,
+            "notes": "Zero per-token API spend; runs in ~35s per full scan.",
+        },
+        {
+            "layer": "Orchestration & Daily Scheduling",
+            "tool_or_model": "n8n Workflow (wYgEWH933bzCHkNR) + Python IST Scheduler + cron-job.org",
+            "usage": "Daily 08:00 IST scan trigger, n8n notifications, and Render keep-alive",
+            "tier": "Existing / Free Tier",
+            "monthly_cost_usd": 0,
+            "notes": "Low-Code n8n handles alerts; Python handles deterministic scheduling.",
+        },
+        {
+            "layer": "Database & State Persistence",
+            "tool_or_model": "Supabase Postgres (qeqxvyfmanvxymszyfhm) + Local JSON State",
+            "usage": "Stores approvals, activity logs, scheduled tasks, and synced market deltas",
+            "tier": "Supabase Free Tier",
+            "monthly_cost_usd": 0,
+            "notes": "Upgrade to Supabase Pro ($25/mo) only if exceeding 500 MB DB.",
+        },
+        {
+            "layer": "Web App Hosting & Auto-Deploy",
+            "tool_or_model": "Render Web Service + GitHub (main auto-deploy)",
+            "usage": "Serves Control Dashboard, /intel, /course, and .xlsx/.md exports",
+            "tier": "Free ($0/mo) / Starter ($7/mo)",
+            "monthly_cost_usd": 0,
+            "notes": "Free tier sleeps after 15m idle; $7/mo Starter keeps 24/7 always-on without cron wake.",
+        },
+        {
+            "layer": "Optional AI Syllabus / Deep Synthesis Upgrade",
+            "tool_or_model": "Claude / OpenAI / Gemini API (Optional)",
+            "usage": "On-demand deep lesson-plan drafting or semantic clustering if enabled later",
+            "tier": "Pay-as-you-go (Currently Off)",
+            "monthly_cost_usd": 0,
+            "notes": "Estimated $5–$25/mo if enabled for daily LLM summarization.",
+        },
+    ]
+
+    track_stack = []
+    for eco in ecosystems:
+        ename = eco["name"]
+        mkt = intel_by_eco.get(ename, {})
+        track_stack.append({
+            "ecosystem": ename,
+            "roadmap_stage": eco.get("roadmap_stage", ""),
+            "platforms_tools": ", ".join(eco.get("platforms", [])),
+            "twin_tools": "RSS + GitHub API + Python Analyzer",
+            "recommended_format": mkt.get("recommended_format", "8-Topic Paid Cohort"),
+            "recommended_price": mkt.get("recommended_price", ""),
+            "twin_run_cost": "$0 / run",
+        })
+
+    current_monthly = sum(c["monthly_cost_usd"] for c in components)
+    est_value_saved = round(est_hours_saved * 50)
+    return {
+        "summary": {
+            "current_monthly_usd": current_monthly,
+            "always_on_monthly_usd": 7,
+            "llm_tokens_used": "0 (Deterministic Python)",
+            "research_hours_saved": est_hours_saved,
+            "est_monthly_value_usd": est_value_saved,
+            "tools_count": len(components),
+        },
+        "components": components,
+        "track_stack": track_stack,
+    }

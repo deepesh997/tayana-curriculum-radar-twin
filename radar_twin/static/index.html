@@ -338,6 +338,7 @@
         <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabIntel" onclick="switchTab('intel')">Competitor Intel (<span id="countIntel">0</span>)</button>
         <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabCosting" onclick="switchTab('costing')">Costing &amp; Stack</button>
         <button type="button" aria-pressed="false" id="tabOps" onclick="switchTab('ops')">Ops &amp; Logs (<span id="countOps">0</span>)</button>
       </div>
       <div id="liveTaskBadge"></div>
@@ -579,6 +580,42 @@
         </table>
       </div>
     </div>
+
+    <div id="costingView" style="display:none;">
+      <div class="kpis" id="costingKpis" style="margin-bottom:14px;"></div>
+
+      <div class="section-heading">Digital Twin Architecture, Models &amp; Monthly Costing</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:220px;">Layer</th>
+              <th style="width:270px;">Model / Tool Used</th>
+              <th>How It Is Used</th>
+              <th style="width:155px;">Plan / Tier</th>
+              <th style="width:95px;">Cost / Mo</th>
+            </tr>
+          </thead>
+          <tbody id="costingComponentRows"></tbody>
+        </table>
+      </div>
+
+      <div class="section-heading">Per-Track Tooling, Platforms &amp; Commercial Economics (16 Tracks)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:160px;">Track</th>
+              <th>Models / Platforms Taught</th>
+              <th style="width:210px;">Twin Monitoring Tools</th>
+              <th style="width:220px;">Recommended Packaging &amp; Price</th>
+              <th style="width:95px;">Scan Cost</th>
+            </tr>
+          </thead>
+          <tbody id="costingTrackRows"></tbody>
+        </table>
+      </div>
+    </div>
   </main>
 
   <dialog id="briefDialog">
@@ -760,6 +797,7 @@
       renderLifecycle();
       renderCourses();
       renderCompetitorIntel();
+      renderCostingStack();
 
       const ecoCounts = {};
       for (const d of STATE.deltas) {
@@ -1323,17 +1361,18 @@
 
     function switchTab(tab, skipSync) {
       const normalized = (tab === 'sources' || tab === 'logs') ? 'ops' : tab;
-      const valid = ['exec', 'lifecycle', 'courses', 'intel', 'deltas', 'ops'];
+      const valid = ['exec', 'lifecycle', 'courses', 'intel', 'deltas', 'costing', 'ops'];
       ACTIVE_TAB = valid.includes(normalized) ? normalized : 'exec';
       document.getElementById('execView').style.display = ACTIVE_TAB === 'exec' ? 'block' : 'none';
       document.getElementById('lifecycleView').style.display = ACTIVE_TAB === 'lifecycle' ? 'block' : 'none';
       document.getElementById('coursesView').style.display = ACTIVE_TAB === 'courses' ? 'block' : 'none';
       document.getElementById('intelView').style.display = ACTIVE_TAB === 'intel' ? 'block' : 'none';
       document.getElementById('deltasView').style.display = ACTIVE_TAB === 'deltas' ? 'block' : 'none';
+      document.getElementById('costingView').style.display = ACTIVE_TAB === 'costing' ? 'block' : 'none';
       document.getElementById('opsView').style.display = ACTIVE_TAB === 'ops' ? 'block' : 'none';
       const tabMap = {
         exec: 'tabExec', lifecycle: 'tabLifecycle', courses: 'tabCourses',
-        intel: 'tabIntel', deltas: 'tabDeltas', ops: 'tabOps'
+        intel: 'tabIntel', deltas: 'tabDeltas', costing: 'tabCosting', ops: 'tabOps'
       };
       for (const [key, id] of Object.entries(tabMap)) {
         const el = document.getElementById(id);
@@ -1443,6 +1482,46 @@
           <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(item.source_name)} · ${escapeHtml(item.published_at)}</div>
         </div>
       `).join('') : `<div class="highlight-card"><div style="color:var(--text-muted);">No competitor course or certification updates detected in the current scan.</div></div>`;
+    }
+
+    function renderCostingStack() {
+      const cs = STATE.costing_stack || { summary: {}, components: [], track_stack: [] };
+      const sum = cs.summary || {};
+      document.getElementById('costingKpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Current Monthly Cost</div><div class="kpi-value" style="color:var(--green);">$${sum.current_monthly_usd || 0}<span style="font-size:13px;color:var(--text-muted);font-weight:500;">/mo</span></div><div class="kpi-sub">Free tier + deterministic Python</div></div>
+        <div class="kpi"><div class="kpi-label">Always-On Render Option</div><div class="kpi-value">$${sum.always_on_monthly_usd || 7}<span style="font-size:13px;color:var(--text-muted);font-weight:500;">/mo</span></div><div class="kpi-sub">Render Starter (zero sleep)</div></div>
+        <div class="kpi"><div class="kpi-label">LLM Token Spend</div><div class="kpi-value" style="font-size:16px;">${escapeHtml(sum.llm_tokens_used || '0')}</div><div class="kpi-sub">Optional Claude/OpenAI/Gemini upgrade</div></div>
+        <div class="kpi"><div class="kpi-label">Est. Analyst Value Saved</div><div class="kpi-value">$${(sum.est_monthly_value_usd || 0).toLocaleString()}</div><div class="kpi-sub">${sum.research_hours_saved || 0} hrs saved @ $50/hr</div></div>
+      `;
+
+      document.getElementById('costingComponentRows').innerHTML = (cs.components || []).map(c => `
+        <tr>
+          <td style="font-weight:600;">${escapeHtml(c.layer)}</td>
+          <td>
+            <div style="font-weight:600;color:var(--text);">${escapeHtml(c.tool_or_model)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(c.notes)}</div>
+          </td>
+          <td style="color:var(--text-secondary);">${escapeHtml(c.usage)}</td>
+          <td><span class="status-tag">${escapeHtml(c.tier)}</span></td>
+          <td class="num" style="font-weight:600;color:var(--green);">$${c.monthly_cost_usd}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('costingTrackRows').innerHTML = (cs.track_stack || []).map(t => `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${escapeHtml(t.ecosystem)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(t.roadmap_stage)}</div>
+          </td>
+          <td style="color:var(--text-secondary);">${escapeHtml(t.platforms_tools)}</td>
+          <td style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(t.twin_tools)}</td>
+          <td>
+            <div style="font-weight:600;font-size:11.5px;">${escapeHtml(t.recommended_format)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(t.recommended_price)}</div>
+          </td>
+          <td class="num" style="font-weight:600;color:var(--green);">${escapeHtml(t.twin_run_cost)}</td>
+        </tr>
+      `).join('');
     }
 
     function escapeHtml(s) {

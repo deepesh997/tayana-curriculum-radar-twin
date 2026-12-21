@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 import yaml
 
 from .analyzer import build_lifecycle_matrix, synthesize_trending_courses
-from .market_intel import build_competitor_intel
+from .market_intel import build_competitor_intel, build_costing_stack
 from .run_radar import main as run_radar_main
 
 PKG_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -423,6 +423,12 @@ def _build_dashboard_state() -> Dict[str, Any]:
     ][:8]
 
     est_hours_saved = round(digest.get("sources_ok", 0) * 0.5 + len(enriched_deltas) * 0.25, 1)
+    costing_stack = build_costing_stack(
+        ecosystems,
+        digest.get("sources_total", 0),
+        est_hours_saved,
+        competitor_intel.get("rows", []),
+    )
 
     high_priority = [d for d in enriched_deltas if d["impact"] == "High" and d["approval_status"] == "Pending"]
     outdated = [d for d in enriched_deltas if d["category"] == "OUTDATED_LESSON_ALERT"]
@@ -457,6 +463,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         "trending_courses": trending_courses,
         "lifecycle_matrix": lifecycle_matrix,
         "competitor_intel": competitor_intel,
+        "costing_stack": costing_stack,
         "activity_logs": activity_logs,
         "scheduled_tasks": scheduled_tasks,
         "current_task": current_task,
