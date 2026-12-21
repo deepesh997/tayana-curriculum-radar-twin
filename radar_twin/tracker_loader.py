@@ -34,19 +34,24 @@ def _tokenize(text: str) -> set[str]:
 
 
 def load_curriculum_baseline(workspace_dir: str) -> List[CurriculumItem]:
-    """Scan workspace .xlsx course trackers and Discovery Center catalogs."""
+    """Scan data/baselines/ (and workspace root fallback) for .xlsx course trackers and catalogs."""
     items: List[CurriculumItem] = []
 
-    tracker_patterns = [
-        os.path.join(workspace_dir, "*Course_Tracker*.xlsx"),
-        os.path.join(workspace_dir, "*Master_Outline*.xlsx"),
-    ]
-    seen_files: set[str] = set()
-    for pattern in tracker_patterns:
+    search_dirs = [os.path.join(workspace_dir, "data", "baselines"), workspace_dir]
+    seen_basenames: set[str] = set()
+
+    tracker_globs: list[str] = []
+    for d in search_dirs:
+        if os.path.isdir(d):
+            tracker_globs.append(os.path.join(d, "*Course_Tracker*.xlsx"))
+            tracker_globs.append(os.path.join(d, "*Master_Outline*.xlsx"))
+
+    for pattern in tracker_globs:
         for path in sorted(glob.glob(pattern)):
-            if path in seen_files or os.path.basename(path).startswith("~$"):
+            bname = os.path.basename(path)
+            if bname in seen_basenames or bname.startswith("~$"):
                 continue
-            seen_files.add(path)
+            seen_basenames.add(bname)
             try:
                 wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
                 ws = wb[wb.sheetnames[0]]
@@ -86,10 +91,15 @@ def load_curriculum_baseline(workspace_dir: str) -> List[CurriculumItem]:
                 continue
 
     # Also load SAP Discovery Center AI Agents catalog if present
-    dc_files = glob.glob(os.path.join(workspace_dir, "*Discovery_Center_AI_Agents*.xlsx"))
+    dc_files: list[str] = []
+    for d in search_dirs:
+        if os.path.isdir(d):
+            dc_files.extend(sorted(glob.glob(os.path.join(d, "*Discovery_Center_AI_Agents*.xlsx"))))
     for path in dc_files:
-        if os.path.basename(path).startswith("~$"):
+        bname = os.path.basename(path)
+        if bname in seen_basenames or bname.startswith("~$"):
             continue
+        seen_basenames.add(bname)
         try:
             wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
             for sheet in wb.sheetnames:

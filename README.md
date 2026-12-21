@@ -1,11 +1,11 @@
 # Tayana Academy — Market & Curriculum Radar Twin
 
-Automated Digital Twin for monitoring **13 Enterprise ERP & AI Tracks** (SAP, Microsoft Dynamics, Acumatica, Oracle, Sage, SYSPRO, NetSuite, ServiceNow, Salesforce, Workday, Foundation Models & MCP, Low-Code & Voice AI, Pro-Code Agent Frameworks).
+Automated Digital Twin for monitoring **16 Tracks** (**6 Core Tracks** — Low-Code, Pro-Code, Python Foundation, ML Engineering, AI Engineering, Full Stack Foundation — plus **10 Enterprise ERP/CRM Ecosystems** — SAP, Microsoft Dynamics, Acumatica, Oracle, Sage, SYSPRO, NetSuite, ServiceNow, Salesforce, Workday).
 
 ## Features
 - **Executive Overview:** 2026–2027 ERP & AI Course Readiness Scorecard with interactive drill-down.
 - **Daily Lifecycle:** Tracks **What is New**, **To Be Retired**, and **Modern Replacement**.
-- **Trending Courses:** Auto-synthesized course proposals with **8-Lesson Spec** generation and **Lesson 4** First Champion milestone tracking.
+- **Trending Courses:** Auto-synthesized course proposals with **8-Topic Spec** generation and **Topic 4** First Champion milestone tracking.
 - **Schedule & Activity Log:** Automated daily 08:00 IST scan + execution audit log.
 
 ## Run Locally

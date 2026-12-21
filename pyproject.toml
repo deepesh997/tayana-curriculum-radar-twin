@@ -1,0 +1,20 @@
+[project]
+name = "tayana-curriculum-radar-twin"
+version = "1.0.0"
+description = "Tayana Academy — Market & Curriculum Radar Twin for 16 Enterprise ERP & AI tracks."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "openpyxl>=3.1.0",
+    "pyyaml>=6.0.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
