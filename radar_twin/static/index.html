@@ -385,7 +385,24 @@
     <div id="lifecycleView" style="display:none;">
       <div class="kpis" id="lifecycleKpis" style="margin-bottom:14px;"></div>
 
-      <div class="section-heading">To Be Retired &amp; Modern Replacement</div>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="lifecycleSearch" aria-label="Search lifecycle items" autocomplete="off" placeholder="Search lesson, replacement, or track…" oninput="renderLifecycle()" style="width:230px" />
+          <select id="lifecycleTrackFilter" aria-label="Filter lifecycle by track" onchange="renderLifecycle()">
+            <option value="">All Tracks</option>
+          </select>
+          <select id="lifecycleStatusFilter" aria-label="Filter lifecycle by status" onchange="renderLifecycle()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('lifecycleSearch').value='';document.getElementById('lifecycleTrackFilter').value='';document.getElementById('lifecycleStatusFilter').value='';renderLifecycle();">Clear</button>
+        </div>
+      </div>
+
+      <div class="section-heading" id="retireReplaceHeading">To Be Retired &amp; Modern Replacement</div>
       <div class="table-wrap" style="margin-bottom:18px;">
         <table>
           <thead>
@@ -402,7 +419,7 @@
         </table>
       </div>
 
-      <div class="section-heading">What is New</div>
+      <div class="section-heading" id="newItemsHeading">What is New</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -509,6 +526,9 @@
       <div class="toolbar">
         <div class="toolbar-group">
           <input type="text" id="intelSearch" aria-label="Search competitor intel" autocomplete="off" placeholder="Search provider, offering, or gap…" oninput="renderCompetitorIntel()" style="width:220px" />
+          <select id="intelTrackFilter" aria-label="Filter competitor intel by track" onchange="renderCompetitorIntel()">
+            <option value="">All Tracks (16)</option>
+          </select>
           <select id="intelGroupFilter" aria-label="Filter by track group" onchange="renderCompetitorIntel()">
             <option value="">All Track Groups</option>
             <option value="Core Track">Core Track (6)</option>
@@ -643,7 +663,12 @@
         </table>
       </div>
 
-      <div class="section-heading">Per-Track Tooling, Platforms &amp; Commercial Economics (16 Tracks)</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div class="section-heading" style="margin-bottom:8px;">Per-Track Tooling, Platforms &amp; Commercial Economics (16 Tracks)</div>
+        <select id="costingTrackFilter" aria-label="Filter costing table by track" onchange="renderCostingStack()" style="height:28px;font-size:12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);padding:0 8px;background:var(--surface);margin-bottom:8px;">
+          <option value="">All Tracks (16)</option>
+        </select>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -848,19 +873,46 @@
       }
       const ecoSel = document.getElementById('ecoFilter');
       const courseEcoSel = document.getElementById('courseEcoFilter');
+      const lifecycleTrackSel = document.getElementById('lifecycleTrackFilter');
+      const intelTrackSel = document.getElementById('intelTrackFilter');
+      const costingTrackSel = document.getElementById('costingTrackFilter');
+      const lm = STATE.lifecycle_matrix || { new_items: [], retire_replace_pairs: [] };
+      const lmAll = [...(lm.retire_replace_pairs || []), ...(lm.new_items || [])];
       let ecoHtml = `<option value="">All Tracks (${STATE.deltas.length})</option>`;
       let courseEcoHtml = `<option value="">All Tracks (${courses.length})</option>`;
+      let lifecycleTrackHtml = `<option value="">All Tracks (${lmAll.length})</option>`;
+      let intelTrackHtml = `<option value="">All Tracks (${(STATE.ecosystems || []).length})</option>`;
+      let costingTrackHtml = `<option value="">All Tracks (${(STATE.ecosystems || []).length})</option>`;
       for (const eco of STATE.ecosystems) {
         const cnt = ecoCounts[eco.name] || 0;
         const cCnt = courses.filter(c => c.ecosystem === eco.name).length;
+        const lCnt = lmAll.filter(x => x.ecosystem === eco.name).length;
         ecoHtml += `<option value="${escapeHtml(eco.name)}" ${ACTIVE_ECO === eco.name ? 'selected' : ''}>${escapeHtml(eco.name)} (${cnt})</option>`;
         courseEcoHtml += `<option value="${escapeHtml(eco.name)}">${escapeHtml(eco.name)} (${cCnt})</option>`;
+        lifecycleTrackHtml += `<option value="${escapeHtml(eco.name)}">${escapeHtml(eco.name)} (${lCnt})</option>`;
+        intelTrackHtml += `<option value="${escapeHtml(eco.name)}">${escapeHtml(eco.name)}</option>`;
+        costingTrackHtml += `<option value="${escapeHtml(eco.name)}">${escapeHtml(eco.name)}</option>`;
       }
       ecoSel.innerHTML = ecoHtml;
       if (courseEcoSel) {
         const prev = courseEcoSel.value;
         courseEcoSel.innerHTML = courseEcoHtml;
         if (prev) courseEcoSel.value = prev;
+      }
+      if (lifecycleTrackSel) {
+        const prev = lifecycleTrackSel.value;
+        lifecycleTrackSel.innerHTML = lifecycleTrackHtml;
+        if (prev) lifecycleTrackSel.value = prev;
+      }
+      if (intelTrackSel) {
+        const prev = intelTrackSel.value;
+        intelTrackSel.innerHTML = intelTrackHtml;
+        if (prev) intelTrackSel.value = prev;
+      }
+      if (costingTrackSel) {
+        const prev = costingTrackSel.value;
+        costingTrackSel.innerHTML = costingTrackHtml;
+        if (prev) costingTrackSel.value = prev;
       }
 
       renderTable();
@@ -910,14 +962,39 @@
 
     function renderLifecycle() {
       const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
+      const track = document.getElementById('lifecycleTrackFilter')?.value || '';
+      const status = document.getElementById('lifecycleStatusFilter')?.value || '';
+      const q = (document.getElementById('lifecycleSearch')?.value || '').toLowerCase().trim();
+
+      const allPairs = lm.retire_replace_pairs || [];
+      const allNew = lm.new_items || [];
+      const filteredPairs = allPairs.filter(r => {
+        if (track && r.ecosystem !== track) return false;
+        if (status && r.approval_status !== status) return false;
+        if (q && !`${r.ecosystem} ${r.to_retire} ${r.replacement} ${r.reason}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const filteredNew = allNew.filter(n => {
+        if (track && n.ecosystem !== track) return false;
+        if (status && n.approval_status !== status) return false;
+        if (q && !`${n.ecosystem} ${n.title} ${n.recommended_action}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const isFiltered = Boolean(track || status || q);
       document.getElementById('lifecycleKpis').innerHTML = `
         <div class="kpi"><div class="kpi-label">Daily Run Date</div><div class="kpi-value" style="font-size:18px;">${escapeHtml(lm.run_date || STATE.run_date || 'Today')}</div><div class="kpi-sub">Scheduled daily 08:00</div></div>
-        <div class="kpi"><div class="kpi-label">What is New</div><div class="kpi-value">${lm.new_count || 0}</div><div class="kpi-sub">New features &amp; cases</div></div>
-        <div class="kpi"><div class="kpi-label">To Be Retired</div><div class="kpi-value">${lm.retire_count || 0}</div><div class="kpi-sub">Outdated / legacy items</div></div>
-        <div class="kpi"><div class="kpi-label">Replacements Mapped</div><div class="kpi-value">${lm.replacement_count || 0}</div><div class="kpi-sub">Modern alternatives ready</div></div>
+        <div class="kpi"><div class="kpi-label">What is New</div><div class="kpi-value">${isFiltered ? filteredNew.length : (lm.new_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'New features &amp; cases'}</div></div>
+        <div class="kpi"><div class="kpi-label">To Be Retired</div><div class="kpi-value">${isFiltered ? filteredPairs.length : (lm.retire_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'Outdated / legacy items'}</div></div>
+        <div class="kpi"><div class="kpi-label">Replacements Mapped</div><div class="kpi-value">${isFiltered ? filteredPairs.length : (lm.replacement_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'Modern alternatives ready'}</div></div>
       `;
 
-      document.getElementById('retireReplaceRows').innerHTML = (lm.retire_replace_pairs || []).map(r => `
+      const rh = document.getElementById('retireReplaceHeading');
+      if (rh) rh.textContent = `To Be Retired & Modern Replacement (${filteredPairs.length}${track ? ` · ${track}` : ''})`;
+      const nh = document.getElementById('newItemsHeading');
+      if (nh) nh.textContent = `What is New (${filteredNew.length}${track ? ` · ${track}` : ''})`;
+
+      document.getElementById('retireReplaceRows').innerHTML = filteredPairs.map(r => `
         <tr>
           <td style="color:var(--text-muted);">${escapeHtml(r.date)}</td>
           <td style="font-weight:600;">${escapeHtml(r.ecosystem)}</td>
@@ -936,9 +1013,9 @@
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items flagged.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items match the selected filter.</td></tr>`;
 
-      document.getElementById('newItemsRows').innerHTML = (lm.new_items || []).map(n => `
+      document.getElementById('newItemsRows').innerHTML = filteredNew.map(n => `
         <tr>
           <td style="color:var(--text-muted);">${escapeHtml(n.date)}</td>
           <td style="font-weight:600;">${escapeHtml(n.ecosystem)}</td>
@@ -955,7 +1032,7 @@
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No new items flagged.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No new items match the selected filter.</td></tr>`;
     }
 
     async function quickLifecycleApprove(itemId, status) {
@@ -1456,11 +1533,13 @@
       `;
 
       const q = (document.getElementById('intelSearch')?.value || '').toLowerCase().trim();
+      const trk = document.getElementById('intelTrackFilter')?.value || '';
       const grp = document.getElementById('intelGroupFilter')?.value || '';
       const sat = document.getElementById('intelSatFilter')?.value || '';
       const mat = document.getElementById('intelMatFilter')?.value || '';
 
       const rows = (ci.rows || []).filter(r => {
+        if (trk && r.ecosystem !== trk) return false;
         if (grp && r.track_group !== grp) return false;
         if (sat && r.saturation !== sat) return false;
         if (mat && r.market_maturity !== mat) return false;
@@ -1519,9 +1598,9 @@
             </div>
           </div>
         </article>
-      `).join('') : `<div class="intel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('intelSearch').value='';document.getElementById('intelGroupFilter').value='';document.getElementById('intelSatFilter').value='';document.getElementById('intelMatFilter').value='';renderCompetitorIntel();">Clear filters</button></div></div>`;
+      `).join('') : `<div class="intel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No tracks match your current filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('intelSearch').value='';document.getElementById('intelTrackFilter').value='';document.getElementById('intelGroupFilter').value='';document.getElementById('intelSatFilter').value='';document.getElementById('intelMatFilter').value='';renderCompetitorIntel();">Clear filters</button></div></div>`;
 
-      const feed = ci.live_launch_feed || [];
+      const feed = (ci.live_launch_feed || []).filter(item => !trk || item.ecosystem === trk);
       document.getElementById('intelLiveFeed').innerHTML = feed.length ? feed.slice(0, 9).map(item => `
         <div class="highlight-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1557,7 +1636,9 @@
         </tr>
       `).join('');
 
-      document.getElementById('costingTrackRows').innerHTML = (cs.track_stack || []).map(t => `
+      const costingTrack = document.getElementById('costingTrackFilter')?.value || '';
+      const filteredTrackStack = (cs.track_stack || []).filter(t => !costingTrack || t.ecosystem === costingTrack);
+      document.getElementById('costingTrackRows').innerHTML = filteredTrackStack.map(t => `
         <tr>
           <td>
             <div style="font-weight:600;">${escapeHtml(t.ecosystem)}</div>
