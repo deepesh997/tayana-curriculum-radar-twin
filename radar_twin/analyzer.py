@@ -48,6 +48,36 @@ class DeltaItem:
     recommended_action: str = ""
 
 
+def _lesson_belongs_to_ecosystem(eco_name: str, source_file: str, course: str = "") -> bool:
+    """Prevent vendor-specific baseline trackers (e.g. SAP Joule) from matching other ecosystems."""
+    eco_l = (eco_name or "").strip().lower()
+    src_l = f"{source_file or ''} {course or ''}".lower()
+
+    if any(tok in src_l for tok in ("sap_", "sap ", "joule", "discovery center", "s/4hana", "btp")):
+        return eco_l == "sap"
+    if "n8n" in src_l:
+        return eco_l in {"low-code", "low_code"}
+    if any(tok in src_l for tok in ("dynamics", "d365", "power automate", "copilot studio")):
+        return eco_l in {"microsoft dynamics", "microsoft_dynamics"}
+    if "servicenow" in src_l:
+        return eco_l == "servicenow"
+    if any(tok in src_l for tok in ("salesforce", "agentforce")):
+        return eco_l == "salesforce"
+    if "oracle" in src_l:
+        return eco_l == "oracle"
+    if "workday" in src_l:
+        return eco_l == "workday"
+    if "netsuite" in src_l:
+        return eco_l == "netsuite"
+    if "acumatica" in src_l:
+        return eco_l == "acumatica"
+    if "syspro" in src_l:
+        return eco_l == "syspro"
+    if "sage" in src_l:
+        return eco_l == "sage"
+    return True
+
+
 def _count_hits(text_lower: str, phrases: set[str]) -> int:
     return sum(1 for p in phrases if p in text_lower)
 
@@ -79,9 +109,11 @@ def analyze_items(
         if agentic_hits == 0 and item.source_type != "github":
             continue
 
-        # Match against existing curriculum lessons
+        # Match against existing curriculum lessons from the SAME ecosystem only
         lesson_matches: list[tuple[int, str]] = []
         for curr in curriculum:
+            if not _lesson_belongs_to_ecosystem(item.ecosystem_name, curr.source_file, curr.course):
+                continue
             overlap = tokens & curr.keywords
             # Require meaningful overlap (>= 3 shared non-stopword tokens)
             if len(overlap) >= 3:
@@ -237,8 +269,12 @@ def build_lifecycle_matrix(deltas: List[Dict[str, Any]], run_date: str | None = 
         )
 
         if is_retire_or_replace:
-            matched = d.get("matched_lessons") or []
-            to_retire = matched[0] if matched else f"Legacy {d.get('ecosystem_name')} workflow / static pattern"
+            eco_name = d.get("ecosystem_name", "")
+            matched = [
+                lbl for lbl in (d.get("matched_lessons") or [])
+                if _lesson_belongs_to_ecosystem(eco_name, lbl)
+            ]
+            to_retire = matched[0] if matched else f"Legacy {eco_name} workflow / static pattern"
             replacement = d.get("title", "")
             reason = (
                 "Existing curriculum lesson overlapped by new vendor capability or deprecation signal."

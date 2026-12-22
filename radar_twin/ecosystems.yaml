@@ -15,7 +15,7 @@ ecosystems:
         url: https://news.google.com/rss/search?q=(n8n+AI+agent+OR+%22Retell+AI%22+OR+%22Copilot+Studio%22)+when:7d&hl=en-US&gl=US&ceid=US:en
       - name: GitHub n8n & Low-Code Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=n8n+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=n8n+(ai+agent+OR+mcp)&sort=updated&order=desc&per_page=8
 
   - id: pro_code
     name: Pro-Code
@@ -141,7 +141,7 @@ ecosystems:
         url: https://www.acumatica.com/blog/feed/
       - name: GitHub Acumatica Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=acumatica+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=acumatica+(ai+OR+agent+OR+mcp)&sort=updated&order=desc&per_page=8
 
   - id: oracle
     name: Oracle
@@ -171,7 +171,7 @@ ecosystems:
         url: https://www.bing.com/news/search?q=Sage+Intacct+Copilot+AI&format=rss
       - name: GitHub Sage AI/ERP Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=sage+intacct+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6
+        url: https://api.github.com/search/repositories?q=sage+intacct+(ai+OR+agent+OR+mcp)&sort=updated&order=desc&per_page=6
 
   - id: syspro
     name: SYSPRO
@@ -186,7 +186,7 @@ ecosystems:
         url: https://www.syspro.com/blog/feed/
       - name: GitHub SYSPRO Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=syspro+erp+OR+ai+OR+api&sort=updated&order=desc&per_page=6
+        url: https://api.github.com/search/repositories?q=syspro+(erp+OR+ai+OR+api)&sort=updated&order=desc&per_page=6
 
   - id: netsuite
     name: NetSuite
@@ -201,7 +201,7 @@ ecosystems:
         url: https://news.google.com/rss/search?q=Oracle+NetSuite+AI+SuiteCloud+when:7d&hl=en-US&gl=US&ceid=US:en
       - name: GitHub NetSuite AI/MCP Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=netsuite+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=netsuite+(ai+OR+agent+OR+mcp)&sort=updated&order=desc&per_page=8
 
   - id: servicenow
     name: ServiceNow
@@ -216,7 +216,7 @@ ecosystems:
         url: https://news.google.com/rss/search?q=ServiceNow+Now+Assist+AI+Agent+when:7d&hl=en-US&gl=US&ceid=US:en
       - name: GitHub ServiceNow Agentic Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=servicenow+ai+agent+OR+mcp&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=servicenow+(ai+agent+OR+mcp)&sort=updated&order=desc&per_page=8
 
   - id: salesforce
     name: Salesforce
@@ -234,7 +234,7 @@ ecosystems:
         url: https://www.salesforce.com/news/feed/
       - name: GitHub Salesforce Agentforce Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=agentforce+OR+salesforce+agent+mcp&sort=updated&order=desc&per_page=8
+        url: https://api.github.com/search/repositories?q=(agentforce+OR+salesforce)+(agent+OR+mcp)&sort=updated&order=desc&per_page=8
 
   - id: workday
     name: Workday
@@ -249,4 +249,4 @@ ecosystems:
         url: https://news.google.com/rss/search?q=Workday+Illuminate+AI+Agent+when:7d&hl=en-US&gl=US&ceid=US:en
       - name: GitHub Workday AI/MCP Repos
         type: github_search
-        url: https://api.github.com/search/repositories?q=workday+ai+OR+agent+OR+mcp&sort=updated&order=desc&per_page=6
+        url: https://api.github.com/search/repositories?q=workday+(ai+OR+agent+OR+mcp)&sort=updated&order=desc&per_page=6

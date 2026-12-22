@@ -265,7 +265,8 @@
                   <tr>
                     <th style="width:170px;">Provider</th>
                     <th>Flagship Offering</th>
-                    <th style="width:130px;">Price</th>
+                    <th style="width:125px;">Course Link</th>
+                    <th style="width:120px;">Price</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -273,6 +274,7 @@
                     <tr>
                       <td style="font-weight:600;">${escapeHtml(c.provider)}</td>
                       <td>${escapeHtml(c.offering)}</td>
+                      <td style="white-space:nowrap;">${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:500;text-decoration:none;">Open Course ↗</a>` : `<span style="color:var(--text-muted);">—</span>`}</td>
                       <td class="num" style="color:var(--text-secondary);">${escapeHtml(c.price)}</td>
                     </tr>
                   `).join('')}

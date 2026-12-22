@@ -52,6 +52,32 @@ class RadarTwinSmokeTests(unittest.TestCase):
         import radar_twin.run_radar  # noqa: F401
         import radar_twin.supabase_sync  # noqa: F401
 
+    def test_lifecycle_does_not_cross_match_sap_joule_to_other_ecosystems(self) -> None:
+        from radar_twin.analyzer import build_lifecycle_matrix
+
+        deltas = [
+            {
+                "item_id": "d1",
+                "ecosystem_name": "Microsoft Dynamics",
+                "category": "OUTDATED_LESSON_ALERT",
+                "title": "[GitHub] akess93/power-platform-alm (0★)",
+                "summary": "Power Platform ALM with GitHub Actions",
+                "matched_lessons": ["SAP_Joule_Studio_Course_Tracker.xlsx: Lesson 8"],
+            },
+            {
+                "item_id": "d2",
+                "ecosystem_name": "SAP",
+                "category": "OUTDATED_LESSON_ALERT",
+                "title": "[GitHub] SAP-samples/agent-interoperability (0★)",
+                "summary": "SAP Joule agent update",
+                "matched_lessons": ["SAP_Joule_Work_Course_Tracker.xlsx: Lesson 3"],
+            },
+        ]
+        matrix = build_lifecycle_matrix(deltas, "2026-12-22")
+        by_eco = {p["ecosystem"]: p["to_retire"] for p in matrix["retire_replace_pairs"]}
+        self.assertNotIn("SAP_Joule", by_eco["Microsoft Dynamics"])
+        self.assertIn("SAP_Joule_Work_Course_Tracker.xlsx", by_eco["SAP"])
+
 
 if __name__ == "__main__":
     unittest.main()
