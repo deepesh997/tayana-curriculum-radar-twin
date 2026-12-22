@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/tayana-logo.png" />
   <title>Tayana Academy — Curriculum &amp; Market Intelligence</title>
   <style>
     :root {
@@ -876,7 +877,6 @@
       const lifecycleTrackSel = document.getElementById('lifecycleTrackFilter');
       const intelTrackSel = document.getElementById('intelTrackFilter');
       const costingTrackSel = document.getElementById('costingTrackFilter');
-      const lm = STATE.lifecycle_matrix || { new_items: [], retire_replace_pairs: [] };
       const lmAll = [...(lm.retire_replace_pairs || []), ...(lm.new_items || [])];
       let ecoHtml = `<option value="">All Tracks (${STATE.deltas.length})</option>`;
       let courseEcoHtml = `<option value="">All Tracks (${courses.length})</option>`;
