@@ -249,16 +249,19 @@
       const c = COURSE;
       const eco = escapeHtml(c.ecosystem);
       const champ = escapeHtml(c.assigned_champion || 'Unassigned');
-      const lessons = [
-        { num: 'Topic 1', title: `Foundations of ${c.ecosystem} Agentic AI & Paradigm Shift`, mins: '45 min', type: 'Concept & Architecture' },
-        { num: 'Topic 2', title: 'Environment Setup, APIs, Auth & Sandbox Boundaries', mins: '45 min', type: 'Setup Guide' },
-        { num: 'Topic 3', title: 'Intent Elicitation, Requirements & Solution Specification', mins: '60 min', type: 'Requirements Lab' },
-        { num: 'Topic 4', title: `First Champion Capstone: Hands-On Build, Tool/MCP Binding & Live Demo — ${c.assigned_champion || 'Champion'}${c.topic4_lab_hook ? ` (${c.topic4_lab_hook})` : ''}`, mins: '60 min', type: 'First Champion Capstone', isL4: true },
-        { num: 'Topic 5', title: 'Automated Testing, Guardrails & Error Handling', mins: '50 min', type: 'Verification Lab' },
-        { num: 'Topic 6', title: 'Production Deployment, Role Governance & Security', mins: '50 min', type: 'Deployment Guide' },
-        { num: 'Topic 7', title: 'Observability, Telemetry & Performance Tuning', mins: '45 min', type: 'Operations Lab' },
-        { num: 'Topic 8', title: 'End-to-End Enterprise Case Study & Voice/Quiz Assessment', mins: '60 min', type: 'Final Assessment' }
+      const lessons = (Array.isArray(c.blueprint) && c.blueprint.length) ? c.blueprint.map(t => ({
+        num: t.num,
+        title: t.title,
+        mins: `${t.mins} min`,
+        type: t.type,
+        sourceTag: t.source_tag || '',
+        lessons: Array.isArray(t.lessons) ? t.lessons : [],
+        isL4: Boolean(t.is_capstone)
+      })) : [
+        { num: 'Topic 1', title: `Foundations of ${c.ecosystem} Agentic AI`, mins: '45 min', type: 'Concept & Architecture', sourceTag: 'Core', lessons: [] }
       ];
+      const totalTopics = c.total_topics || lessons.length;
+      const totalMins = c.total_mins || lessons.reduce((sum, l) => sum + (parseInt(l.mins, 10) || 45), 0);
 
       document.getElementById('content').innerHTML = `
         <nav class="page-breadcrumb" aria-label="Breadcrumb">
@@ -292,7 +295,7 @@
           <div class="meta-grid">
             <div><div class="meta-label">Assigned First Champion</div><div class="meta-value">${champ}</div></div>
             <div><div class="meta-label">Target Roles</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_roles)}</div></div>
-            <div><div class="meta-label">Total Duration</div><div class="meta-value">415 min (8 Topics)</div></div>
+            <div><div class="meta-label">Total Duration</div><div class="meta-value">${totalMins} min (${totalTopics} Topics · Dynamic)</div></div>
             <div><div class="meta-label">Hiring Demand</div><div class="meta-value">${escapeHtml(c.hiring_signal || 'High')} (${c.demand_score || 78}/100) · ${escapeHtml(c.rate_band || '')}</div></div>
             <div><div class="meta-label">Commercial Packaging</div><div class="meta-value">${escapeHtml(c.recommended_format || '8-Topic Cohort')} · ${escapeHtml(c.recommended_price || '')}</div></div>
             <div><div class="meta-label">Target Buyer</div><div class="meta-value" style="font-weight:500;">${escapeHtml(c.target_buyer || '')}</div></div>
@@ -302,7 +305,8 @@
 
         <div class="course-layout">
           <section class="card">
-            <h2>8-Topic Enterprise Curriculum &amp; Lab Blueprint</h2>
+            <h2>${totalTopics}-Topic Dynamic Curriculum &amp; Lesson Blueprint</h2>
+            <p style="margin:-4px 0 12px;font-size:11.5px;color:var(--text-muted);">Topic count and actual lessons adapt automatically from competitor white-space gaps, practitioner pain points, track maturity, and live market evidence.</p>
             <table>
               <thead>
                 <tr>
@@ -315,10 +319,16 @@
               <tbody>
                 ${lessons.map(l => `
                   <tr class="${l.isL4 ? 'l4-row' : ''}">
-                    <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${l.num}</td>
-                    <td style="font-weight:${l.isL4 ? '600' : '400'};">${escapeHtml(l.title)}</td>
+                    <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${escapeHtml(l.num)}</td>
+                    <td>
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:${l.isL4 ? '600' : '500'};">
+                        <span>${escapeHtml(l.title)}</span>
+                        ${l.sourceTag ? `<span class="status-tag" style="font-size:10.5px;padding:1px 7px;">${escapeHtml(l.sourceTag)}</span>` : ''}
+                      </div>
+                      ${(l.lessons && l.lessons.length) ? `<ul style="margin:6px 0 0;padding-left:16px;color:var(--text-secondary);font-size:12px;">${l.lessons.map(les => `<li style="margin-bottom:2px;">${escapeHtml(les)}</li>`).join('')}</ul>` : ''}
+                    </td>
                     <td><span class="status-tag">${escapeHtml(l.type)}</span></td>
-                    <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${l.mins}</td>
+                    <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${escapeHtml(l.mins)}</td>
                   </tr>
                 `).join('')}
               </tbody>

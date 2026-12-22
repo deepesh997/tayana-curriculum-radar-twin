@@ -78,6 +78,44 @@ class RadarTwinSmokeTests(unittest.TestCase):
         self.assertNotIn("SAP_Joule", by_eco["Microsoft Dynamics"])
         self.assertIn("SAP_Joule_Work_Course_Tracker.xlsx", by_eco["SAP"])
 
+    def test_dynamic_course_blueprint_varies_by_course_and_evidence(self) -> None:
+        from radar_twin.market_intel import build_course_blueprint
+
+        minimal_course = {
+            "ecosystem": "Python Foundation",
+            "proposed_title": "Python Foundation: FastAPI Basics",
+            "supporting_items": [],
+        }
+        minimal_mkt = {
+            "track_group": "Core Track",
+            "market_maturity": "Mainstream",
+            "buyer_pain_points": ["AsyncIO race conditions"],
+            "white_space_gap": "",
+            "competitors": [],
+        }
+        rich_course = {
+            "ecosystem": "Salesforce",
+            "proposed_title": "Salesforce: MCP & Agentic Tool Integration",
+            "supporting_items": [
+                {"title": "[GitHub] example/agentforce-mcp (5★)", "published_at": "2026-12-20"},
+                {"title": "Salesforce Agentforce Release", "published_at": "2026-12-21"},
+            ],
+        }
+        rich_mkt = {
+            "track_group": "ERP Ecosystem",
+            "market_maturity": "Production Ready",
+            "buyer_pain_points": ["Incomplete CRM data", "Quote-to-cash ERP gaps"],
+            "white_space_gap": "Pro-code MCP tool integration, external ERP sync",
+            "what_they_cover": "Trailhead badges",
+            "competitors": [{"provider": "Salesforce Trailhead"}],
+            "topic4_lab_hook": "Build an Agentforce + MCP bridge",
+        }
+        bp_min = build_course_blueprint(minimal_course, minimal_mkt)
+        bp_rich = build_course_blueprint(rich_course, rich_mkt)
+        self.assertNotEqual(bp_min["total_topics"], bp_rich["total_topics"])
+        self.assertGreater(bp_rich["total_topics"], bp_min["total_topics"])
+        self.assertTrue(all(len(t["lessons"]) >= 2 for t in bp_rich["blueprint"]))
+
 
 if __name__ == "__main__":
     unittest.main()

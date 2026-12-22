@@ -523,3 +523,149 @@ def build_costing_stack(
         "components": components,
         "track_stack": track_stack,
     }
+
+
+def build_course_blueprint(course: Dict[str, Any], mkt: Dict[str, Any]) -> Dict[str, Any]:
+    """Generate a dynamic, variable-length curriculum blueprint tailored to the course, competitors, pain points, and evidence."""
+    eco = course.get("ecosystem", "Enterprise AI")
+    title = course.get("proposed_title", eco)
+    theme = title.split(":", 1)[1].strip() if ":" in title else title
+    champ = course.get("assigned_champion") or course.get("suggested_champion") or "First Champion"
+    maturity = mkt.get("market_maturity", "Production Ready")
+    track_group = mkt.get("track_group", "ERP Ecosystem")
+    what_they_cover = mkt.get("what_they_cover", "")
+    white_space = mkt.get("white_space_gap", "")
+    pain_points = list(mkt.get("buyer_pain_points") or [])
+    lab_hook = mkt.get("topic4_lab_hook", "")
+    competitors = list(mkt.get("competitors") or [])
+    evidence = list(course.get("supporting_items") or [])
+
+    topics: List[Dict[str, Any]] = []
+
+    # 1. Foundations & Competitor Baseline
+    comp_names = ", ".join(c.get("provider", "") for c in competitors[:3] if c.get("provider"))
+    topics.append({
+        "title": f"{eco} Foundations & {theme} Architecture",
+        "mins": 45,
+        "type": "Concept & Architecture",
+        "source_tag": "Core",
+        "is_capstone": False,
+        "lessons": [
+            f"Map where {eco} fits in modern enterprise AI stacks vs. legacy workflows",
+            f"Compare market baseline ({comp_names or 'vendor training'}): {what_they_cover or 'core vendor patterns'}",
+            f"Identify the differentiation gap: {white_space or 'production readiness & enterprise integration'}",
+        ],
+    })
+
+    # 2. Environment, Auth & Sandbox Setup
+    topics.append({
+        "title": f"{eco} Sandbox Setup, APIs & Auth Boundaries",
+        "mins": 45,
+        "type": "Setup Guide",
+        "source_tag": "Core",
+        "is_capstone": False,
+        "lessons": [
+            f"Configure {eco} developer/sandbox tenant, API credentials, and least-privilege scopes",
+            "Verify live request/response schemas and connector rate limits",
+            "Establish reproducible starter repo and environment configuration (.env)",
+        ],
+    })
+
+    # 3. White-Space Gap Deep-Dive (only if competitors leave a clear gap)
+    if white_space:
+        topics.append({
+            "title": f"Closing the Market Gap: {white_space.split(',')[0].strip()}",
+            "mins": 55,
+            "type": "Differentiator Lab",
+            "source_tag": "Competitor Gap",
+            "is_capstone": False,
+            "lessons": [
+                f"Why existing offerings stop short: {what_they_cover or 'demo-only coverage'}",
+                f"Design blueprint addressing: {white_space}",
+                f"Build minimal working pattern beyond standard {eco} tutorials",
+            ],
+        })
+
+    # 4. First Champion Capstone (always anchored to the concrete lab hook)
+    capstone_desc = lab_hook or f"Build and demo an end-to-end {eco} {theme} workflow"
+    topics.append({
+        "title": f"First Champion Capstone — {champ}",
+        "mins": 65,
+        "type": "First Champion Capstone",
+        "source_tag": "Capstone",
+        "is_capstone": True,
+        "lessons": [
+            capstone_desc,
+            "Record live walkthrough, architecture diagram, and failure-path demo",
+            "Package starter templates, prompts, and grading rubric for cohort rollout",
+        ],
+    })
+
+    # 5+. Pain-Point Driven Hands-On Labs (variable count!)
+    for idx, pain in enumerate(pain_points, start=1):
+        topics.append({
+            "title": f"Lab {idx}: Solving {pain}",
+            "mins": 50,
+            "type": "Hands-On Lab",
+            "source_tag": "Pain Point",
+            "is_capstone": False,
+            "lessons": [
+                f"Reproduce the failure mode in sandbox: {pain}",
+                "Implement guardrails, retries, validation, or RBAC remediation",
+                "Add automated pass/fail regression check proving the fix",
+            ],
+        })
+
+    # Live Market Evidence Teardown (only when fresh strong signals exist)
+    strong_ev = [e for e in evidence if e.get("title")][:2]
+    if strong_ev:
+        topics.append({
+            "title": f"Market Evidence Teardown: {len(strong_ev)} Live {eco} Case{'s' if len(strong_ev) > 1 else ''}",
+            "mins": 45,
+            "type": "Case Study Lab",
+            "source_tag": "Market Evidence",
+            "is_capstone": False,
+            "lessons": [
+                f"Analyze reference implementation: {e['title']}" + (f" ({e['published_at']})" if e.get("published_at") else "")
+                for e in strong_ev
+            ] + [f"Adapt the strongest architecture pattern into your {eco} team backlog"],
+        })
+
+    # Enterprise Governance / Production Deployment (added for ERP or Production Ready tracks)
+    if track_group == "ERP Ecosystem" or maturity == "Production Ready":
+        topics.append({
+            "title": f"{eco} Production Deployment, Security & Observability",
+            "mins": 50,
+            "type": "Deployment & Ops",
+            "source_tag": "Enterprise",
+            "is_capstone": False,
+            "lessons": [
+                "Roll out with role-based governance, audit logs, and human-in-the-loop approvals",
+                "Monitor latency, cost/token usage, error rates, and schema drift",
+                "Run rollback and incident-response checklist before go-live",
+            ],
+        })
+
+    # Final Assessment / Applied Project
+    topics.append({
+        "title": f"End-to-End {eco} Assessment & Architecture Review",
+        "mins": 60,
+        "type": "Final Assessment",
+        "source_tag": "Assessment",
+        "is_capstone": False,
+        "lessons": [
+            f"Present solution architecture and trade-offs for {theme}",
+            "Verify evaluation rubric: accuracy, security, reliability, and business ROI",
+            "Complete oral/voice or scenario-based competency sign-off",
+        ],
+    })
+
+    for i, t in enumerate(topics, start=1):
+        t["num"] = f"Topic {i}"
+
+    total_mins = sum(t["mins"] for t in topics)
+    return {
+        "blueprint": topics,
+        "total_topics": len(topics),
+        "total_mins": total_mins,
+    }

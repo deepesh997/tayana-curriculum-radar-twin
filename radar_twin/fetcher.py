@@ -19,6 +19,27 @@ from bs4 import BeautifulSoup
 USER_AGENT = "TayanaAcademy-MarketRadarTwin/1.0 (+https://tayana.academy)"
 
 
+def _load_dotenv_if_needed() -> None:
+    """Load key=value pairs from repo-root .env into os.environ without overriding existing vars."""
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env_path = os.path.join(repo_root, ".env")
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if not s or s.startswith("#") or "=" not in s:
+                    continue
+                key, val = s.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+    except Exception:
+        pass
+
+
 @dataclass
 class RawItem:
     item_id: str
@@ -183,6 +204,7 @@ def _fetch_github_search(
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
     }
+    _load_dotenv_if_needed()
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -300,6 +322,7 @@ def fetch_ecosystem_sources(
     """Fetch all configured sources across ecosystems with fault isolation."""
     all_items: List[RawItem] = []
     statuses: List[SourceStatus] = []
+    _load_dotenv_if_needed()
     last_gnews_ts = 0.0
     last_github_ts = 0.0
     github_rate_limited = False
