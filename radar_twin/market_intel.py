@@ -104,21 +104,21 @@ TRACK_PAIN_HOOKS: Dict[str, Dict[str, Any]] = {
 }
 
 COMMERCIAL_PACKAGING: Dict[str, Dict[str, str]] = {
-    "Low-Code": {"target_buyer": "RevOps, Citizen Builders & Consulting Teams", "recommended_format": "8-Topic Paid Cohort", "recommended_price": "$799 Seat / $6,500 Team"},
-    "Pro-Code": {"target_buyer": "AI Engineers & Partner Solution Architects", "recommended_format": "8-Topic Technical Cohort", "recommended_price": "$1,499 Seat / $11,000 Team"},
+    "Low-Code": {"target_buyer": "RevOps, Citizen Builders & Consulting Teams", "recommended_format": "Dynamic Paid Cohort", "recommended_price": "$799 Seat / $6,500 Team"},
+    "Pro-Code": {"target_buyer": "AI Engineers & Partner Solution Architects", "recommended_format": "Dynamic Technical Cohort", "recommended_price": "$1,499 Seat / $11,000 Team"},
     "Python Foundation": {"target_buyer": "Junior Devs & Functional Consultants Upskilling", "recommended_format": "Self-Paced + Weekly Lab", "recommended_price": "$499 Seat / $4,500 Team"},
-    "ML Engineering": {"target_buyer": "Enterprise Data/ML Teams & Private-AI Leads", "recommended_format": "8-Topic Enterprise Bootcamp", "recommended_price": "$1,799 Seat / $14,000 Team"},
-    "AI Engineering": {"target_buyer": "Platform Engineers & Agentic AI Leads", "recommended_format": "8-Topic Flagship Cohort", "recommended_price": "$1,599 Seat / $12,500 Team"},
-    "Full Stack Foundation": {"target_buyer": "Web Devs Building Agentic Control Planes", "recommended_format": "8-Topic Applied Cohort", "recommended_price": "$899 Seat / $7,500 Team"},
+    "ML Engineering": {"target_buyer": "Enterprise Data/ML Teams & Private-AI Leads", "recommended_format": "Enterprise Bootcamp", "recommended_price": "$1,799 Seat / $14,000 Team"},
+    "AI Engineering": {"target_buyer": "Platform Engineers & Agentic AI Leads", "recommended_format": "Flagship Cohort", "recommended_price": "$1,599 Seat / $12,500 Team"},
+    "Full Stack Foundation": {"target_buyer": "Web Devs Building Agentic Control Planes", "recommended_format": "Applied Cohort", "recommended_price": "$899 Seat / $7,500 Team"},
     "SAP": {"target_buyer": "SAP SIs, BTP Architects & Enterprise L&D", "recommended_format": "Corporate Team Bootcamp", "recommended_price": "$2,400 Seat / $18,000 Team"},
-    "Microsoft Dynamics": {"target_buyer": "D365 Partner Practices & Solution Architects", "recommended_format": "8-Topic Partner Cohort", "recommended_price": "$1,800 Seat / $14,000 Team"},
+    "Microsoft Dynamics": {"target_buyer": "D365 Partner Practices & Solution Architects", "recommended_format": "Partner Cohort", "recommended_price": "$1,800 Seat / $14,000 Team"},
     "Acumatica": {"target_buyer": "Acumatica VARs & Integration Developers", "recommended_format": "First-Mover Partner Cohort", "recommended_price": "$1,500 Seat / $10,500 Team"},
     "Oracle": {"target_buyer": "Oracle Fusion SIs & OCI Technical Leads", "recommended_format": "Corporate Team Bootcamp", "recommended_price": "$2,200 Seat / $16,500 Team"},
     "Sage": {"target_buyer": "Sage Intacct/X3 Partners & Finance Tech Leads", "recommended_format": "90-Min Exec Workshop + Lab", "recommended_price": "$1,200 Seat / $8,500 Team"},
     "SYSPRO": {"target_buyer": "Manufacturing ERP Consultants & VARs", "recommended_format": "Partner Pilot Workshop", "recommended_price": "$1,400 Seat / $9,500 Team"},
-    "NetSuite": {"target_buyer": "Mid-Market NetSuite SIs & SuiteScript Devs", "recommended_format": "8-Topic Partner Cohort", "recommended_price": "$1,600 Seat / $12,000 Team"},
+    "NetSuite": {"target_buyer": "Mid-Market NetSuite SIs & SuiteScript Devs", "recommended_format": "Partner Cohort", "recommended_price": "$1,600 Seat / $12,000 Team"},
     "ServiceNow": {"target_buyer": "ServiceNow Architects & ITSM AI Practices", "recommended_format": "Corporate Team Bootcamp", "recommended_price": "$1,950 Seat / $15,000 Team"},
-    "Salesforce": {"target_buyer": "Salesforce SIs & Agentforce Solution Leads", "recommended_format": "8-Topic Enterprise Cohort", "recommended_price": "$1,850 Seat / $14,500 Team"},
+    "Salesforce": {"target_buyer": "Salesforce SIs & Agentforce Solution Leads", "recommended_format": "Enterprise Cohort", "recommended_price": "$1,850 Seat / $14,500 Team"},
     "Workday": {"target_buyer": "Workday Partner Practices & HRIS Architects", "recommended_format": "Exec Briefing + Partner Pilot", "recommended_price": "$2,200 Seat / $16,000 Team"},
 }
 

@@ -12,11 +12,19 @@ from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import yaml
 
 from .analyzer import build_lifecycle_matrix, synthesize_trending_courses
+from .course_factory import (
+    generate_factory_package,
+    generate_single_topic_pack,
+    get_ai_provider_status,
+    list_single_topic_docs,
+    read_single_topic_docs,
+    save_single_topic_doc,
+)
 from .fetcher import load_rss_config, save_rss_config
 from .market_intel import build_competitor_intel, build_costing_stack, build_course_blueprint
 from .run_radar import main as run_radar_main
@@ -26,6 +34,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 STATIC_DIR = os.path.join(PKG_DIR, "static")
 OUTPUT_DIR = os.path.join(PKG_DIR, "output")
 DRAFTS_DIR = os.path.join(OUTPUT_DIR, "drafts")
+FACTORY_DIR = os.path.join(OUTPUT_DIR, "factory")
 STATE_DIR = os.path.join(PKG_DIR, "state")
 APPROVALS_PATH = os.path.join(STATE_DIR, "approvals.json")
 ACTIVITY_LOG_PATH = os.path.join(STATE_DIR, "activity_log.json")
@@ -39,54 +48,8 @@ _LOG_LOCK = threading.Lock()
 
 
 def _default_activity_logs() -> list[Dict[str, Any]]:
-    now = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
-    return [
-        {
-            "log_id": "init-5",
-            "timestamp": now,
-            "task_name": "Sync State to Supabase Postgres",
-            "actor": "Digital Twin Agent",
-            "status": "Completed",
-            "duration_sec": 1.8,
-            "details": "Persisted 10 ecosystems, deltas, trending courses, and lifecycle schema to Supabase.",
-        },
-        {
-            "log_id": "init-4",
-            "timestamp": now,
-            "task_name": "Daily Lifecycle Audit (New / Retire / Replace)",
-            "actor": "Digital Twin Agent",
-            "status": "Completed",
-            "duration_sec": 0.25,
-            "details": "Classified 118 New items and 14 To-Be-Retired items mapped to modern replacements.",
-        },
-        {
-            "log_id": "init-3",
-            "timestamp": now,
-            "task_name": "Synthesize Trending Courses",
-            "actor": "Digital Twin Agent",
-            "status": "Completed",
-            "duration_sec": 0.45,
-            "details": "Clustered 132 market deltas into 19 Trending New Course proposals ranked by trend score.",
-        },
-        {
-            "log_id": "init-2",
-            "timestamp": now,
-            "task_name": "Poll 10 Enterprise Ecosystems",
-            "actor": "Digital Twin Agent",
-            "status": "Completed",
-            "duration_sec": 30.4,
-            "details": "Polled 24 sources across SAP, Dynamics, Acumatica, Oracle, Sage, SYSPRO, NetSuite, ServiceNow, Salesforce, Workday.",
-        },
-        {
-            "log_id": "init-1",
-            "timestamp": now,
-            "task_name": "Index Existing Curriculum Trackers",
-            "actor": "Digital Twin Agent",
-            "status": "Completed",
-            "duration_sec": 1.2,
-            "details": "Loaded 241 lessons & AI agents from SAP Joule Studio, Joule Work, and Discovery Center trackers.",
-        },
-    ]
+    """Return empty log list — never seed simulated success entries."""
+    return []
 
 
 def _to_ist_label(ts: str) -> str:
@@ -385,6 +348,8 @@ def _build_dashboard_state() -> Dict[str, Any]:
         enriched_course["blueprint"] = bp["blueprint"]
         enriched_course["total_topics"] = bp["total_topics"]
         enriched_course["total_mins"] = bp["total_mins"]
+        zip_path = os.path.join(FACTORY_DIR, f"{cid}_KU_HO_Pack.zip")
+        enriched_course["has_factory_pack"] = os.path.exists(zip_path)
         trending_courses.append(enriched_course)
 
     # Build 10-Ecosystem Readiness Scorecard & C-Suite Highlights
@@ -471,6 +436,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         "competitor_intel": competitor_intel,
         "costing_stack": costing_stack,
         "rss_config": load_rss_config(STATE_DIR),
+        "ai_provider": get_ai_provider_status(),
         "activity_logs": activity_logs,
         "scheduled_tasks": scheduled_tasks,
         "current_task": current_task,
@@ -632,10 +598,30 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_file(os.path.join(STATIC_DIR, "intel.html"), "text/html; charset=utf-8")
         elif parsed.path == "/tayana-logo.png":
             self._send_file(os.path.join(STATIC_DIR, "tayana-logo.png"), "image/png")
+        elif parsed.path == "/converter":
+            self.send_response(302)
+            self.send_header("Location", "/converter/")
+            self.end_headers()
+        elif parsed.path.startswith("/converter/"):
+            import mimetypes
+            rel = parsed.path[len("/converter/"):] or "index.html"
+            conv_root = os.path.abspath(os.path.join(STATIC_DIR, "converter"))
+            target = os.path.abspath(os.path.join(conv_root, rel))
+            if not target.startswith(conv_root) or not os.path.isfile(target):
+                target = os.path.join(conv_root, "index.html")
+            ctype, _ = mimetypes.guess_type(target)
+            if target.endswith((".js", ".mjs")):
+                ctype = "application/javascript; charset=utf-8"
+            elif target.endswith(".css"):
+                ctype = "text/css; charset=utf-8"
+            elif target.endswith(".svg"):
+                ctype = "image/svg+xml"
+            elif target.endswith(".wasm"):
+                ctype = "application/wasm"
+            self._send_file(target, ctype or "application/octet-stream")
         elif parsed.path == "/api/state":
             self._send_json(_build_dashboard_state())
         elif parsed.path == "/api/course":
-            from urllib.parse import parse_qs
             qs = parse_qs(parsed.query)
             cid = (qs.get("id") or [""])[0]
             state = _build_dashboard_state()
@@ -647,7 +633,6 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             all_courses = [{"course_id": c["course_id"], "proposed_title": c["proposed_title"]} for c in state["trending_courses"]]
             self._send_json({"course": course, "markdown": md, "draft_path": draft_path, "all_courses": all_courses, "run_date": state.get("run_date")})
         elif parsed.path == "/api/intel":
-            from urllib.parse import parse_qs
             qs = parse_qs(parsed.query)
             track = (qs.get("track") or [""])[0].strip()
             state = _build_dashboard_state()
@@ -664,16 +649,61 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"markdown": md})
         elif parsed.path == "/api/download/xlsx":
             digest = _load_latest_digest()
-            xlsx_path = digest.get("artifacts", {}).get("excel", "")
+            raw_path = digest.get("artifacts", {}).get("excel", "")
+            fname = os.path.basename(raw_path.replace("\\", "/")) if raw_path else ""
+            xlsx_path = os.path.join(OUTPUT_DIR, fname) if fname else ""
+            if not (xlsx_path and os.path.exists(xlsx_path)):
+                candidates = sorted(
+                    f for f in os.listdir(OUTPUT_DIR)
+                    if f.startswith("daily_digest_") and f.endswith(".xlsx")
+                ) if os.path.isdir(OUTPUT_DIR) else []
+                xlsx_path = os.path.join(OUTPUT_DIR, candidates[-1]) if candidates else ""
+                fname = os.path.basename(xlsx_path) if xlsx_path else "daily_digest.xlsx"
             self._send_file(
                 xlsx_path,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                os.path.basename(xlsx_path) or "daily_digest.xlsx",
+                fname or "daily_digest.xlsx",
             )
         elif parsed.path == "/api/download/md":
             digest = _load_latest_digest()
-            md_path = digest.get("artifacts", {}).get("markdown", "")
-            self._send_file(md_path, "text/markdown; charset=utf-8", os.path.basename(md_path) or "daily_digest.md")
+            raw_path = digest.get("artifacts", {}).get("markdown", "")
+            fname = os.path.basename(raw_path.replace("\\", "/")) if raw_path else ""
+            md_path = os.path.join(OUTPUT_DIR, fname) if fname else ""
+            if not (md_path and os.path.exists(md_path)):
+                candidates = sorted(
+                    f for f in os.listdir(OUTPUT_DIR)
+                    if f.startswith("daily_digest_") and f.endswith(".md")
+                ) if os.path.isdir(OUTPUT_DIR) else []
+                md_path = os.path.join(OUTPUT_DIR, candidates[-1]) if candidates else ""
+                fname = os.path.basename(md_path) if md_path else "daily_digest.md"
+            self._send_file(md_path, "text/markdown; charset=utf-8", fname or "daily_digest.md")
+        elif parsed.path == "/api/download/factory":
+            qs = parse_qs(parsed.query)
+            cid = os.path.basename((qs.get("id") or [""])[0].strip())
+            mode = (qs.get("mode") or ["both"])[0].strip().lower()
+            suffix = "KU_HO_Pack" if mode == "both" else ("HO_Pack" if mode == "ho" else "KU_Pack")
+            zip_path = os.path.join(FACTORY_DIR, f"{cid}_{suffix}.zip")
+            self._send_file(zip_path, "application/zip", f"{cid}_{suffix}.zip")
+        elif parsed.path == "/api/download/factory-file":
+            qs = parse_qs(parsed.query)
+            cid = os.path.basename((qs.get("id") or [""])[0].strip())
+            fname = os.path.basename((qs.get("file") or [""])[0].strip())
+            fpath = os.path.join(FACTORY_DIR, cid, "single_topics", fname)
+            ctype = "text/markdown; charset=utf-8" if fname.endswith(".md") else "application/zip"
+            self._send_file(fpath, ctype, fname)
+        elif parsed.path == "/api/list-factory-docs":
+            qs = parse_qs(parsed.query)
+            cid = os.path.basename((qs.get("id") or [""])[0].strip())
+            self._send_json({"ok": True, "docs": list_single_topic_docs(FACTORY_DIR, cid)})
+        elif parsed.path == "/api/preview-topic-doc":
+            qs = parse_qs(parsed.query)
+            cid = os.path.basename((qs.get("id") or [""])[0].strip())
+            fname = os.path.basename((qs.get("file") or [""])[0].strip())
+            try:
+                data = read_single_topic_docs(FACTORY_DIR, cid, fname)
+                self._send_json({"ok": True, **data})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=404)
         else:
             self._send_json({"error": "Not found"}, status=404)
 
@@ -759,6 +789,86 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             finally:
                 _RADAR_LOCK.release()
             self._send_json({"ok": True, "state": _build_dashboard_state()})
+        elif parsed.path == "/api/generate-factory-pack":
+            body = self._read_json_body()
+            cid = body.get("course_id")
+            mode = (body.get("mode") or "both").strip().lower()
+            topic_index = body.get("topic_index")
+            if not cid:
+                self._send_json({"error": "course_id required"}, status=400)
+                return
+            try:
+                t0 = time.monotonic()
+                state = _build_dashboard_state()
+                course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
+                if course is None:
+                    self._send_json({"error": f"Unknown course_id: {cid}"}, status=404)
+                    return
+                if topic_index is not None:
+                    res = generate_single_topic_pack(course, FACTORY_DIR, int(topic_index), mode=mode)
+                    _record_activity(
+                        task_name=f"Single Topic Doc ({mode.upper()} · Topic {topic_index})",
+                        status="Completed",
+                        actor="Course Architect Factory",
+                        duration_sec=time.monotonic() - t0,
+                        details=f"{course['proposed_title']} -> {res['file_name']}",
+                    )
+                    self._send_json({
+                        "ok": True,
+                        "course_id": cid,
+                        "mode": mode,
+                        "topic_index": int(topic_index),
+                        "file_name": res["file_name"],
+                        "generated_by": res.get("generated_by", "template"),
+                        "download_url": f"/api/download/factory-file?id={cid}&file={res['file_name']}",
+                    })
+                    return
+
+                res = generate_factory_package(course, FACTORY_DIR, mode=mode)
+                _record_activity(
+                    task_name=f"Curriculum Factory Pack ({mode.upper()})",
+                    status="Completed" if res["ok"] else "Failed",
+                    actor="Course Architect Factory",
+                    duration_sec=time.monotonic() - t0,
+                    details=(
+                        f"{course['proposed_title']}: {res['ho_projects']} HO projects + "
+                        f"{res['ku_modules']} KU modules"
+                    ),
+                )
+                self._send_json({
+                    "ok": res["ok"],
+                    "mode": res["mode"],
+                    "course_id": cid,
+                    "ho_projects": res["ho_projects"],
+                    "ku_modules": res["ku_modules"],
+                    "file_name": res["zip_name"],
+                    "download_url": f"/api/download/factory?id={cid}&mode={res['mode']}",
+                    "ho_verify": res["ho_verify"],
+                    "ku_verify": res["ku_verify"],
+                })
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
+        elif parsed.path == "/api/save-topic-doc":
+            body = self._read_json_body()
+            cid = body.get("course_id", "")
+            fname = body.get("file_name", "")
+            doc_key = body.get("doc_key", "")
+            content = body.get("content", "")
+            if not (cid and fname and doc_key):
+                self._send_json({"error": "course_id, file_name, and doc_key required"}, status=400)
+                return
+            try:
+                res = save_single_topic_doc(FACTORY_DIR, cid, fname, doc_key, content)
+                _record_activity(
+                    task_name="Course Doc Edited",
+                    status="Completed",
+                    actor="Reviewer",
+                    duration_sec=0.05,
+                    details=f"Updated {res['doc_key']} in {res['file_name']}",
+                )
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
         elif parsed.path == "/api/generate-course-draft":
             body = self._read_json_body()
             cid = body.get("course_id")
@@ -853,16 +963,104 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                             duration_sec=time.monotonic() - t0,
                             details="Executed full 16-track market scan and refreshed Pending approvals.",
                         )
+                    except Exception as exc:
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Failed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=str(exc)[:200],
+                        )
+                        self._send_json({"ok": False, "error": str(exc)}, status=500)
+                        return
                     finally:
                         _RADAR_LOCK.release()
+                elif task_id == "sched-lifecycle-audit":
+                    t0 = time.monotonic()
+                    try:
+                        digest = _load_latest_digest()
+                        lm = build_lifecycle_matrix(digest.get("deltas", []), digest.get("run_date"))
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Completed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=f"Verified lifecycle audit: {lm['new_count']} New, {lm['retire_count']} To Be Retired.",
+                        )
+                    except Exception as exc:
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Failed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=str(exc)[:200],
+                        )
+                        self._send_json({"ok": False, "error": str(exc)}, status=500)
+                        return
+                elif task_id == "sched-exec-brief":
+                    t0 = time.monotonic()
+                    try:
+                        md = _build_approved_markdown()
+                        if not md or not md.strip():
+                            raise RuntimeError("Generated executive brief was empty.")
+                        os.makedirs(OUTPUT_DIR, exist_ok=True)
+                        brief_path = os.path.join(OUTPUT_DIR, "executive_brief_latest.md")
+                        with open(brief_path, "w", encoding="utf-8") as f:
+                            f.write(md)
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Completed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=f"Generated executive_brief_latest.md ({len(md)} bytes).",
+                        )
+                    except Exception as exc:
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Failed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=str(exc)[:200],
+                        )
+                        self._send_json({"ok": False, "error": str(exc)}, status=500)
+                        return
+                elif task_id == "sched-competitor-intel":
+                    t0 = time.monotonic()
+                    try:
+                        digest = _load_latest_digest()
+                        ecos = _load_ecosystems()
+                        ci = build_competitor_intel(ecos, digest.get("deltas", []))
+                        rows = ci.get("rows", [])
+                        if not rows:
+                            raise RuntimeError("Competitor intel returned zero tracks.")
+                        total_comps = sum(len(r.get("competitors", [])) for r in rows)
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Completed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=f"Verified {len(rows)} tracks and {total_comps} competitor offerings.",
+                        )
+                    except Exception as exc:
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Failed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=str(exc)[:200],
+                        )
+                        self._send_json({"ok": False, "error": str(exc)}, status=500)
+                        return
                 else:
                     _record_activity(
                         task_name=target["task_name"],
-                        status="Completed",
+                        status="Not connected",
                         actor="Scheduled Trigger (Manual Run)",
-                        duration_sec=0.35,
-                        details=f"Executed scheduled job '{target['task_name']}' ({target['engine']}).",
+                        duration_sec=0,
+                        details="No execution handler configured.",
                     )
+                    self._send_json({"ok": False, "error": "Job not connected"}, status=501)
+                    return
             self._send_json({"ok": True, "state": _build_dashboard_state()})
         elif parsed.path == "/api/rss-config":
             body = self._read_json_body()

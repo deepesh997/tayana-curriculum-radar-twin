@@ -116,6 +116,40 @@ class RadarTwinSmokeTests(unittest.TestCase):
         self.assertGreater(bp_rich["total_topics"], bp_min["total_topics"])
         self.assertTrue(all(len(t["lessons"]) >= 2 for t in bp_rich["blueprint"]))
 
+    def test_course_factory_generates_verified_ho_and_ku_packs(self) -> None:
+        import tempfile
+        from radar_twin.course_factory import generate_factory_package
+        from radar_twin.market_intel import build_course_blueprint
+
+        course = {
+            "course_id": "test-sf-01",
+            "ecosystem": "Salesforce",
+            "proposed_title": "Salesforce: MCP & Agentic Tool Integration",
+            "assigned_champion": "Durgesh (Pro-Code Champion)",
+            "target_roles": "Solution Architects",
+            "buyer_pain_points": ["Incomplete CRM data"],
+            "topic4_lab_hook": "Build an Agentforce + MCP bridge",
+            "supporting_items": [{"title": "Agentforce MCP Repo", "url": "https://example.com", "published_at": "2026-12-22"}],
+        }
+        mkt = {
+            "track_group": "ERP Ecosystem",
+            "market_maturity": "Production Ready",
+            "buyer_pain_points": course["buyer_pain_points"],
+            "white_space_gap": "Pro-code MCP integration",
+            "what_they_cover": "Trailhead basics",
+            "competitors": [{"provider": "Salesforce Trailhead"}],
+            "topic4_lab_hook": course["topic4_lab_hook"],
+        }
+        bp = build_course_blueprint(course, mkt)
+        course.update(bp)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res = generate_factory_package(course, tmp)
+            self.assertTrue(res["ok"], f"verify failed: {res}")
+            self.assertGreaterEqual(res["ho_projects"], 2)
+            self.assertEqual(res["ku_modules"], bp["total_topics"])
+            self.assertTrue(os.path.exists(res["zip_path"]))
+
 
 if __name__ == "__main__":
     unittest.main()

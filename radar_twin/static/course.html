@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/tayana-logo.png" />
   <title>Tayana Academy — Course Specification</title>
   <style>
     :root {
@@ -100,7 +101,7 @@
     .page-breadcrumb a { color: var(--text-secondary); font-weight: 500; text-decoration: none; }
     .page-breadcrumb a:hover { color: var(--blue); text-decoration: underline; }
     .page-breadcrumb .sep { color: var(--border-strong); }
-    select.course-select { max-width: 260px; font-weight: 500; }
+    select.course-select { max-width: 320px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .course-layout {
       display: grid;
@@ -193,6 +194,8 @@
       <a class="btn" href="/?tab=courses">← Back to Courses</a>
       <button type="button" class="btn" onclick="copyMd()">Copy Markdown</button>
       <button type="button" class="btn" onclick="downloadMd()">Download .md</button>
+      <a class="btn" href="/converter/" target="_blank" rel="noopener noreferrer">MD → PDF / DOCX</a>
+      <button type="button" class="btn" id="factoryBtn" onclick="generateFactoryPack()">Generate KU + HO Pack</button>
       <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
     </div>
   </header>
@@ -202,6 +205,32 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div id="docPreviewModal" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.45);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.2);overflow:hidden;">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div id="modalDocTitle" style="font-size:14px;font-weight:700;">Document Preview</div>
+          <div id="modalDocSub" style="font-size:11.5px;color:var(--text-muted);">Review, edit, copy, or download after inspecting.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" onclick="copyPreviewDoc()">Copy</button>
+          <button type="button" class="btn" onclick="savePreviewDoc()">Save Changes</button>
+          <a class="btn btn-primary" id="modalDownloadBtn" href="#" download>Download</a>
+          <button type="button" class="btn" onclick="closePreviewModal()">Close</button>
+        </div>
+      </div>
+      <div id="modalDocBar" style="padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div id="modalDocTabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+          <button type="button" id="modalBackEditBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;" onclick="showModalEditor()">← Back to Editor</button>
+          <button type="button" id="modalConverterBtn" class="btn btn-primary" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="openConverterInModal()">Convert to PDF / Word</button>
+        </div>
+      </div>
+      <textarea id="modalDocEditor" spellcheck="false" style="flex:1;min-height:420px;border:none;padding:16px 16px 24px;margin-bottom:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12.5px;line-height:1.55;resize:none;outline:none;background:#fcfcfd;color:var(--text);"></textarea>
+      <iframe id="modalConverterFrame" title="Tayana Academy PDF / Word Converter" style="display:none;flex:1;min-height:520px;width:100%;border:none;background:#fff;"></iframe>
+    </div>
+  </div>
 
   <script>
     let COURSE = null;
@@ -240,6 +269,7 @@
           ).join('');
         }
         renderPage(data.run_date || '');
+        loadGeneratedDocs();
       } catch (err) {
         document.getElementById('content').innerHTML = `<div class="card">Unable to load course specification. <a href="/?tab=courses">Return to Trending Courses</a>.</div>`;
       }
@@ -303,21 +333,39 @@
           </div>
         </section>
 
+        <section class="card" id="generatedDocsSection">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <h2 id="generatedDocsHeading" style="margin:0;">Generated Documents</h2>
+            <span style="font-size:11.5px;color:var(--text-muted);">Saved in <code>radar_twin/output/factory/</code></span>
+          </div>
+          <div id="generatedDocsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-muted);">Loading…</div>
+        </section>
+
         <div class="course-layout">
           <section class="card">
-            <h2>${totalTopics}-Topic Dynamic Curriculum &amp; Lesson Blueprint</h2>
-            <p style="margin:-4px 0 12px;font-size:11.5px;color:var(--text-muted);">Topic count and actual lessons adapt automatically from competitor white-space gaps, practitioner pain points, track maturity, and live market evidence.</p>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;">${totalTopics}-Topic Dynamic Curriculum &amp; Lesson Blueprint</h2>
+                <p style="margin:4px 0 0;font-size:11.5px;color:var(--text-muted);">Generate <strong>KU</strong> / <strong>HO</strong> docs one topic at a time, or download the entire pack at once.</p>
+              </div>
+              <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn" onclick="generateFactoryPack('ku')">All KU (.zip)</button>
+                <button type="button" class="btn" onclick="generateFactoryPack('ho')">All HO (.zip)</button>
+                <button type="button" class="btn btn-primary" onclick="generateFactoryPack('both')">All KU + HO (.zip)</button>
+              </div>
+            </div>
             <table>
               <thead>
                 <tr>
-                  <th style="width:95px;">Topic</th>
+                  <th style="width:90px;">Topic</th>
                   <th>Title &amp; Hands-On Scope</th>
-                  <th style="width:190px;">Format</th>
-                  <th style="width:85px;">Duration</th>
+                  <th style="width:170px;">Format</th>
+                  <th style="width:75px;">Duration</th>
+                  <th class="no-print" style="width:148px;">Generate</th>
                 </tr>
               </thead>
               <tbody>
-                ${lessons.map(l => `
+                ${lessons.map((l, idx) => `
                   <tr class="${l.isL4 ? 'l4-row' : ''}">
                     <td style="font-weight:600;color:${l.isL4 ? 'var(--blue)' : 'var(--text)'};">${escapeHtml(l.num)}</td>
                     <td>
@@ -329,6 +377,15 @@
                     </td>
                     <td><span class="status-tag">${escapeHtml(l.type)}</span></td>
                     <td style="color:var(--text-muted);font-variant-numeric:tabular-nums;">${escapeHtml(l.mins)}</td>
+                    <td class="no-print" style="white-space:nowrap;">
+                      <div style="display:flex;gap:4px;align-items:center;">
+                        <select id="mode-${idx + 1}" aria-label="Document mode for ${escapeHtml(l.num)}" style="height:26px;font-size:11px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);padding:0 4px;">
+                          <option value="ku">KU</option>
+                          <option value="ho">HO</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" style="height:26px;padding:0 10px;font-size:11px;" title="Generate doc for ${escapeHtml(l.num)}" onclick="generateTopicDoc(${idx + 1}, document.getElementById('mode-${idx + 1}').value, this)">Generate</button>
+                      </div>
+                    </td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -419,6 +476,230 @@
       a.download = `${COURSE.course_id}.md`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    async function generateFactoryPack(mode = 'both') {
+      if (!COURSE || !COURSE.course_id) return;
+      const btn = document.getElementById('factoryBtn');
+      const prev = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = `Building ${mode.toUpperCase()}…`; }
+      try {
+        const res = await fetch('/api/generate-factory-pack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course_id: COURSE.course_id, mode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Verification failed');
+        toast(`Pack ready (${mode.toUpperCase()}): ${data.ho_projects} HO + ${data.ku_modules} KU`);
+        const a = document.createElement('a');
+        a.href = data.download_url;
+        a.download = data.file_name || `${COURSE.course_id}_${mode.toUpperCase()}_Pack.zip`;
+        a.click();
+      } catch (err) {
+        toast(`Factory error: ${err.message}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prev || 'Generate KU + HO Pack'; }
+      }
+    }
+
+    let PREVIEW_STATE = { fileName: '', mode: 'ku', files: {}, activeKey: '', downloadUrl: '' };
+
+    function openPreviewModal(title, sub, data, downloadUrl) {
+      PREVIEW_STATE = {
+        fileName: data.file_name,
+        mode: data.mode,
+        files: data.files || {},
+        activeKey: Object.keys(data.files || {})[0] || '',
+        downloadUrl: downloadUrl || ''
+      };
+      document.getElementById('modalDocTitle').textContent = title;
+      document.getElementById('modalDocSub').textContent = sub;
+      const dl = document.getElementById('modalDownloadBtn');
+      dl.href = downloadUrl || '#';
+      dl.download = data.file_name || 'document';
+      const tabsEl = document.getElementById('modalDocTabs');
+      const keys = Object.keys(PREVIEW_STATE.files);
+      if (keys.length > 1) {
+        tabsEl.innerHTML = keys.map(k =>
+          `<button type="button" class="btn ${k === PREVIEW_STATE.activeKey ? 'btn-primary' : ''}" style="height:26px;padding:0 10px;font-size:11.5px;" onclick="switchPreviewTab('${escapeHtml(k)}')">${escapeHtml(k)}</button>`
+        ).join('');
+      } else {
+        tabsEl.innerHTML = `<span class="status-tag" style="font-size:11px;">${escapeHtml(PREVIEW_STATE.activeKey || 'Markdown')}</span>`;
+      }
+      document.getElementById('modalDocEditor').value = PREVIEW_STATE.files[PREVIEW_STATE.activeKey] || '';
+      showModalEditor();
+      document.getElementById('docPreviewModal').style.display = 'flex';
+    }
+
+    function showModalEditor() {
+      const ed = document.getElementById('modalDocEditor');
+      const fr = document.getElementById('modalConverterFrame');
+      const back = document.getElementById('modalBackEditBtn');
+      const conv = document.getElementById('modalConverterBtn');
+      if (ed) ed.style.display = 'block';
+      if (fr) fr.style.display = 'none';
+      if (back) back.style.display = 'none';
+      if (conv) conv.style.display = 'inline-flex';
+    }
+
+    function switchPreviewTab(key) {
+      // keep unsaved edits in memory when switching tabs
+      PREVIEW_STATE.files[PREVIEW_STATE.activeKey] = document.getElementById('modalDocEditor').value;
+      PREVIEW_STATE.activeKey = key;
+      document.getElementById('modalDocEditor').value = PREVIEW_STATE.files[key] || '';
+      const fr = document.getElementById('modalConverterFrame');
+      if (fr && fr.style.display === 'block') {
+        sendDocToConverterFrame();
+      }
+      const tabsEl = document.getElementById('modalDocTabs');
+      tabsEl.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('btn-primary', b.textContent === key);
+      });
+    }
+
+    function closePreviewModal() {
+      showModalEditor();
+      document.getElementById('docPreviewModal').style.display = 'none';
+    }
+
+    async function copyPreviewDoc() {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('modalDocEditor').value);
+        toast('Copied current document');
+      } catch (e) {
+        toast('Clipboard blocked — use Download');
+      }
+    }
+
+    function sendDocToConverterFrame() {
+      const fr = document.getElementById('modalConverterFrame');
+      if (!fr || !fr.contentWindow) return;
+      const content = document.getElementById('modalDocEditor').value || '';
+      const fileName = PREVIEW_STATE.activeKey || PREVIEW_STATE.fileName || 'document.md';
+      fr.contentWindow.postMessage(
+        { type: 'LOAD_MARKDOWN_DOC', fileName, content },
+        window.location.origin
+      );
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data && ev.data.type === 'CONVERTER_READY') {
+        sendDocToConverterFrame();
+      }
+    });
+
+    function openConverterInModal() {
+      const ed = document.getElementById('modalDocEditor');
+      const fr = document.getElementById('modalConverterFrame');
+      const back = document.getElementById('modalBackEditBtn');
+      const conv = document.getElementById('modalConverterBtn');
+      if (ed) ed.style.display = 'none';
+      if (fr) fr.style.display = 'block';
+      if (back) back.style.display = 'inline-flex';
+      if (conv) conv.style.display = 'none';
+      if (fr && !fr.getAttribute('src')) {
+        fr.setAttribute('src', '/converter/?embed=1');
+      } else {
+        sendDocToConverterFrame();
+      }
+    }
+
+    async function savePreviewDoc() {
+      const content = document.getElementById('modalDocEditor').value;
+      PREVIEW_STATE.files[PREVIEW_STATE.activeKey] = content;
+      try {
+        const res = await fetch('/api/save-topic-doc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_id: COURSE.course_id,
+            file_name: PREVIEW_STATE.fileName,
+            doc_key: PREVIEW_STATE.activeKey,
+            content
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Save failed');
+        toast(`Saved edits to ${data.doc_key}`);
+      } catch (err) {
+        toast(`Save error: ${err.message}`);
+      }
+    }
+
+    async function loadGeneratedDocs() {
+      const box = document.getElementById('generatedDocsList');
+      if (!box || !COURSE || !COURSE.course_id) return;
+      try {
+        const res = await fetch(`/api/list-factory-docs?id=${encodeURIComponent(COURSE.course_id)}`);
+        const data = await res.json();
+        const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
+        const hEl = document.getElementById('generatedDocsHeading');
+        if (hEl) hEl.textContent = `Generated Documents (${docs.length})`;
+        if (!docs.length) {
+          box.innerHTML = `<div style="color:var(--text-muted);">No documents generated yet — click <strong>Generate</strong> on any topic row above.</div>`;
+          return;
+        }
+        box.innerHTML = docs.map(d => `
+          <div class="evidence-item">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="status-tag" style="font-size:10.5px;padding:1px 7px;">${escapeHtml(d.mode.toUpperCase())}</span>
+              <span style="font-weight:500;color:var(--text);overflow-wrap:anywhere;">${d.topic_index ? `Topic ${d.topic_index} · ` : ''}${escapeHtml(d.file_name)}</span>
+              <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(d.updated_at)}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="previewSavedDoc('${escapeHtml(d.file_name)}', '${escapeHtml(d.download_url)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0})">View / Edit</button>
+              <a class="btn" style="height:26px;padding:0 10px;font-size:11px;" href="${escapeHtml(d.download_url)}" download="${escapeHtml(d.file_name)}">Download</a>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<div style="color:var(--text-muted);">Unable to load generated documents.</div>`;
+      }
+    }
+
+    async function previewSavedDoc(fileName, downloadUrl, mode, topicIndex) {
+      try {
+        const res = await fetch(`/api/preview-topic-doc?id=${encodeURIComponent(COURSE.course_id)}&file=${encodeURIComponent(fileName)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Preview failed');
+        openPreviewModal(
+          `${topicIndex ? `Topic ${topicIndex} — ` : ''}${mode.toUpperCase()} (${COURSE.proposed_title})`,
+          'Review or edit right here, then click Save Changes or Download.',
+          data,
+          downloadUrl
+        );
+      } catch (err) {
+        toast(`Preview error: ${err.message}`);
+      }
+    }
+
+    async function generateTopicDoc(topicIndex, mode, btnEl) {
+      if (!COURSE || !COURSE.course_id) return;
+      const prev = btnEl ? btnEl.textContent : 'Generate';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Generating…'; }
+      try {
+        const res = await fetch('/api/generate-factory-pack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course_id: COURSE.course_id, mode, topic_index: topicIndex })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Generation failed');
+        const genBy = data.generated_by || 'template';
+        toast(`Topic ${topicIndex} ${mode.toUpperCase()} generated (${genBy})`);
+        if (btnEl) btnEl.textContent = 'Done ✓';
+        loadGeneratedDocs();
+      } catch (err) {
+        toast(`Topic ${topicIndex} error: ${err.message}`);
+        if (btnEl) btnEl.textContent = prev;
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          setTimeout(() => { if (btnEl.textContent === 'Done ✓') btnEl.textContent = 'Generate'; }, 2500);
+        }
+      }
     }
 
     loadCourse();

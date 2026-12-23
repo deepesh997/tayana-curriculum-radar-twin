@@ -92,6 +92,31 @@
     .btn-approve:hover { border-color: var(--green); color: var(--green); }
     .btn-reject:hover { border-color: var(--red); color: var(--red); }
 
+    .row-menu-wrap { position: relative; display: inline-flex; justify-content: center; }
+    .row-menu-btn {
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+      font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center;
+    }
+    .row-menu-btn:hover, .row-menu-btn[aria-expanded="true"] {
+      background: var(--bg); border-color: var(--border); color: var(--text);
+    }
+    .row-menu-pop {
+      display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 60;
+      min-width: 148px; background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); padding: 4px;
+    }
+    .row-menu-pop.open { display: flex; flex-direction: column; gap: 2px; }
+    .row-menu-item {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 7px 10px; border-radius: 6px; font-family: inherit; font-size: 12px;
+      font-weight: 500; color: var(--text); cursor: pointer;
+    }
+    .row-menu-item:hover { background: var(--bg); }
+    .row-menu-item.approve:hover { color: var(--green); background: #edf7f0; }
+    .row-menu-item.reject:hover { color: var(--red); background: #fceceb; }
+
     input[type="text"], select {
       height: 29px; padding: 0 9px; font-family: inherit; font-size: 12px;
       color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
@@ -318,6 +343,7 @@
     <div class="header-actions">
       <a class="btn" href="/api/download/xlsx">Export .xlsx</a>
       <a class="btn" href="/api/download/md">Export .md</a>
+      <a class="btn" href="/converter/" target="_blank" rel="noopener noreferrer">Doc Converter</a>
       <button type="button" class="btn" onclick="openBriefModal()">Executive Report</button>
       <button type="button" class="btn btn-primary" id="runBtn" onclick="runRadarNow()">Refresh Scan</button>
     </div>
@@ -413,7 +439,7 @@
               <th>To Be Retired (Legacy / Outdated)</th>
               <th>Modern Replacement</th>
               <th style="width:110px;">Status</th>
-              <th style="width:140px;">Approval</th>
+              <th style="width:76px;text-align:center;">Action</th>
             </tr>
           </thead>
           <tbody id="retireReplaceRows"></tbody>
@@ -430,7 +456,7 @@
               <th>New Capability / Case</th>
               <th style="width:95px;">Impact</th>
               <th style="width:110px;">Status</th>
-              <th style="width:140px;">Approval</th>
+              <th style="width:76px;text-align:center;">Action</th>
             </tr>
           </thead>
           <tbody id="newItemsRows"></tbody>
@@ -1006,10 +1032,16 @@
             <a class="item-title" style="font-size:12px;" href="${escapeHtml(r.replacement_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.replacement)}</a>
           </td>
           <td><span class="status-tag"><span class="dot ${statusDot(r.approval_status)}"></span>${escapeHtml(r.approval_status)}</span></td>
-          <td>
-            <div class="btn-row">
-              <button type="button" class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${r.item_id}', 'Approved')">Approve</button>
-              <button type="button" class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${r.item_id}', 'Rejected')">Reject</button>
+          <td style="vertical-align:middle;text-align:center;">
+            <div class="row-menu-wrap">
+              <button type="button" class="row-menu-btn" aria-label="Actions" aria-expanded="false" onclick="toggleRowMenu(event, this)">&#8942;</button>
+              <div class="row-menu-pop" role="menu">
+                <button type="button" class="row-menu-item approve" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${r.item_id}', 'Approved')">Approve</button>
+                <button type="button" class="row-menu-item reject" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${r.item_id}', 'Rejected')">Reject</button>
+                ${(r.approval_status && r.approval_status !== 'Pending')
+                  ? `<button type="button" class="row-menu-item" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${r.item_id}', 'Pending')">Reset to Pending</button>`
+                  : ''}
+              </div>
             </div>
           </td>
         </tr>
@@ -1025,15 +1057,39 @@
           </td>
           <td><span class="status-tag"><span class="dot ${statusDot(n.impact)}"></span>${escapeHtml(n.impact)}</span></td>
           <td><span class="status-tag"><span class="dot ${statusDot(n.approval_status)}"></span>${escapeHtml(n.approval_status)}</span></td>
-          <td>
-            <div class="btn-row">
-              <button type="button" class="btn btn-sm btn-approve" onclick="quickLifecycleApprove('${n.item_id}', 'Approved')">Approve</button>
-              <button type="button" class="btn btn-sm btn-reject" onclick="quickLifecycleApprove('${n.item_id}', 'Rejected')">Reject</button>
+          <td style="vertical-align:middle;text-align:center;">
+            <div class="row-menu-wrap">
+              <button type="button" class="row-menu-btn" aria-label="Actions" aria-expanded="false" onclick="toggleRowMenu(event, this)">&#8942;</button>
+              <div class="row-menu-pop" role="menu">
+                <button type="button" class="row-menu-item approve" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${n.item_id}', 'Approved')">Approve</button>
+                <button type="button" class="row-menu-item reject" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${n.item_id}', 'Rejected')">Reject</button>
+                ${(n.approval_status && n.approval_status !== 'Pending')
+                  ? `<button type="button" class="row-menu-item" role="menuitem" onclick="closeRowMenus();quickLifecycleApprove('${n.item_id}', 'Pending')">Reset to Pending</button>`
+                  : ''}
+              </div>
             </div>
           </td>
         </tr>
       `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No new items match the selected filter.</td></tr>`;
     }
+
+    function closeRowMenus() {
+      document.querySelectorAll('.row-menu-pop.open').forEach(p => p.classList.remove('open'));
+      document.querySelectorAll('.row-menu-btn[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    }
+
+    function toggleRowMenu(ev, btn) {
+      ev.stopPropagation();
+      const pop = btn.nextElementSibling;
+      const wasOpen = pop.classList.contains('open');
+      closeRowMenus();
+      if (!wasOpen) {
+        pop.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    document.addEventListener('click', closeRowMenus);
 
     async function quickLifecycleApprove(itemId, status) {
       const data = await postJson('/api/approve', { item_id: itemId, status });
@@ -1106,8 +1162,10 @@
               </div>
               <div class="btn-row">
                 <button class="btn btn-sm btn-primary" onclick="generateCourseDraft('${c.course_id}')">${c.has_draft ? 'View Topic Spec' : 'Draft Topic Spec'}</button>
-                <button class="btn btn-sm btn-approve" onclick="updateCourse('${c.course_id}', 'Approved')">Approve</button>
-                <button class="btn btn-sm btn-reject" onclick="updateCourse('${c.course_id}', 'Rejected')">Reject</button>
+                ${(c.approval_status === 'Approved' || c.approval_status === 'Rejected')
+                  ? `<button type="button" class="btn btn-sm" onclick="updateCourse('${c.course_id}', 'Pending')" style="color:var(--text-secondary);">Undo Decision</button>`
+                  : `<button class="btn btn-sm btn-approve" onclick="updateCourse('${c.course_id}', 'Approved')">Approve</button>
+                     <button class="btn btn-sm btn-reject" onclick="updateCourse('${c.course_id}', 'Rejected')">Reject</button>`}
               </div>
             </div>
           </div>

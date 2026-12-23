@@ -93,3 +93,7 @@ scripts/
 *.pdf
 *.docx
 *.zip
+
+# --- Node / Frontend Tooling ---
+node_modules/
+tools/doc_converter/dist/
