@@ -687,7 +687,9 @@
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Generation failed');
         const genBy = data.generated_by || 'template';
-        toast(`Topic ${topicIndex} ${mode.toUpperCase()} generated (${genBy})`);
+        const u = data.usage || {};
+        const costTxt = (u.total_tokens > 0) ? ` · ${u.total_tokens.toLocaleString()} tok · $${Number(u.cost_usd || 0).toFixed(4)}` : '';
+        toast(`Topic ${topicIndex} ${mode.toUpperCase()} generated (${genBy}${costTxt})`);
         if (btnEl) btnEl.textContent = 'Done ✓';
         loadGeneratedDocs();
       } catch (err) {

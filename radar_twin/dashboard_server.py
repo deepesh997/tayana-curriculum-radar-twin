@@ -21,6 +21,7 @@ from .course_factory import (
     generate_factory_package,
     generate_single_topic_pack,
     get_ai_provider_status,
+    get_ai_usage_summary,
     list_single_topic_docs,
     read_single_topic_docs,
     save_single_topic_doc,
@@ -437,6 +438,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         "costing_stack": costing_stack,
         "rss_config": load_rss_config(STATE_DIR),
         "ai_provider": get_ai_provider_status(),
+        "ai_usage": get_ai_usage_summary(STATE_DIR),
         "activity_logs": activity_logs,
         "scheduled_tasks": scheduled_tasks,
         "current_task": current_task,
@@ -806,12 +808,17 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     return
                 if topic_index is not None:
                     res = generate_single_topic_pack(course, FACTORY_DIR, int(topic_index), mode=mode)
+                    u = res.get("usage") or {}
+                    cost_note = (
+                        f" · {u.get('total_tokens', 0)} tok · ${u.get('cost_usd', 0):.4f}"
+                        if u.get("total_tokens", 0) > 0 else ""
+                    )
                     _record_activity(
                         task_name=f"Single Topic Doc ({mode.upper()} · Topic {topic_index})",
                         status="Completed",
                         actor="Course Architect Factory",
                         duration_sec=time.monotonic() - t0,
-                        details=f"{course['proposed_title']} -> {res['file_name']}",
+                        details=f"{course['proposed_title']} -> {res['file_name']}{cost_note}",
                     )
                     self._send_json({
                         "ok": True,
@@ -820,6 +827,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         "topic_index": int(topic_index),
                         "file_name": res["file_name"],
                         "generated_by": res.get("generated_by", "template"),
+                        "usage": u,
                         "download_url": f"/api/download/factory-file?id={cid}&file={res['file_name']}",
                     })
                     return

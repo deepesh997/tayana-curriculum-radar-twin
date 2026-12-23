@@ -689,6 +689,24 @@
         </table>
       </div>
 
+      <div class="section-heading">AI Doc Creation Cost Log (Per Run — Lesson / Topic 2 &amp; All)</div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:140px;">Timestamp</th>
+              <th>Course</th>
+              <th style="width:85px;">Topic</th>
+              <th style="width:70px;">Mode</th>
+              <th style="width:130px;">Model</th>
+              <th style="width:140px;">Tokens (In / Out)</th>
+              <th style="width:100px;">Cost ($)</th>
+            </tr>
+          </thead>
+          <tbody id="aiUsageRows"></tbody>
+        </table>
+      </div>
+
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <div class="section-heading" style="margin-bottom:8px;">Per-Track Tooling, Platforms &amp; Commercial Economics (16 Tracks)</div>
         <select id="costingTrackFilter" aria-label="Filter costing table by track" onchange="renderCostingStack()" style="height:28px;font-size:12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);padding:0 8px;background:var(--surface);margin-bottom:8px;">
@@ -1673,12 +1691,34 @@
     function renderCostingStack() {
       const cs = STATE.costing_stack || { summary: {}, components: [], track_stack: [] };
       const sum = cs.summary || {};
+      const ai = STATE.ai_usage || { total_runs: 0, total_tokens: 0, total_cost_usd: 0, avg_cost_per_run_usd: 0, topic2_runs: 0, topic2_avg_cost_usd: 0, recent_runs: [] };
+      const llmKpiVal = ai.total_runs > 0
+        ? `$${Number(ai.total_cost_usd || 0).toFixed(4)}`
+        : escapeHtml(sum.llm_tokens_used || '0');
+      const llmKpiSub = ai.total_runs > 0
+        ? `${ai.total_tokens.toLocaleString()} tok · ${ai.total_runs} runs · Avg $${Number(ai.avg_cost_per_run_usd || 0).toFixed(4)}/run${ai.topic2_runs ? ` · Topic 2 avg $${Number(ai.topic2_avg_cost_usd || 0).toFixed(4)}` : ''}`
+        : 'Add Azure/Gemini/OpenAI key in .env to track live';
       document.getElementById('costingKpis').innerHTML = `
         <div class="kpi"><div class="kpi-label">Current Monthly Cost</div><div class="kpi-value" style="color:var(--green);">$${sum.current_monthly_usd || 0}<span style="font-size:13px;color:var(--text-muted);font-weight:500;">/mo</span></div><div class="kpi-sub">Free tier + deterministic Python</div></div>
         <div class="kpi"><div class="kpi-label">Always-On Render Option</div><div class="kpi-value">$${sum.always_on_monthly_usd || 7}<span style="font-size:13px;color:var(--text-muted);font-weight:500;">/mo</span></div><div class="kpi-sub">Render Starter (zero sleep)</div></div>
-        <div class="kpi"><div class="kpi-label">LLM Token Spend</div><div class="kpi-value" style="font-size:16px;">${escapeHtml(sum.llm_tokens_used || '0')}</div><div class="kpi-sub">Optional Claude/OpenAI/Gemini upgrade</div></div>
+        <div class="kpi"><div class="kpi-label">AI Doc Creation Spend</div><div class="kpi-value" style="font-size:${ai.total_runs > 0 ? '20px' : '16px'};color:${ai.total_runs > 0 ? 'var(--blue)' : 'var(--text)'};">${llmKpiVal}</div><div class="kpi-sub">${llmKpiSub}</div></div>
         <div class="kpi"><div class="kpi-label">Est. Analyst Value Saved</div><div class="kpi-value">$${(sum.est_monthly_value_usd || 0).toLocaleString()}</div><div class="kpi-sub">${sum.research_hours_saved || 0} hrs saved @ $50/hr</div></div>
       `;
+
+      const aiRowsEl = document.getElementById('aiUsageRows');
+      if (aiRowsEl) {
+        aiRowsEl.innerHTML = (ai.recent_runs || []).length ? (ai.recent_runs || []).map(r => `
+          <tr>
+            <td style="color:var(--text-muted);white-space:nowrap;">${escapeHtml(r.timestamp)}</td>
+            <td style="font-weight:500;">${escapeHtml(r.course_title || r.course_id)}</td>
+            <td>Topic ${escapeHtml(r.topic_index)}</td>
+            <td><span class="status-tag">${escapeHtml(r.mode)}</span></td>
+            <td style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(r.provider)} (${escapeHtml(r.model)})</td>
+            <td class="num" style="font-size:11.5px;color:var(--text-secondary);">${Number(r.input_tokens || 0).toLocaleString()} / ${Number(r.output_tokens || 0).toLocaleString()}</td>
+            <td class="num" style="font-weight:600;color:var(--blue);">$${Number(r.cost_usd || 0).toFixed(4)}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">No live AI doc runs recorded yet — generate any Topic (including Topic 2) with Azure/Gemini/OpenAI active to track exact token &amp; USD cost per run.</td></tr>`;
+      }
 
       document.getElementById('costingComponentRows').innerHTML = (cs.components || []).map(c => `
         <tr>

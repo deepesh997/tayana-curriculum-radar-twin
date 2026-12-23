@@ -82,11 +82,102 @@ def _extract_responses_text(data: Dict[str, Any]) -> str:
     return "\n".join(parts).strip()
 
 
-def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[str | None, str]:
-    """Call the configured LLM provider via REST (zero extra deps). Returns (text, provider_label)."""
+# Approximate public API pricing (USD per 1M tokens) — override via env if needed
+MODEL_PRICING_PER_1M: Dict[str, tuple[float, float]] = {
+    "gpt-5": (1.25, 10.00),
+    "gpt-5-mini": (0.25, 2.00),
+    "gpt-4.1": (2.00, 8.00),
+    "gpt-4o": (2.50, 10.00),
+    "gpt-4o-mini": (0.15, 0.60),
+    "gemini-2.5-flash": (0.30, 2.50),
+    "claude-sonnet-4-20250514": (3.00, 15.00),
+}
+
+
+def _compute_token_cost(model: str, input_tokens: int, output_tokens: int) -> float:
+    m_low = (model or "").lower()
+    in_rate, out_rate = MODEL_PRICING_PER_1M.get(m_low, (1.25, 10.00))
+    for key, rates in MODEL_PRICING_PER_1M.items():
+        if key in m_low:
+            in_rate, out_rate = rates
+            break
+    cost = (input_tokens * in_rate + output_tokens * out_rate) / 1_000_000.0
+    return round(cost, 6)
+
+
+def _ai_usage_log_path(state_dir: str | None = None) -> str:
+    if state_dir:
+        return os.path.join(state_dir, "ai_usage_log.json")
+    pkg_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(pkg_dir, "state", "ai_usage_log.json")
+
+
+def _record_ai_usage(entry: Dict[str, Any], state_dir: str | None = None) -> None:
+    path = _ai_usage_log_path(state_dir)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    logs: List[Dict[str, Any]] = []
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, list):
+                logs = raw
+        except Exception:
+            logs = []
+    logs.insert(0, entry)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(logs[:200], f, indent=2, ensure_ascii=False)
+
+
+def get_ai_usage_summary(state_dir: str | None = None) -> Dict[str, Any]:
+    """Summarize measured per-run LLM token & USD cost across all AI doc generations."""
+    path = _ai_usage_log_path(state_dir)
+    logs: List[Dict[str, Any]] = []
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, list):
+                logs = raw
+        except Exception:
+            logs = []
+
+    total_runs = len(logs)
+    total_in = sum(int(x.get("input_tokens", 0)) for x in logs)
+    total_out = sum(int(x.get("output_tokens", 0)) for x in logs)
+    total_tok = sum(int(x.get("total_tokens", 0)) for x in logs)
+    total_cost = round(sum(float(x.get("cost_usd", 0.0)) for x in logs), 6)
+    avg_cost = round(total_cost / total_runs, 6) if total_runs else 0.0
+
+    t2_logs = [x for x in logs if int(x.get("topic_index", 0)) == 2]
+    t2_cost = round(sum(float(x.get("cost_usd", 0.0)) for x in t2_logs) / len(t2_logs), 6) if t2_logs else 0.0
+
+    return {
+        "total_runs": total_runs,
+        "total_input_tokens": total_in,
+        "total_output_tokens": total_out,
+        "total_tokens": total_tok,
+        "total_cost_usd": total_cost,
+        "avg_cost_per_run_usd": avg_cost,
+        "topic2_runs": len(t2_logs),
+        "topic2_avg_cost_usd": t2_cost,
+        "recent_runs": logs[:30],
+    }
+
+
+def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[str | None, str, Dict[str, Any]]:
+    """Call the configured LLM provider via REST (zero extra deps). Returns (text, provider_label, usage)."""
+    empty_usage: Dict[str, Any] = {
+        "provider": "template",
+        "model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0.0,
+    }
     status = get_ai_provider_status()
     if not status["enabled"]:
-        return None, "template"
+        return None, "template", empty_usage
 
     provider = status["provider"]
     model = status["model"]
@@ -106,10 +197,23 @@ def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[
                 timeout=timeout,
             )
             resp.raise_for_status()
-            text = _extract_responses_text(resp.json())
+            data = resp.json()
+            text = _extract_responses_text(data)
             if not text:
                 raise RuntimeError("Empty text in Azure Responses payload")
-            return text, f"azure ({model})"
+            u = data.get("usage") or {}
+            in_tok = int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
+            out_tok = int(u.get("output_tokens") or u.get("completion_tokens") or 0)
+            tot_tok = int(u.get("total_tokens") or (in_tok + out_tok))
+            usage = {
+                "provider": "azure",
+                "model": model,
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "cost_usd": _compute_token_cost(model, in_tok, out_tok),
+            }
+            return text, f"azure ({model})", usage
 
         if provider == "gemini":
             key = os.environ["GEMINI_API_KEY"].strip()
@@ -123,7 +227,19 @@ def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[
             resp.raise_for_status()
             data = resp.json()
             text = data["candidates"][0]["content"]["parts"][0]["text"]
-            return text.strip(), f"gemini ({model})"
+            um = data.get("usageMetadata") or {}
+            in_tok = int(um.get("promptTokenCount") or 0)
+            out_tok = int(um.get("candidatesTokenCount") or 0)
+            tot_tok = int(um.get("totalTokenCount") or (in_tok + out_tok))
+            usage = {
+                "provider": "gemini",
+                "model": model,
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "cost_usd": _compute_token_cost(model, in_tok, out_tok),
+            }
+            return text.strip(), f"gemini ({model})", usage
 
         if provider == "openai":
             key = os.environ["OPENAI_API_KEY"].strip()
@@ -138,8 +254,21 @@ def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[
             }
             resp = requests.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=timeout)
             resp.raise_for_status()
-            text = resp.json()["choices"][0]["message"]["content"]
-            return text.strip(), f"openai ({model})"
+            data = resp.json()
+            text = data["choices"][0]["message"]["content"]
+            u = data.get("usage") or {}
+            in_tok = int(u.get("prompt_tokens") or 0)
+            out_tok = int(u.get("completion_tokens") or 0)
+            tot_tok = int(u.get("total_tokens") or (in_tok + out_tok))
+            usage = {
+                "provider": "openai",
+                "model": model,
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "cost_usd": _compute_token_cost(model, in_tok, out_tok),
+            }
+            return text.strip(), f"openai ({model})", usage
 
         if provider == "anthropic":
             key = os.environ["ANTHROPIC_API_KEY"].strip()
@@ -157,12 +286,24 @@ def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[
                 timeout=timeout,
             )
             resp.raise_for_status()
-            text = resp.json()["content"][0]["text"]
-            return text.strip(), f"anthropic ({model})"
+            data = resp.json()
+            text = data["content"][0]["text"]
+            u = data.get("usage") or {}
+            in_tok = int(u.get("input_tokens") or 0)
+            out_tok = int(u.get("output_tokens") or 0)
+            usage = {
+                "provider": "anthropic",
+                "model": model,
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "total_tokens": in_tok + out_tok,
+                "cost_usd": _compute_token_cost(model, in_tok, out_tok),
+            }
+            return text.strip(), f"anthropic ({model})", usage
     except Exception as exc:
-        return None, f"template (AI fallback: {str(exc)[:100]})"
+        return None, f"template (AI fallback: {str(exc)[:100]})", empty_usage
 
-    return None, "template"
+    return None, "template", empty_usage
 
 
 def _extract_json_object(raw: str) -> Dict[str, str] | None:
@@ -1011,11 +1152,20 @@ def generate_single_topic_pack(
             f"Pain Points:\n" + "\n".join(f"- {p}" for p in (course.get("buyer_pain_points") or [])) + "\n"
             f"Evidence Links:\n" + ("\n".join(ev_links) if ev_links else "None")
         )
-        ai_text, gen_by = _call_llm(skill_sys, user_ctx)
+        ai_text, gen_by, usage = _call_llm(skill_sys, user_ctx)
         if ai_text:
             mod_md = ai_text + "\n"
             with open(fpath, "w", encoding="utf-8") as f:
                 f.write(mod_md)
+            _record_ai_usage({
+                "timestamp": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
+                "course_id": course_id,
+                "course_title": course_title,
+                "topic_index": topic_index,
+                "mode": "KU",
+                "file_name": fname,
+                **usage,
+            })
         return {
             "ok": True,
             "mode": "ku",
@@ -1023,6 +1173,7 @@ def generate_single_topic_pack(
             "file_path": fpath,
             "file_name": fname,
             "generated_by": gen_by,
+            "usage": usage,
         }
 
     # mode == "ho" -> 4-doc gold-standard Project 16 format zipped + saved loose on disk
@@ -1062,13 +1213,23 @@ def generate_single_topic_pack(
         f"Pain Points:\n" + "\n".join(f"- {p}" for p in (course.get("buyer_pain_points") or [])) + "\n"
         f"Evidence Links:\n" + ("\n".join(ev_links) if ev_links else "None")
     )
-    ai_raw, gen_by = _call_llm(skill_sys, user_ctx)
+    ai_raw, gen_by, usage = _call_llm(skill_sys, user_ctx)
     ai_docs = _extract_json_object(ai_raw or "")
     expected_keys = {"concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md"}
     if ai_docs and expected_keys.issubset(ai_docs.keys()):
         docs = {k: ai_docs[k] for k in ("concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md")}
     elif ai_raw:
         gen_by = "template (AI JSON parse fallback)"
+    if ai_raw:
+        _record_ai_usage({
+            "timestamp": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
+            "course_id": course_id,
+            "course_title": course_title,
+            "topic_index": topic_index,
+            "mode": "HO",
+            "file_name": zip_name,
+            **usage,
+        })
 
     # Save loose .md files directly on disk so they are easy to browse/open without unzipping
     loose_dir = os.path.join(out_dir, p_folder)
@@ -1089,6 +1250,7 @@ def generate_single_topic_pack(
         "loose_dir": loose_dir,
         "files": docs,
         "generated_by": gen_by,
+        "usage": usage,
     }
 
 
