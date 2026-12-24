@@ -307,7 +307,7 @@ export default function App() {
   const activeFile = files.find((f) => f.id === activeFileId);
 
   return (
-    <div className={isEmbed ? 'min-h-screen bg-white font-sans text-slate-900 flex flex-col' : 'min-h-screen bg-slate-100/70 font-sans text-slate-900 flex flex-col selection:bg-blue-500 selection:text-white'}>
+    <div className={isEmbed ? 'h-screen overflow-hidden bg-white font-sans text-slate-900 flex flex-col' : 'min-h-screen bg-slate-100/70 font-sans text-slate-900 flex flex-col selection:bg-blue-500 selection:text-white'}>
       {/* Navbar (hidden in embed mode) */}
       {!isEmbed && (
         <Header
@@ -318,7 +318,7 @@ export default function App() {
       )}
 
       {/* Main Container */}
-      <main className={isEmbed ? 'flex-1 w-full px-3 py-3' : 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6'}>
+      <main className={isEmbed ? 'flex-1 min-h-0 w-full p-2 flex flex-col' : 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6'}>
         {/* Top Universal Upload Dropzone (hidden in embed mode) */}
         {!isEmbed && (
           <Dropzone
@@ -373,7 +373,7 @@ export default function App() {
 
         {/* Markdown Source & Document Preview Workspace */}
         {activeFile ? (
-          <div className={isEmbed ? '' : 'pt-2'}>
+          <div className={isEmbed ? 'flex-1 min-h-0 flex flex-col' : 'pt-2'}>
             <MarkdownEditorPreview
               file={activeFile}
               themeSettings={themeSettings}

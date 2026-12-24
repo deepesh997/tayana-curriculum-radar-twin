@@ -118,7 +118,7 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
   }, [isEmbed, file, onDownloadMarkdown, onDownloadDocx, onDownloadPdf]);
 
   return (
-    <div className={isEmbed ? 'bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-[calc(100vh-20px)]' : 'bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col h-[780px]'}>
+    <div className={isEmbed ? 'bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col flex-1 h-full min-h-0' : 'bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col h-[780px]'}>
       {/* Document Workspace Top Toolbar (moved to parent modal bar in embed mode) */}
       {!isEmbed && <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center space-x-3 min-w-0">
@@ -265,12 +265,12 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
       </div>}
 
       {/* Workspace Area */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 overflow-hidden bg-slate-100/50">
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 grid-rows-[minmax(0,1fr)] divide-y md:divide-y-0 md:divide-x divide-slate-200 overflow-hidden bg-slate-100/50">
         {/* Left: Markdown Source Editor */}
         {(viewMode === 'split' || viewMode === 'editor') && (
           <div
-            className={`flex flex-col h-full bg-slate-900 text-slate-100 ${
-              viewMode === 'editor' ? 'col-span-2' : ''
+            className={`flex flex-col h-full min-h-0 overflow-hidden bg-slate-900 text-slate-100 ${
+              viewMode === 'editor' ? 'md:col-span-2' : ''
             }`}
           >
             <div className="bg-slate-950 border-b border-slate-800 px-4 py-2 flex items-center justify-between text-xs text-slate-400">
@@ -305,12 +305,12 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
         {/* Right: Word/PDF Document Sheet Visualizer */}
         {(viewMode === 'split' || viewMode === 'preview') && (
           <div
-            className={`flex flex-col h-full min-w-0 overflow-y-auto p-4 sm:p-8 bg-slate-200/60 ${
-              viewMode === 'preview' ? 'col-span-2' : ''
+            className={`flex flex-col h-full min-h-0 min-w-0 overflow-y-scroll p-4 sm:p-8 bg-slate-200/60 ${
+              viewMode === 'preview' ? 'md:col-span-2' : ''
             }`}
           >
             {/* Simulated Word / PDF Document Sheet */}
-            <div className="max-w-3xl mx-auto w-full min-w-0 overflow-hidden bg-white shadow-md border border-slate-300 rounded-xs p-8 sm:p-12 space-y-6 text-slate-800 relative transition-all">
+            <div className="max-w-3xl mx-auto w-full min-w-0 shrink-0 bg-white shadow-md border border-slate-300 rounded-xs p-8 sm:p-12 space-y-6 text-slate-800 relative transition-all">
               {/* Optional Header line */}
               {themeSettings.includeHeader && (
                 <div className="flex items-center justify-between text-[10px] border-b border-slate-200 pb-2 mb-6 font-sans">
