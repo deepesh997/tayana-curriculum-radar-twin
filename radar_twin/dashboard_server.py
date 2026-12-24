@@ -1165,7 +1165,11 @@ def _scheduler_loop() -> None:
                 if scan_task and scan_task.get("status") == "Scheduled":
                     if _RADAR_LOCK.acquire(blocking=False):
                         t0 = time.monotonic()
-                        trigger_note = "Auto catch-up scan (stale digest on startup)" if is_stale else "Scheduled 08:00 IST scan"
+                        trigger_note = (
+                            f"Auto catch-up scan (missed 08:00 IST window; previous digest {digest_date})"
+                            if is_stale
+                            else "Scheduled 08:00 IST scan"
+                        )
                         lid = _record_activity(
                             task_name="Scheduled Daily 10-Ecosystem Market Scan",
                             status="Running",

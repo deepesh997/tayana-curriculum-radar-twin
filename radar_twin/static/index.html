@@ -154,6 +154,9 @@
     .kpi-label { font-size: 11px; font-weight: 500; color: var(--text-muted); }
     .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; margin-top: 2px; color: var(--text); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    @keyframes pulse-skel { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+    .skel-bar { height: 12px; border-radius: 6px; background: var(--border); animation: pulse-skel 1.2s ease-in-out infinite; }
+    .skel-val { height: 24px; width: 55%; border-radius: 6px; background: var(--border); margin: 8px 0 6px; animation: pulse-skel 1.2s ease-in-out infinite; }
 
     /* Segmented control */
     .top-bar {
@@ -354,17 +357,23 @@
       <span class="sep" aria-hidden="true">/</span>
       <span id="subtitle">Market &amp; Curriculum Intelligence</span>
     </nav>
-    <section class="kpis" id="kpis"></section>
+    <section class="kpis" id="kpis">
+      <div class="kpi"><div class="skel-bar" style="width:65%;"></div><div class="skel-val"></div><div class="skel-bar" style="width:80%;height:10px;"></div></div>
+      <div class="kpi"><div class="skel-bar" style="width:70%;"></div><div class="skel-val"></div><div class="skel-bar" style="width:75%;height:10px;"></div></div>
+      <div class="kpi"><div class="skel-bar" style="width:60%;"></div><div class="skel-val"></div><div class="skel-bar" style="width:85%;height:10px;"></div></div>
+      <div class="kpi"><div class="skel-bar" style="width:65%;"></div><div class="skel-val"></div><div class="skel-bar" style="width:70%;height:10px;"></div></div>
+      <div class="kpi"><div class="skel-bar" style="width:75%;"></div><div class="skel-val"></div><div class="skel-bar" style="width:80%;height:10px;"></div></div>
+    </section>
 
     <div class="top-bar">
       <div class="segmented">
         <button type="button" class="active" aria-pressed="true" id="tabExec" onclick="switchTab('exec')">Executive Overview</button>
-        <button type="button" aria-pressed="false" id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">0</span>)</button>
-        <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">0</span>)</button>
-        <button type="button" aria-pressed="false" id="tabIntel" onclick="switchTab('intel')">Competitor Intel (<span id="countIntel">0</span>)</button>
-        <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabLifecycle" onclick="switchTab('lifecycle')">Daily Lifecycle (<span id="countLifecycle">…</span>)</button>
+        <button type="button" aria-pressed="false" id="tabCourses" onclick="switchTab('courses')">Trending Courses (<span id="countCourses">…</span>)</button>
+        <button type="button" aria-pressed="false" id="tabIntel" onclick="switchTab('intel')">Competitor Intel (<span id="countIntel">…</span>)</button>
+        <button type="button" aria-pressed="false" id="tabDeltas" onclick="switchTab('deltas')">Market Deltas (<span id="countDeltas">…</span>)</button>
         <button type="button" aria-pressed="false" id="tabCosting" onclick="switchTab('costing')">Costing &amp; Stack</button>
-        <button type="button" aria-pressed="false" id="tabOps" onclick="switchTab('ops')">Ops &amp; Logs (<span id="countOps">0</span>)</button>
+        <button type="button" aria-pressed="false" id="tabOps" onclick="switchTab('ops')">Ops &amp; Logs (<span id="countOps">…</span>)</button>
       </div>
       <div id="liveTaskBadge"></div>
     </div>
