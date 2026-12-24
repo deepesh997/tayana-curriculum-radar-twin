@@ -23,6 +23,14 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from .fetcher import _load_dotenv_if_needed
+from .supabase_sync import (
+    insert_ai_usage_db,
+    list_ai_usage_db,
+    list_generated_docs_db,
+    read_generated_docs_db,
+    save_generated_doc_db,
+    upsert_generated_docs,
+)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 NAVY = "1B365D"
@@ -127,20 +135,22 @@ def _record_ai_usage(entry: Dict[str, Any], state_dir: str | None = None) -> Non
     logs.insert(0, entry)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(logs[:200], f, indent=2, ensure_ascii=False)
+    insert_ai_usage_db(entry)
 
 
 def get_ai_usage_summary(state_dir: str | None = None) -> Dict[str, Any]:
     """Summarize measured per-run LLM token & USD cost across all AI doc generations."""
-    path = _ai_usage_log_path(state_dir)
-    logs: List[Dict[str, Any]] = []
-    if os.path.exists(path):
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                raw = json.load(f)
-            if isinstance(raw, list):
-                logs = raw
-        except Exception:
-            logs = []
+    logs: List[Dict[str, Any]] = list_ai_usage_db(limit=200)
+    if not logs:
+        path = _ai_usage_log_path(state_dir)
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    raw = json.load(f)
+                if isinstance(raw, list):
+                    logs = raw
+            except Exception:
+                logs = []
 
     total_runs = len(logs)
     total_in = sum(int(x.get("input_tokens", 0)) for x in logs)
@@ -1187,6 +1197,7 @@ def generate_single_topic_pack(
                 "file_name": fname,
                 **usage,
             })
+        stored_db = upsert_generated_docs(course_id, topic_index, "ku", fname, {fname: mod_md}, gen_by)
         return {
             "ok": True,
             "mode": "ku",
@@ -1194,6 +1205,7 @@ def generate_single_topic_pack(
             "file_path": fpath,
             "file_name": fname,
             "generated_by": gen_by,
+            "stored_in_db": stored_db,
             "usage": usage,
         }
 
@@ -1265,6 +1277,7 @@ def generate_single_topic_pack(
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for fn, content in docs.items():
             zf.writestr(f"{p_folder}/{fn}", content)
+    stored_db = upsert_generated_docs(course_id, topic_index, "ho", zip_name, docs, gen_by)
     return {
         "ok": True,
         "mode": "ho",
@@ -1274,26 +1287,33 @@ def generate_single_topic_pack(
         "loose_dir": loose_dir,
         "files": docs,
         "generated_by": gen_by,
+        "stored_in_db": stored_db,
         "usage": usage,
     }
 
 
 def read_single_topic_docs(factory_root: str, course_id: str, file_name: str) -> Dict[str, Any]:
-    """Read generated KU (.md) or HO (.zip) single-topic docs for in-page preview & editing."""
+    """Read generated KU (.md) or HO (.zip) single-topic docs from local disk or Supabase Postgres fallback."""
     safe_cid = os.path.basename(course_id)
     safe_fn = os.path.basename(file_name)
     fpath = os.path.join(factory_root, safe_cid, "single_topics", safe_fn)
-    if not os.path.exists(fpath):
-        raise FileNotFoundError(f"Not found: {safe_fn}")
-    if safe_fn.endswith(".md"):
-        with open(fpath, "r", encoding="utf-8") as f:
-            return {"mode": "ku", "file_name": safe_fn, "files": {safe_fn: f.read()}}
-    docs: Dict[str, str] = {}
-    with zipfile.ZipFile(fpath, "r") as zf:
-        for name in sorted(zf.namelist()):
-            if name.endswith(".md"):
-                docs[os.path.basename(name)] = zf.read(name).decode("utf-8", errors="replace")
-    return {"mode": "ho", "file_name": safe_fn, "files": docs}
+    if os.path.exists(fpath):
+        if safe_fn.endswith(".md"):
+            with open(fpath, "r", encoding="utf-8") as f:
+                return {"mode": "ku", "file_name": safe_fn, "files": {safe_fn: f.read()}, "stored_in": "local"}
+        docs: Dict[str, str] = {}
+        with zipfile.ZipFile(fpath, "r") as zf:
+            for name in sorted(zf.namelist()):
+                if name.endswith(".md"):
+                    docs[os.path.basename(name)] = zf.read(name).decode("utf-8", errors="replace")
+        return {"mode": "ho", "file_name": safe_fn, "files": docs, "stored_in": "local"}
+
+    # Ephemeral-disk fallback: restore straight from Supabase Postgres
+    db_docs = read_generated_docs_db(safe_cid, safe_fn)
+    if db_docs:
+        mode = "ku" if safe_fn.endswith(".md") else "ho"
+        return {"mode": mode, "file_name": safe_fn, "files": db_docs, "stored_in": "supabase"}
+    raise FileNotFoundError(f"Not found: {safe_fn}")
 
 
 def save_single_topic_doc(
@@ -1303,55 +1323,67 @@ def save_single_topic_doc(
     doc_key: str,
     content: str,
 ) -> Dict[str, Any]:
-    """Persist user edits back to a single-topic KU (.md) or HO (.zip) file."""
+    """Persist user edits back to local disk (if present) AND Supabase Postgres."""
     safe_cid = os.path.basename(course_id)
     safe_fn = os.path.basename(file_name)
+    safe_key = os.path.basename(doc_key)
     fpath = os.path.join(factory_root, safe_cid, "single_topics", safe_fn)
-    if not os.path.exists(fpath):
-        raise FileNotFoundError(f"Not found: {safe_fn}")
-    if safe_fn.endswith(".md"):
-        with open(fpath, "w", encoding="utf-8") as f:
-            f.write(content)
-        return {"ok": True, "file_name": safe_fn, "doc_key": safe_fn}
+    saved_db = save_generated_doc_db(safe_cid, safe_fn, safe_key, content)
+    saved_local = False
 
-    # Update one .md inside the HO .zip safely
-    tmp_path = fpath + ".tmp"
-    updated = False
-    with zipfile.ZipFile(fpath, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
-        for item in zin.infolist():
-            if os.path.basename(item.filename) == os.path.basename(doc_key):
-                zout.writestr(item.filename, content.encode("utf-8"))
-                updated = True
+    if os.path.exists(fpath):
+        if safe_fn.endswith(".md"):
+            with open(fpath, "w", encoding="utf-8") as f:
+                f.write(content)
+            saved_local = True
+        else:
+            tmp_path = fpath + ".tmp"
+            updated = False
+            with zipfile.ZipFile(fpath, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    if os.path.basename(item.filename) == safe_key:
+                        zout.writestr(item.filename, content.encode("utf-8"))
+                        updated = True
+                    else:
+                        zout.writestr(item, zin.read(item.filename))
+            if updated:
+                os.replace(tmp_path, fpath)
+                saved_local = True
             else:
-                zout.writestr(item, zin.read(item.filename))
-    if not updated:
-        os.remove(tmp_path)
-        raise FileNotFoundError(f"Document {doc_key} not found inside {safe_fn}")
-    os.replace(tmp_path, fpath)
-    return {"ok": True, "file_name": safe_fn, "doc_key": os.path.basename(doc_key)}
+                os.remove(tmp_path)
+
+    if not saved_local and not saved_db:
+        raise FileNotFoundError(f"Not found: {safe_fn}")
+    return {"ok": True, "file_name": safe_fn, "doc_key": safe_key, "saved_db": saved_db}
 
 
 def list_single_topic_docs(factory_root: str, course_id: str) -> List[Dict[str, Any]]:
-    """List all generated single-topic KU/HO files for a course, newest first."""
+    """List all generated single-topic KU/HO files from local disk merged with Supabase Postgres."""
     safe_cid = os.path.basename(course_id)
+    by_name: Dict[str, Dict[str, Any]] = {}
+
+    for row in list_generated_docs_db(safe_cid):
+        by_name[row["file_name"]] = row
+
     out_dir = os.path.join(factory_root, safe_cid, "single_topics")
-    if not os.path.isdir(out_dir):
-        return []
-    items: List[Dict[str, Any]] = []
-    for fn in os.listdir(out_dir):
-        if not (fn.endswith(".md") or fn.endswith(".zip")):
-            continue
-        full = os.path.join(out_dir, fn)
-        st = os.stat(full)
-        mode = "ku" if fn.endswith(".md") else "ho"
-        m = re.search(r"_Topic_(\d+)_", fn)
-        items.append({
-            "file_name": fn,
-            "mode": mode,
-            "topic_index": int(m.group(1)) if m else 0,
-            "size_bytes": st.st_size,
-            "updated_at": datetime.fromtimestamp(st.st_mtime, tz=IST).strftime("%Y-%m-%d %H:%M IST"),
-            "download_url": f"/api/download/factory-file?id={safe_cid}&file={fn}",
-        })
+    if os.path.isdir(out_dir):
+        for fn in os.listdir(out_dir):
+            if not (fn.endswith(".md") or fn.endswith(".zip")):
+                continue
+            full = os.path.join(out_dir, fn)
+            st = os.stat(full)
+            mode = "ku" if fn.endswith(".md") else "ho"
+            m = re.search(r"_Topic_(\d+)_", fn)
+            by_name[fn] = {
+                "file_name": fn,
+                "mode": mode,
+                "topic_index": int(m.group(1)) if m else 0,
+                "size_bytes": st.st_size,
+                "updated_at": datetime.fromtimestamp(st.st_mtime, tz=IST).strftime("%Y-%m-%d %H:%M IST"),
+                "download_url": f"/api/download/factory-file?id={safe_cid}&file={fn}",
+                "stored_in": "local+supabase" if fn in by_name else "local",
+            }
+
+    items = list(by_name.values())
     items.sort(key=lambda x: (x["updated_at"], x["topic_index"]), reverse=True)
     return items

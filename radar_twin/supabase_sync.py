@@ -6,10 +6,277 @@ import json
 import os
 from typing import Any, Dict, List
 
+import requests
 import yaml
 
 from .analyzer import synthesize_trending_courses
+from .fetcher import _load_dotenv_if_needed
 from .tracker_loader import load_curriculum_baseline
+
+
+def _sb_config() -> tuple[str, str]:
+    _load_dotenv_if_needed()
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    return url, key
+
+
+def is_supabase_configured() -> bool:
+    url, key = _sb_config()
+    return bool(url and key)
+
+
+def _sb_headers(prefer: str = "return=representation") -> Dict[str, str]:
+    _, key = _sb_config()
+    return {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Prefer": prefer,
+    }
+
+
+def upsert_generated_docs(
+    course_id: str,
+    topic_index: int,
+    mode: str,
+    file_name: str,
+    docs: Dict[str, str],
+    generated_by: str = "template",
+) -> bool:
+    """Persist all Markdown docs for a generated KU/HO topic into public.radar_generated_docs."""
+    url, key = _sb_config()
+    if not (url and key and docs):
+        return False
+    rows = [
+        {
+            "course_id": course_id,
+            "topic_index": int(topic_index),
+            "mode": mode.lower(),
+            "file_name": file_name,
+            "doc_key": doc_key,
+            "content": content,
+            "generated_by": generated_by,
+        }
+        for doc_key, content in docs.items()
+    ]
+    try:
+        resp = requests.post(
+            f"{url}/rest/v1/radar_generated_docs?on_conflict=course_id,file_name,doc_key",
+            headers=_sb_headers("resolution=merge-duplicates,return=minimal"),
+            json=rows,
+            timeout=15,
+        )
+        return resp.ok
+    except Exception:
+        return False
+
+
+def list_generated_docs_db(course_id: str) -> List[Dict[str, Any]]:
+    url, key = _sb_config()
+    if not (url and key):
+        return []
+    try:
+        resp = requests.get(
+            f"{url}/rest/v1/radar_generated_docs",
+            headers=_sb_headers(),
+            params={
+                "select": "file_name,mode,topic_index,generated_by,updated_at,content",
+                "course_id": f"eq.{course_id}",
+                "order": "updated_at.desc",
+            },
+            timeout=10,
+        )
+        if not resp.ok:
+            return []
+        seen: Dict[str, Dict[str, Any]] = {}
+        for r in resp.json():
+            fn = r.get("file_name", "")
+            if not fn:
+                continue
+            cur = seen.get(fn)
+            sz = len((r.get("content") or "").encode("utf-8"))
+            if cur is None:
+                seen[fn] = {
+                    "file_name": fn,
+                    "mode": r.get("mode", "ku"),
+                    "topic_index": int(r.get("topic_index", 0)),
+                    "size_bytes": sz,
+                    "updated_at": str(r.get("updated_at", ""))[:16].replace("T", " ") + " UTC",
+                    "download_url": f"/api/download/factory-file?id={course_id}&file={fn}",
+                    "stored_in": "supabase",
+                }
+            else:
+                cur["size_bytes"] += sz
+        return list(seen.values())
+    except Exception:
+        return []
+
+
+def read_generated_docs_db(course_id: str, file_name: str) -> Dict[str, str]:
+    url, key = _sb_config()
+    if not (url and key):
+        return {}
+    try:
+        resp = requests.get(
+            f"{url}/rest/v1/radar_generated_docs",
+            headers=_sb_headers(),
+            params={
+                "select": "doc_key,content",
+                "course_id": f"eq.{course_id}",
+                "file_name": f"eq.{file_name}",
+                "order": "doc_key.asc",
+            },
+            timeout=10,
+        )
+        if not resp.ok:
+            return {}
+        return {r["doc_key"]: r["content"] for r in resp.json() if r.get("doc_key")}
+    except Exception:
+        return {}
+
+
+def save_generated_doc_db(course_id: str, file_name: str, doc_key: str, content: str) -> bool:
+    url, key = _sb_config()
+    if not (url and key):
+        return False
+    try:
+        resp = requests.patch(
+            f"{url}/rest/v1/radar_generated_docs",
+            headers=_sb_headers("return=minimal"),
+            params={
+                "course_id": f"eq.{course_id}",
+                "file_name": f"eq.{file_name}",
+                "doc_key": f"eq.{doc_key}",
+            },
+            json={"content": content},
+            timeout=10,
+        )
+        return resp.ok
+    except Exception:
+        return False
+
+
+def insert_ai_usage_db(entry: Dict[str, Any]) -> bool:
+    url, key = _sb_config()
+    if not (url and key):
+        return False
+    try:
+        resp = requests.post(
+            f"{url}/rest/v1/radar_ai_usage_log",
+            headers=_sb_headers("return=minimal"),
+            json={
+                "timestamp_ist": entry.get("timestamp", ""),
+                "course_id": entry.get("course_id", ""),
+                "course_title": entry.get("course_title", ""),
+                "topic_index": int(entry.get("topic_index", 0)),
+                "mode": entry.get("mode", "KU"),
+                "file_name": entry.get("file_name", ""),
+                "provider": entry.get("provider", ""),
+                "model": entry.get("model", ""),
+                "input_tokens": int(entry.get("input_tokens", 0)),
+                "output_tokens": int(entry.get("output_tokens", 0)),
+                "total_tokens": int(entry.get("total_tokens", 0)),
+                "cost_usd": float(entry.get("cost_usd", 0.0)),
+            },
+            timeout=10,
+        )
+        return resp.ok
+    except Exception:
+        return False
+
+
+def list_ai_usage_db(limit: int = 200) -> List[Dict[str, Any]]:
+    url, key = _sb_config()
+    if not (url and key):
+        return []
+    try:
+        resp = requests.get(
+            f"{url}/rest/v1/radar_ai_usage_log",
+            headers=_sb_headers(),
+            params={
+                "select": "timestamp_ist,course_id,course_title,topic_index,mode,file_name,provider,model,input_tokens,output_tokens,total_tokens,cost_usd",
+                "order": "created_at.desc",
+                "limit": str(limit),
+            },
+            timeout=10,
+        )
+        if not resp.ok:
+            return []
+        return [
+            {
+                "timestamp": r.get("timestamp_ist", ""),
+                "course_id": r.get("course_id", ""),
+                "course_title": r.get("course_title", ""),
+                "topic_index": int(r.get("topic_index", 0)),
+                "mode": r.get("mode", "KU"),
+                "file_name": r.get("file_name", ""),
+                "provider": r.get("provider", ""),
+                "model": r.get("model", ""),
+                "input_tokens": int(r.get("input_tokens", 0)),
+                "output_tokens": int(r.get("output_tokens", 0)),
+                "total_tokens": int(r.get("total_tokens", 0)),
+                "cost_usd": float(r.get("cost_usd", 0.0)),
+            }
+            for r in resp.json()
+        ]
+    except Exception:
+        return []
+
+
+def upsert_approvals_db(approvals: Dict[str, Dict[str, Any]]) -> bool:
+    url, key = _sb_config()
+    if not (url and key and approvals):
+        return False
+    rows = [
+        {
+            "item_id": iid,
+            "status": str(entry.get("status", "Pending")),
+            "champion": str(entry.get("champion", "")),
+            "notes": str(entry.get("notes", "")),
+            "lesson4_stage": str(entry.get("lesson4_stage", "Not Started")),
+            "updated_at_ist": str(entry.get("updated_at", "")),
+        }
+        for iid, entry in approvals.items()
+    ]
+    try:
+        resp = requests.post(
+            f"{url}/rest/v1/radar_approvals?on_conflict=item_id",
+            headers=_sb_headers("resolution=merge-duplicates,return=minimal"),
+            json=rows,
+            timeout=12,
+        )
+        return resp.ok
+    except Exception:
+        return False
+
+
+def load_approvals_db() -> Dict[str, Dict[str, Any]]:
+    url, key = _sb_config()
+    if not (url and key):
+        return {}
+    try:
+        resp = requests.get(
+            f"{url}/rest/v1/radar_approvals",
+            headers=_sb_headers(),
+            params={"select": "item_id,status,champion,notes,lesson4_stage,updated_at_ist"},
+            timeout=10,
+        )
+        if not resp.ok:
+            return {}
+        return {
+            r["item_id"]: {
+                "status": r.get("status", "Pending"),
+                "champion": r.get("champion", ""),
+                "notes": r.get("notes", ""),
+                "lesson4_stage": r.get("lesson4_stage", "Not Started"),
+                "updated_at": r.get("updated_at_ist", ""),
+            }
+            for r in resp.json()
+            if r.get("item_id")
+        }
+    except Exception:
+        return {}
 
 
 def _sql_str(val: Any) -> str:

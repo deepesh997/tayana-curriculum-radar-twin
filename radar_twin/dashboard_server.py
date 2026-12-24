@@ -29,6 +29,7 @@ from .course_factory import (
 from .fetcher import load_rss_config, save_rss_config
 from .market_intel import build_competitor_intel, build_costing_stack, build_course_blueprint
 from .run_radar import main as run_radar_main
+from .supabase_sync import is_supabase_configured, load_approvals_db, upsert_approvals_db
 
 PKG_DIR = os.path.dirname(os.path.abspath(__file__))
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -233,19 +234,24 @@ def _save_scheduled_tasks(tasks: list[Dict[str, Any]]) -> None:
 
 
 def _load_approvals() -> Dict[str, Dict[str, Any]]:
-    if not os.path.exists(APPROVALS_PATH):
-        return {}
-    try:
-        with open(APPROVALS_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    local: Dict[str, Dict[str, Any]] = {}
+    if os.path.exists(APPROVALS_PATH):
+        try:
+            with open(APPROVALS_PATH, "r", encoding="utf-8") as f:
+                local = json.load(f)
+        except Exception:
+            local = {}
+    db = load_approvals_db()
+    if db:
+        return {**local, **db}
+    return local
 
 
 def _save_approvals(data: Dict[str, Dict[str, Any]]) -> None:
     os.makedirs(STATE_DIR, exist_ok=True)
     with open(APPROVALS_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+    upsert_approvals_db(data)
 
 
 def _load_latest_digest() -> Dict[str, Any]:
@@ -1066,6 +1072,40 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                             actor="Scheduled Trigger (Manual Run)",
                             duration_sec=time.monotonic() - t0,
                             details=f"Verified {len(rows)} tracks and {total_comps} competitor offerings.",
+                        )
+                    except Exception as exc:
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Failed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=str(exc)[:200],
+                        )
+                        self._send_json({"ok": False, "error": str(exc)}, status=500)
+                        return
+                elif task_id == "sched-supabase-sync":
+                    t0 = time.monotonic()
+                    if not is_supabase_configured():
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Not connected",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=0,
+                            details="Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env / Render.",
+                        )
+                        self._send_json({"ok": False, "error": "Supabase not configured"}, status=501)
+                        return
+                    try:
+                        approvals = _load_approvals()
+                        ok = upsert_approvals_db(approvals) if approvals else True
+                        if not ok:
+                            raise RuntimeError("Supabase approvals upsert returned error.")
+                        _record_activity(
+                            task_name=target["task_name"],
+                            status="Completed",
+                            actor="Scheduled Trigger (Manual Run)",
+                            duration_sec=time.monotonic() - t0,
+                            details=f"Synced {len(approvals)} approval(s) and verified Supabase Postgres connectivity.",
                         )
                     except Exception as exc:
                         _record_activity(
