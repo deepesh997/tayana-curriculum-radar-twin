@@ -221,8 +221,18 @@
       </div>
       <div id="modalDocBar" style="padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div id="modalDocTabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
-        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-          <button type="button" id="modalBackEditBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;" onclick="showModalEditor()">← Back to Editor</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;">
+          <div id="modalConverterTools" style="display:none;align-items:center;gap:5px;flex-wrap:wrap;">
+            <div style="display:inline-flex;background:#e5e7eb;padding:2px;border-radius:7px;gap:2px;">
+              <button type="button" data-cmode="split" class="btn" style="height:24px;padding:0 9px;font-size:11px;border:none;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);" onclick="setConverterViewMode('split', this)">Split</button>
+              <button type="button" data-cmode="preview" class="btn" style="height:24px;padding:0 9px;font-size:11px;border:none;background:transparent;" onclick="setConverterViewMode('preview', this)">Doc View</button>
+              <button type="button" data-cmode="editor" class="btn" style="height:24px;padding:0 9px;font-size:11px;border:none;background:transparent;" onclick="setConverterViewMode('editor', this)">Source</button>
+            </div>
+            <button type="button" class="btn" style="height:26px;padding:0 9px;font-size:11px;" onclick="downloadConverterFormat('md')">.md</button>
+            <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;background:#2563eb;border-color:#2563eb;color:#fff;" onclick="downloadConverterFormat('docx')">.docx</button>
+            <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;background:#e11d48;border-color:#e11d48;color:#fff;" onclick="downloadConverterFormat('pdf')">.pdf</button>
+          </div>
+          <button type="button" id="modalBackEditBtn" class="btn" style="display:none;height:26px;padding:0 10px;font-size:11px;" onclick="showModalEditor()">← Back to Editor</button>
           <button type="button" id="modalConverterBtn" class="btn btn-primary" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="openConverterInModal()">Convert to PDF / Word</button>
         </div>
       </div>
@@ -536,10 +546,32 @@
       const fr = document.getElementById('modalConverterFrame');
       const back = document.getElementById('modalBackEditBtn');
       const conv = document.getElementById('modalConverterBtn');
+      const tools = document.getElementById('modalConverterTools');
       if (ed) ed.style.display = 'block';
       if (fr) fr.style.display = 'none';
       if (back) back.style.display = 'none';
+      if (tools) tools.style.display = 'none';
       if (conv) conv.style.display = 'inline-flex';
+    }
+
+    function setConverterViewMode(mode, btn) {
+      const fr = document.getElementById('modalConverterFrame');
+      if (fr && fr.contentWindow) {
+        fr.contentWindow.postMessage({ type: 'SET_VIEW_MODE', mode }, window.location.origin);
+      }
+      document.querySelectorAll('#modalConverterTools [data-cmode]').forEach(b => {
+        const active = b.getAttribute('data-cmode') === mode;
+        b.style.background = active ? '#fff' : 'transparent';
+        b.style.boxShadow = active ? '0 1px 2px rgba(0,0,0,.08)' : 'none';
+      });
+    }
+
+    function downloadConverterFormat(format) {
+      const fr = document.getElementById('modalConverterFrame');
+      if (fr && fr.contentWindow) {
+        fr.contentWindow.postMessage({ type: 'DOWNLOAD_FORMAT', format }, window.location.origin);
+        toast(`Preparing .${format} download…`);
+      }
     }
 
     function switchPreviewTab(key) {
@@ -594,9 +626,11 @@
       const fr = document.getElementById('modalConverterFrame');
       const back = document.getElementById('modalBackEditBtn');
       const conv = document.getElementById('modalConverterBtn');
+      const tools = document.getElementById('modalConverterTools');
       if (ed) ed.style.display = 'none';
       if (fr) fr.style.display = 'block';
       if (back) back.style.display = 'inline-flex';
+      if (tools) tools.style.display = 'inline-flex';
       if (conv) conv.style.display = 'none';
       if (fr && !fr.getAttribute('src')) {
         fr.setAttribute('src', '/converter/?embed=1');

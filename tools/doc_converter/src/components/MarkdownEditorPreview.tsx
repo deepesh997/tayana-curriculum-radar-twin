@@ -33,6 +33,10 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
   onDownloadDocx,
   onDownloadPdf,
 }) => {
+  const isEmbed =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embed') === '1';
+
   const [viewMode, setViewMode] = useState<'split' | 'preview' | 'editor'>('split');
   const [copied, setCopied] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -94,10 +98,29 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // In embed mode, accept view-mode and download commands from the parent modal toolbar
+  useEffect(() => {
+    if (!isEmbed) return;
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const msg = ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'SET_VIEW_MODE' && ['split', 'preview', 'editor'].includes(msg.mode)) {
+        setViewMode(msg.mode);
+      } else if (msg.type === 'DOWNLOAD_FORMAT') {
+        if (msg.format === 'md') onDownloadMarkdown(file);
+        else if (msg.format === 'docx') handleDocxClick();
+        else if (msg.format === 'pdf') handlePdfClick();
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [isEmbed, file, onDownloadMarkdown, onDownloadDocx, onDownloadPdf]);
+
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col h-[780px]">
-      {/* Document Workspace Top Toolbar */}
-      <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+    <div className={isEmbed ? 'bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-[calc(100vh-20px)]' : 'bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col h-[780px]'}>
+      {/* Document Workspace Top Toolbar (moved to parent modal bar in embed mode) */}
+      {!isEmbed && <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center space-x-3 min-w-0">
           <div
             className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
@@ -239,7 +262,7 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
             )}
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* Workspace Area */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 overflow-hidden bg-slate-100/50">
