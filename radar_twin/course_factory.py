@@ -306,6 +306,27 @@ def _call_llm(system_prompt: str, user_prompt: str, timeout: int = 90) -> tuple[
     return None, "template", empty_usage
 
 
+def _sanitize_mermaid_blocks(md: str) -> str:
+    """Fix common LLM Mermaid quote mistakes (\"\"...\"\" or \\\" inside node labels) so diagrams render cleanly."""
+    if not md or "```mermaid" not in md:
+        return md
+
+    def _clean_block(match: re.Match[str]) -> str:
+        body = match.group(1)
+        # Fix [""Label""] -> ["Label"]
+        body = re.sub(r'\[\s*""(.*?)""\s*\]', r'["\1"]', body)
+        # Fix \" inside ["..."] -> '
+        body = body.replace('\\"', "'")
+        # Fix remaining doubled quotes inside label brackets
+        def _fix_label(lm: re.Match[str]) -> str:
+            inner = lm.group(1).replace('"', "'")
+            return f'["{inner}"]'
+        body = re.sub(r'\["([^"]*""[^"]*)"\]', _fix_label, body)
+        return f"```mermaid{body}```"
+
+    return re.sub(r"```mermaid(.*?)```", _clean_block, md, flags=re.S)
+
+
 def _extract_json_object(raw: str) -> Dict[str, str] | None:
     if not raw:
         return None
@@ -1154,7 +1175,7 @@ def generate_single_topic_pack(
         )
         ai_text, gen_by, usage = _call_llm(skill_sys, user_ctx)
         if ai_text:
-            mod_md = ai_text + "\n"
+            mod_md = _sanitize_mermaid_blocks(ai_text) + "\n"
             with open(fpath, "w", encoding="utf-8") as f:
                 f.write(mod_md)
             _record_ai_usage({
@@ -1217,7 +1238,10 @@ def generate_single_topic_pack(
     ai_docs = _extract_json_object(ai_raw or "")
     expected_keys = {"concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md"}
     if ai_docs and expected_keys.issubset(ai_docs.keys()):
-        docs = {k: ai_docs[k] for k in ("concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md")}
+        docs = {
+            k: _sanitize_mermaid_blocks(ai_docs[k])
+            for k in ("concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md")
+        }
     elif ai_raw:
         gen_by = "template (AI JSON parse fallback)"
     if ai_raw:
