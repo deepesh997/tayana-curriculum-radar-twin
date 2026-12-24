@@ -311,6 +311,6 @@ def build_lifecycle_matrix(deltas: List[Dict[str, Any]], run_date: str | None = 
         "new_count": len(new_items),
         "retire_count": len(retire_replace_pairs),
         "replacement_count": len(retire_replace_pairs),
-        "new_items": new_items[:40],
-        "retire_replace_pairs": retire_replace_pairs[:40],
+        "new_items": new_items,
+        "retire_replace_pairs": retire_replace_pairs,
     }

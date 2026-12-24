@@ -421,8 +421,26 @@ def _build_dashboard_state() -> Dict[str, Any]:
     running_tasks = [x for x in activity_logs if x.get("status") == "Running"]
     current_task = running_tasks[0] if running_tasks else (activity_logs[0] if activity_logs else None)
 
+    ai_usage = get_ai_usage_summary(STATE_DIR)
+    last_scan_entry = next(
+        (
+            x for x in activity_logs
+            if x.get("status") == "Completed"
+            and any(k in str(x.get("task_name", "")).lower() for k in ("market scan", "ecosystem scan", "daily 16-track"))
+        ),
+        None,
+    )
+    last_scan_at = (last_scan_entry or {}).get("timestamp") or digest.get("run_date") or ""
+    last_doc_gen_at = (
+        (ai_usage.get("recent_runs") or [{}])[0].get("timestamp", "")
+        if ai_usage.get("recent_runs") else ""
+    )
+
     return {
         "run_date": digest.get("run_date"),
+        "report_date": digest.get("run_date"),
+        "last_scan_at": last_scan_at,
+        "last_doc_gen_at": last_doc_gen_at,
         "baseline_curriculum_items": digest.get("baseline_curriculum_items", 0),
         "sources_total": digest.get("sources_total", 0),
         "sources_ok": digest.get("sources_ok", 0),
@@ -438,7 +456,7 @@ def _build_dashboard_state() -> Dict[str, Any]:
         "costing_stack": costing_stack,
         "rss_config": load_rss_config(STATE_DIR),
         "ai_provider": get_ai_provider_status(),
-        "ai_usage": get_ai_usage_summary(STATE_DIR),
+        "ai_usage": ai_usage,
         "activity_logs": activity_logs,
         "scheduled_tasks": scheduled_tasks,
         "current_task": current_task,

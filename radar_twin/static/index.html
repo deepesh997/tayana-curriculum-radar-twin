@@ -413,23 +413,23 @@
 
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="lifecycleSearch" aria-label="Search lifecycle items" autocomplete="off" placeholder="Search lesson, replacement, or track…" oninput="renderLifecycle()" style="width:230px" />
-          <select id="lifecycleTrackFilter" aria-label="Filter lifecycle by track" onchange="renderLifecycle()">
+          <input type="text" id="lifecycleSearch" aria-label="Search lifecycle items" autocomplete="off" placeholder="Search lesson, replacement, or track…" oninput="RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle()" style="width:230px" />
+          <select id="lifecycleTrackFilter" aria-label="Filter lifecycle by track" onchange="RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle()">
             <option value="">All Tracks</option>
           </select>
-          <select id="lifecycleStatusFilter" aria-label="Filter lifecycle by status" onchange="renderLifecycle()">
+          <select id="lifecycleStatusFilter" aria-label="Filter lifecycle by status" onchange="RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle()">
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Approved">Approved</option>
             <option value="In Progress">In Progress</option>
             <option value="Rejected">Rejected</option>
           </select>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('lifecycleSearch').value='';document.getElementById('lifecycleTrackFilter').value='';document.getElementById('lifecycleStatusFilter').value='';renderLifecycle();">Clear</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('lifecycleSearch').value='';document.getElementById('lifecycleTrackFilter').value='';document.getElementById('lifecycleStatusFilter').value='';RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle();">Clear</button>
         </div>
       </div>
 
       <div class="section-heading" id="retireReplaceHeading">To Be Retired &amp; Modern Replacement</div>
-      <div class="table-wrap" style="margin-bottom:18px;">
+      <div class="table-wrap" style="margin-bottom:8px;">
         <table>
           <thead>
             <tr>
@@ -444,9 +444,10 @@
           <tbody id="retireReplaceRows"></tbody>
         </table>
       </div>
+      <div id="retirePagination" class="pager" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;font-size:12px;color:var(--text-muted);"></div>
 
       <div class="section-heading" id="newItemsHeading">What is New</div>
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom:8px;">
         <table>
           <thead>
             <tr>
@@ -461,6 +462,7 @@
           <tbody id="newItemsRows"></tbody>
         </table>
       </div>
+      <div id="newPagination" class="pager" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;font-size:12px;color:var(--text-muted);"></div>
     </div>
 
     <div id="coursesView" style="display:none;">
@@ -875,7 +877,7 @@
     function renderAll() {
       if (!STATE) return;
       document.getElementById('subtitle').textContent =
-        `Market & Curriculum Intelligence · Updated ${STATE.run_date || 'Never'} · ${STATE.sources_ok}/${STATE.sources_total} sources active`;
+        `Report ${STATE.report_date || STATE.run_date || 'Never'} · Last scan: ${STATE.last_scan_at || STATE.run_date || 'Never'}${STATE.last_doc_gen_at ? ` · Last AI doc: ${STATE.last_doc_gen_at}` : ''} · ${STATE.sources_ok}/${STATE.sources_total} sources active`;
 
       const courses = STATE.trending_courses || [];
       const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
@@ -901,7 +903,7 @@
         <button type="button" class="kpi clickable" onclick="switchTab('exec')"><div class="kpi-label">Tracks Monitored</div><div class="kpi-value">${(STATE.ecosystems || []).length}</div><div class="kpi-sub">10 ERP + 6 Core Tracks</div></button>
         <button type="button" class="kpi clickable" onclick="switchTab('lifecycle')"><div class="kpi-label">Research Hours Saved</div><div class="kpi-value">${brief.estimated_hours_saved || 0} hrs</div><div class="kpi-sub">Automated daily monitoring</div></button>
         <button type="button" class="kpi clickable" onclick="switchTab('courses')"><div class="kpi-label">Trending Courses</div><div class="kpi-value">${courses.length}</div><div class="kpi-sub">${approvedCourses} approved for build</div></button>
-        <button type="button" class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending review</div></button>
+        <button type="button" class="kpi clickable" onclick="drillApprovedDeltas()"><div class="kpi-label">Approved Deltas</div><div class="kpi-value">${ac['Approved'] || 0}</div><div class="kpi-sub">${ac['Pending'] || 0} pending · ${ac['In Progress'] || 0} in progress · ${ac['Rejected'] || 0} rejected</div></button>
         <button type="button" class="kpi clickable" onclick="switchTab('deltas')"><div class="kpi-label">Curriculum Baseline</div><div class="kpi-value">${STATE.baseline_curriculum_items}</div><div class="kpi-sub">Indexed lessons &amp; workflows</div></button>
       `;
 
@@ -1003,6 +1005,30 @@
       `).join('');
     }
 
+    let RETIRE_PAGE = 1;
+    let NEW_PAGE = 1;
+    const LIFECYCLE_PAGE_SIZE = 25;
+
+    function renderPager(elId, page, total, pageSize, onPageExpr) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!total) { el.innerHTML = ''; return; }
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const start = (page - 1) * pageSize + 1;
+      const end = Math.min(total, page * pageSize);
+      el.innerHTML = `
+        <span>Showing <strong>${start}–${end}</strong> of <strong>${total}</strong> records</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-sm" ${page <= 1 ? 'disabled' : ''} onclick="${onPageExpr}(${page - 1})">← Prev</button>
+          <span style="font-variant-numeric:tabular-nums;">Page ${page} / ${totalPages}</span>
+          <button type="button" class="btn btn-sm" ${page >= totalPages ? 'disabled' : ''} onclick="${onPageExpr}(${page + 1})">Next →</button>
+        </div>
+      `;
+    }
+
+    function setRetirePage(p) { RETIRE_PAGE = Math.max(1, p); renderLifecycle(); }
+    function setNewPage(p) { NEW_PAGE = Math.max(1, p); renderLifecycle(); }
+
     function renderLifecycle() {
       const lm = STATE.lifecycle_matrix || { new_count: 0, retire_count: 0, replacement_count: 0, new_items: [], retire_replace_pairs: [] };
       const track = document.getElementById('lifecycleTrackFilter')?.value || '';
@@ -1024,11 +1050,18 @@
         return true;
       });
 
+      const retirePages = Math.max(1, Math.ceil(filteredPairs.length / LIFECYCLE_PAGE_SIZE));
+      if (RETIRE_PAGE > retirePages) RETIRE_PAGE = retirePages;
+      const newPages = Math.max(1, Math.ceil(filteredNew.length / LIFECYCLE_PAGE_SIZE));
+      if (NEW_PAGE > newPages) NEW_PAGE = newPages;
+      const visiblePairs = filteredPairs.slice((RETIRE_PAGE - 1) * LIFECYCLE_PAGE_SIZE, RETIRE_PAGE * LIFECYCLE_PAGE_SIZE);
+      const visibleNew = filteredNew.slice((NEW_PAGE - 1) * LIFECYCLE_PAGE_SIZE, NEW_PAGE * LIFECYCLE_PAGE_SIZE);
+
       const isFiltered = Boolean(track || status || q);
       document.getElementById('lifecycleKpis').innerHTML = `
         <div class="kpi"><div class="kpi-label">Daily Run Date</div><div class="kpi-value" style="font-size:18px;">${escapeHtml(lm.run_date || STATE.run_date || 'Today')}</div><div class="kpi-sub">Scheduled daily 08:00</div></div>
-        <div class="kpi"><div class="kpi-label">What is New</div><div class="kpi-value">${isFiltered ? filteredNew.length : (lm.new_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'New features &amp; cases'}</div></div>
-        <div class="kpi"><div class="kpi-label">To Be Retired</div><div class="kpi-value">${isFiltered ? filteredPairs.length : (lm.retire_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'Outdated / legacy items'}</div></div>
+        <div class="kpi"><div class="kpi-label">What is New</div><div class="kpi-value">${isFiltered ? filteredNew.length : (lm.new_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : `All ${allNew.length} records paginated`}</div></div>
+        <div class="kpi"><div class="kpi-label">To Be Retired</div><div class="kpi-value">${isFiltered ? filteredPairs.length : (lm.retire_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : `All ${allPairs.length} records paginated`}</div></div>
         <div class="kpi"><div class="kpi-label">Replacements Mapped</div><div class="kpi-value">${isFiltered ? filteredPairs.length : (lm.replacement_count || 0)}</div><div class="kpi-sub">${isFiltered ? `Filtered${track ? ` · ${escapeHtml(track)}` : ''}` : 'Modern alternatives ready'}</div></div>
       `;
 
@@ -1037,7 +1070,10 @@
       const nh = document.getElementById('newItemsHeading');
       if (nh) nh.textContent = `What is New (${filteredNew.length}${track ? ` · ${track}` : ''})`;
 
-      document.getElementById('retireReplaceRows').innerHTML = filteredPairs.map(r => `
+      renderPager('retirePagination', RETIRE_PAGE, filteredPairs.length, LIFECYCLE_PAGE_SIZE, 'setRetirePage');
+      renderPager('newPagination', NEW_PAGE, filteredNew.length, LIFECYCLE_PAGE_SIZE, 'setNewPage');
+
+      document.getElementById('retireReplaceRows').innerHTML = visiblePairs.map(r => `
         <tr>
           <td style="color:var(--text-muted);">${escapeHtml(r.date)}</td>
           <td style="font-weight:600;">${escapeHtml(r.ecosystem)}</td>
@@ -1064,7 +1100,7 @@
         </tr>
       `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items match the selected filter.</td></tr>`;
 
-      document.getElementById('newItemsRows').innerHTML = filteredNew.map(n => `
+      document.getElementById('newItemsRows').innerHTML = visibleNew.map(n => `
         <tr>
           <td style="color:var(--text-muted);">${escapeHtml(n.date)}</td>
           <td style="font-weight:600;">${escapeHtml(n.ecosystem)}</td>
@@ -1428,7 +1464,7 @@
           <td style="font-weight:600;">${escapeHtml(s.ecosystem_name)}</td>
           <td>${escapeHtml(s.source_name)}</td>
           <td>${escapeHtml(s.source_type)}</td>
-          <td><span class="status-tag"><span class="dot ${statusDot(s.ok ? 'Healthy' : 'Error')}"></span>${s.ok ? 'Healthy' : 'Error'}</span></td>
+          <td><span class="status-tag"><span class="dot ${statusDot(s.ok ? 'Healthy' : 'Error')}"></span>${s.ok ? (s.cached ? 'Cached' : 'Healthy') : 'Error'}</span>${s.last_success_at ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">Sync: ${escapeHtml(s.last_success_at)}</div>` : ''}</td>
           <td>${s.items_fetched}</td>
           <td style="font-size:11.5px;color:var(--text-secondary);word-break:break-all;">
             <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none;">${escapeHtml(s.url)}</a>

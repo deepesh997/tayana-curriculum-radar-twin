@@ -8,13 +8,15 @@ import os
 import re
 import time
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
 
 import requests
 from bs4 import BeautifulSoup
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 USER_AGENT = "TayanaAcademy-MarketRadarTwin/1.0 (+https://tayana.academy)"
 
@@ -63,6 +65,8 @@ class SourceStatus:
     ok: bool
     items_fetched: int
     error: str = ""
+    last_success_at: str = ""
+    cached: bool = False
 
 
 def _make_id(url: str, title: str) -> str:
@@ -291,26 +295,65 @@ def merge_custom_sources(ecosystems: List[Dict[str, Any]], cfg: Dict[str, Any]) 
     return [by_id[e["id"]] for e in ecosystems]
 
 
+def _rss_cache_path() -> str:
+    pkg_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(pkg_dir, "state", "rss_cache.json")
+
+
+def _load_rss_cache() -> Dict[str, Any]:
+    path = _rss_cache_path()
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_rss_cache(cache: Dict[str, Any]) -> None:
+    path = _rss_cache_path()
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def _get_rss_with_retry(url: str, timeout: int, last_gnews_ts: float) -> tuple[requests.Response, float]:
+    """Fetch RSS/Atom with request throttling and exponential backoff (2s -> 4s -> 8s) on 429/503."""
     is_gnews = "news.google.com" in url
+    min_gap = 2.0 if is_gnews else 0.0
     if is_gnews:
         elapsed = time.monotonic() - last_gnews_ts
-        if elapsed < 0.8:
-            time.sleep(0.8 - elapsed)
+        if last_gnews_ts and elapsed < min_gap:
+            time.sleep(min_gap - elapsed)
         last_gnews_ts = time.monotonic()
-    resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    if resp.status_code == 429:
+
+    last_resp: Optional[requests.Response] = None
+    for attempt in range(4):
+        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+        last_resp = resp
+        if resp.status_code not in (429, 503):
+            resp.raise_for_status()
+            return resp, last_gnews_ts
+        if attempt == 3:
+            break
         retry_after = resp.headers.get("Retry-After")
+        backoff = 2.0 * (2 ** attempt)  # 2s, 4s, 8s
         try:
-            wait_s = min(float(retry_after), 3.0) if retry_after else 2.0
+            wait_s = min(float(retry_after), 10.0) if retry_after else backoff
         except ValueError:
-            wait_s = 2.0
+            wait_s = backoff
         time.sleep(wait_s)
         if is_gnews:
             last_gnews_ts = time.monotonic()
-        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    resp.raise_for_status()
-    return resp, last_gnews_ts
+
+    assert last_resp is not None
+    last_resp.raise_for_status()
+    return last_resp, last_gnews_ts
 
 
 def fetch_ecosystem_sources(
@@ -319,13 +362,16 @@ def fetch_ecosystem_sources(
     max_items: int = 15,
     lookback_days: int = 7,
 ) -> tuple[List[RawItem], List[SourceStatus]]:
-    """Fetch all configured sources across ecosystems with fault isolation."""
+    """Fetch all configured sources across ecosystems with fault isolation, backoff, and last-good cache."""
     all_items: List[RawItem] = []
     statuses: List[SourceStatus] = []
     _load_dotenv_if_needed()
+    cache = _load_rss_cache()
+    cache_dirty = False
     last_gnews_ts = 0.0
     last_github_ts = 0.0
     github_rate_limited = False
+    now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
 
     for eco in ecosystems:
         eco_id = eco["id"]
@@ -353,6 +399,11 @@ def fetch_ecosystem_sources(
                     resp, last_gnews_ts = _get_rss_with_retry(url, timeout=timeout, last_gnews_ts=last_gnews_ts)
                     fetched = _parse_rss_or_atom(resp.text, eco_id, eco_name, src_name, max_items=max_items)
                 all_items.extend(fetched)
+                cache[url] = {
+                    "last_success_at": now_ist,
+                    "items": [asdict(it) for it in fetched],
+                }
+                cache_dirty = True
                 statuses.append(
                     SourceStatus(
                         ecosystem_id=eco_id,
@@ -362,24 +413,49 @@ def fetch_ecosystem_sources(
                         url=url,
                         ok=True,
                         items_fetched=len(fetched),
+                        last_success_at=now_ist,
+                        cached=False,
                     )
                 )
             except Exception as exc:
                 msg = str(exc)[:180]
                 if src_type == "github_search" and "rate limit" in msg.lower():
                     github_rate_limited = True
-                statuses.append(
-                    SourceStatus(
-                        ecosystem_id=eco_id,
-                        ecosystem_name=eco_name,
-                        source_name=src_name,
-                        source_type=src_type,
-                        url=url,
-                        ok=False,
-                        items_fetched=0,
-                        error=msg,
+                cached_entry = cache.get(url)
+                if cached_entry and cached_entry.get("items"):
+                    restored = [RawItem(**it) for it in cached_entry["items"] if isinstance(it, dict)]
+                    all_items.extend(restored)
+                    statuses.append(
+                        SourceStatus(
+                            ecosystem_id=eco_id,
+                            ecosystem_name=eco_name,
+                            source_name=src_name,
+                            source_type=src_type,
+                            url=url,
+                            ok=True,
+                            items_fetched=len(restored),
+                            error=f"Served from cache ({msg[:100]})",
+                            last_success_at=cached_entry.get("last_success_at", ""),
+                            cached=True,
+                        )
                     )
-                )
+                else:
+                    statuses.append(
+                        SourceStatus(
+                            ecosystem_id=eco_id,
+                            ecosystem_name=eco_name,
+                            source_name=src_name,
+                            source_type=src_type,
+                            url=url,
+                            ok=False,
+                            items_fetched=0,
+                            error=msg,
+                            last_success_at=(cached_entry or {}).get("last_success_at", ""),
+                            cached=False,
+                        )
+                    )
+    if cache_dirty:
+        _save_rss_cache(cache)
     return all_items, statuses
 
 

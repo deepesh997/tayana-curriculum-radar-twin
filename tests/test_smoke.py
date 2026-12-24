@@ -150,6 +150,32 @@ class RadarTwinSmokeTests(unittest.TestCase):
             self.assertEqual(res["ku_modules"], bp["total_topics"])
             self.assertTrue(os.path.exists(res["zip_path"]))
 
+    def test_lifecycle_matrix_returns_all_items_without_40_cap(self) -> None:
+        from radar_twin.analyzer import build_lifecycle_matrix
+
+        deltas = [
+            {
+                "item_id": f"new-{i}",
+                "ecosystem_name": "SAP",
+                "category": "NEW_AGENTIC_FEATURE",
+                "title": f"SAP Feature {i}",
+                "summary": "New capability",
+            }
+            for i in range(60)
+        ] + [
+            {
+                "item_id": f"ret-{i}",
+                "ecosystem_name": "SAP",
+                "category": "OUTDATED_LESSON_ALERT",
+                "title": f"SAP Update {i}",
+                "summary": "Deprecated legacy flow",
+            }
+            for i in range(55)
+        ]
+        matrix = build_lifecycle_matrix(deltas, "2026-12-24")
+        self.assertEqual(len(matrix["new_items"]), 60)
+        self.assertEqual(len(matrix["retire_replace_pairs"]), 55)
+
 
 if __name__ == "__main__":
     unittest.main()
