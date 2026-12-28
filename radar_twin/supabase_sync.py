@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from typing import Any, Dict, List
 
@@ -13,12 +14,36 @@ from .analyzer import synthesize_trending_courses
 from .fetcher import _load_dotenv_if_needed
 from .tracker_loader import load_curriculum_baseline
 
+logger = logging.getLogger("radar_twin.supabase")
+_MISSING_CONFIG_WARNED = False
+
 
 def _sb_config() -> tuple[str, str]:
+    global _MISSING_CONFIG_WARNED
     _load_dotenv_if_needed()
     url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not (url and key) and not _MISSING_CONFIG_WARNED:
+        _MISSING_CONFIG_WARNED = True
+        missing = [
+            name
+            for name, val in (
+                ("SUPABASE_URL", url),
+                ("SUPABASE_SERVICE_ROLE_KEY", key),
+            )
+            if not val
+        ]
+        logger.warning(
+            "Supabase persistence disabled — missing env var(s): %s. "
+            "Generated docs, edits, usage logs, and approvals will only be saved on local disk.",
+            ", ".join(missing),
+        )
     return url, key
+
+
+def _log_sb_failure(op: str, resp: requests.Response) -> None:
+    snippet = (resp.text or "").strip().replace("\n", " ")[:300]
+    logger.error("Supabase %s failed: HTTP %s — %s", op, resp.status_code, snippet)
 
 
 def is_supabase_configured() -> bool:
@@ -67,8 +92,11 @@ def upsert_generated_docs(
             json=rows,
             timeout=15,
         )
+        if not resp.ok:
+            _log_sb_failure("upsert_generated_docs", resp)
         return resp.ok
-    except Exception:
+    except Exception as exc:
+        logger.error("Supabase upsert_generated_docs exception: %s", exc)
         return False
 
 
@@ -88,6 +116,7 @@ def list_generated_docs_db(course_id: str) -> List[Dict[str, Any]]:
             timeout=10,
         )
         if not resp.ok:
+            _log_sb_failure("list_generated_docs_db", resp)
             return []
         seen: Dict[str, Dict[str, Any]] = {}
         for r in resp.json():
@@ -130,6 +159,7 @@ def read_generated_docs_db(course_id: str, file_name: str) -> Dict[str, str]:
             timeout=10,
         )
         if not resp.ok:
+            _log_sb_failure("read_generated_docs_db", resp)
             return {}
         return {r["doc_key"]: r["content"] for r in resp.json() if r.get("doc_key")}
     except Exception:
@@ -152,8 +182,11 @@ def save_generated_doc_db(course_id: str, file_name: str, doc_key: str, content:
             json={"content": content},
             timeout=10,
         )
+        if not resp.ok:
+            _log_sb_failure("save_generated_doc_db", resp)
         return resp.ok
-    except Exception:
+    except Exception as exc:
+        logger.error("Supabase save_generated_doc_db exception: %s", exc)
         return False
 
 
@@ -181,8 +214,11 @@ def insert_ai_usage_db(entry: Dict[str, Any]) -> bool:
             },
             timeout=10,
         )
+        if not resp.ok:
+            _log_sb_failure("insert_ai_usage_db", resp)
         return resp.ok
-    except Exception:
+    except Exception as exc:
+        logger.error("Supabase insert_ai_usage_db exception: %s", exc)
         return False
 
 
@@ -202,6 +238,7 @@ def list_ai_usage_db(limit: int = 200) -> List[Dict[str, Any]]:
             timeout=10,
         )
         if not resp.ok:
+            _log_sb_failure("list_ai_usage_db", resp)
             return []
         return [
             {
@@ -246,8 +283,11 @@ def upsert_approvals_db(approvals: Dict[str, Dict[str, Any]]) -> bool:
             json=rows,
             timeout=12,
         )
+        if not resp.ok:
+            _log_sb_failure("upsert_approvals_db", resp)
         return resp.ok
-    except Exception:
+    except Exception as exc:
+        logger.error("Supabase upsert_approvals_db exception: %s", exc)
         return False
 
 
@@ -263,6 +303,7 @@ def load_approvals_db() -> Dict[str, Dict[str, Any]]:
             timeout=10,
         )
         if not resp.ok:
+            _log_sb_failure("load_approvals_db", resp)
             return {}
         return {
             r["item_id"]: {

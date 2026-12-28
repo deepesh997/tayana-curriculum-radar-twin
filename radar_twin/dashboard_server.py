@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
+import logging
 import os
 import threading
 import time
 import uuid
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
 from urllib.parse import parse_qs, urlparse
@@ -47,6 +51,66 @@ CONFIG_PATH = os.path.join(PKG_DIR, "ecosystems.yaml")
 _STATE_LOCK = threading.Lock()
 _RADAR_LOCK = threading.Lock()
 _LOG_LOCK = threading.Lock()
+
+logger = logging.getLogger("radar_twin.server")
+ADMIN_COOKIE_NAME = "radar_admin_token"
+_START_TIME = time.monotonic()
+
+
+def _feature_enabled(env_name: str, default: bool = True) -> bool:
+    raw = os.environ.get(env_name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() not in ("0", "false", "no", "off", "disabled")
+
+
+class _RateLimiter:
+    """Thread-safe sliding-window in-memory rate limiter."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._buckets: Dict[str, deque[float]] = {}
+
+    def allow(self, key: str, max_requests: int, window_sec: float = 60.0) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - window_sec
+        with self._lock:
+            dq = self._buckets.get(key)
+            if dq is None:
+                dq = deque()
+                self._buckets[key] = dq
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if len(dq) >= max_requests:
+                retry_after = max(1, int(window_sec - (now - dq[0])) + 1)
+                return False, retry_after
+            dq.append(now)
+            return True, 0
+
+
+_RATE_LIMITER = _RateLimiter()
+
+
+def _get_admin_token() -> str:
+    return os.environ.get("RADAR_ADMIN_TOKEN", "").strip()
+
+
+def _token_matches(candidate: str, expected: str) -> bool:
+    if not expected:
+        return True
+    if not candidate:
+        return False
+    return hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8"))
+
+
+def _is_expensive_post(path: str) -> bool:
+    return path in (
+        "/api/generate-factory-pack",
+        "/api/generate-course-draft",
+        "/api/run-radar",
+        "/api/refresh",
+        "/api/jobs/run",
+    )
 
 
 def _default_activity_logs() -> list[Dict[str, Any]]:
@@ -582,14 +646,42 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
 
-    def _send_json(self, payload: Any, status: int = 200) -> None:
+    def _send_json_with_headers(
+        self,
+        payload: Any,
+        status: int = 200,
+        extra_headers: Dict[str, str] | None = None,
+    ) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Content-Length", str(len(body)))
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+        if getattr(self, "path", "").startswith("/api/") or status >= 400:
+            t0 = getattr(self, "_req_start", None)
+            dur_ms = round((time.monotonic() - t0) * 1000, 1) if t0 is not None else None
+            log_payload = {
+                "event": "http_request",
+                "method": getattr(self, "command", ""),
+                "path": urlparse(getattr(self, "path", "")).path,
+                "status": status,
+                "duration_ms": dur_ms,
+                "ip": self._client_ip(),
+            }
+            if status >= 500:
+                logger.error("%s", json.dumps(log_payload))
+            elif status >= 400:
+                logger.warning("%s", json.dumps(log_payload))
+            else:
+                logger.info("%s", json.dumps(log_payload))
+
+    def _send_json(self, payload: Any, status: int = 200) -> None:
+        self._send_json_with_headers(payload, status=status)
 
     def _send_file(self, path: str, content_type: str, download_name: str | None = None) -> None:
         if not os.path.exists(path):
@@ -612,10 +704,63 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
 
+    def _client_ip(self) -> str:
+        fwd = self.headers.get("X-Forwarded-For", "").strip()
+        if fwd:
+            return fwd.split(",", 1)[0].strip()
+        return self.client_address[0] if self.client_address else "unknown"
+
+    def _extract_admin_token(self) -> str:
+        auth = self.headers.get("Authorization", "").strip()
+        if auth.lower().startswith("bearer "):
+            return auth[7:].strip()
+        hdr = self.headers.get("X-Admin-Token", "").strip()
+        if hdr:
+            return hdr
+        raw_cookie = self.headers.get("Cookie", "")
+        if raw_cookie:
+            jar = SimpleCookie()
+            try:
+                jar.load(raw_cookie)
+                if ADMIN_COOKIE_NAME in jar:
+                    return jar[ADMIN_COOKIE_NAME].value.strip()
+            except Exception:
+                pass
+        return ""
+
+    def _is_authorized(self) -> bool:
+        expected = _get_admin_token()
+        if not expected:
+            return True
+        return _token_matches(self._extract_admin_token(), expected)
+
+    def _is_https(self) -> bool:
+        return self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+
     def do_GET(self) -> None:
+        self._req_start = time.monotonic()
         parsed = urlparse(self.path)
         if parsed.path == "/health":
-            self._send_json({"status": "ok", "service": "tayana-curriculum-radar-twin"})
+            ai_info = get_ai_provider_status()
+            self._send_json({
+                "status": "ok",
+                "service": "tayana-curriculum-radar-twin",
+                "supabase_configured": is_supabase_configured(),
+                "ai_provider_configured": bool(ai_info.get("enabled")),
+                "ai_provider": ai_info.get("provider", "none"),
+                "admin_token_auth": bool(_get_admin_token()),
+                "features": {
+                    "ai_generation": _feature_enabled("FEATURE_AI_GENERATION", True),
+                    "manual_scan": _feature_enabled("FEATURE_MANUAL_SCAN", True),
+                },
+                "uptime_sec": round(time.monotonic() - _START_TIME, 2),
+            })
+        elif parsed.path == "/api/auth/status":
+            expected = _get_admin_token()
+            self._send_json({
+                "auth_enabled": bool(expected),
+                "authenticated": self._is_authorized(),
+            })
         elif parsed.path in ("/", "/index.html"):
             self._send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
         elif parsed.path == "/course":
@@ -734,7 +879,93 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Not found"}, status=404)
 
     def do_POST(self) -> None:
+        self._req_start = time.monotonic()
         parsed = urlparse(self.path)
+        client_ip = self._client_ip()
+
+        # Login / logout endpoints for optional RADAR_ADMIN_TOKEN gate
+        if parsed.path == "/api/auth/login":
+            ok, retry_after = _RATE_LIMITER.allow(f"auth:{client_ip}", max_requests=10, window_sec=60.0)
+            if not ok:
+                self._send_json_with_headers(
+                    {"ok": False, "error": "Too many login attempts. Please wait and retry."},
+                    status=429,
+                    extra_headers={"Retry-After": str(retry_after)},
+                )
+                return
+            expected = _get_admin_token()
+            if not expected:
+                self._send_json({"ok": True, "auth_enabled": False, "authenticated": True})
+                return
+            body = self._read_json_body()
+            candidate = str(body.get("token", "")).strip()
+            if not _token_matches(candidate, expected):
+                logger.warning("Failed admin login attempt from %s", client_ip)
+                self._send_json({"ok": False, "error": "Invalid admin token"}, status=401)
+                return
+            cookie_flags = "HttpOnly; SameSite=Lax; Path=/; Max-Age=43200"
+            if self._is_https():
+                cookie_flags += "; Secure"
+            self._send_json_with_headers(
+                {"ok": True, "auth_enabled": True, "authenticated": True},
+                status=200,
+                extra_headers={"Set-Cookie": f"{ADMIN_COOKIE_NAME}={candidate}; {cookie_flags}"},
+            )
+            return
+
+        if parsed.path == "/api/auth/logout":
+            cookie_flags = "HttpOnly; SameSite=Lax; Path=/; Max-Age=0"
+            if self._is_https():
+                cookie_flags += "; Secure"
+            self._send_json_with_headers(
+                {"ok": True, "authenticated": not bool(_get_admin_token())},
+                status=200,
+                extra_headers={"Set-Cookie": f"{ADMIN_COOKIE_NAME}=; {cookie_flags}"},
+            )
+            return
+
+        # Rate limiting (stricter on AI generation & scan triggers)
+        expensive = _is_expensive_post(parsed.path)
+        limit_key = f"{'exp' if expensive else 'gen'}:{client_ip}"
+        limit_max = 10 if expensive else 60
+        allowed, retry_after = _RATE_LIMITER.allow(limit_key, max_requests=limit_max, window_sec=60.0)
+        if not allowed:
+            logger.warning("Rate limit hit (%s) path=%s ip=%s", limit_max, parsed.path, client_ip)
+            self._send_json_with_headers(
+                {
+                    "ok": False,
+                    "error": f"Rate limit exceeded ({limit_max}/min). Retry in {retry_after}s.",
+                },
+                status=429,
+                extra_headers={"Retry-After": str(retry_after)},
+            )
+            return
+
+        # Optional RBAC / Admin Token gate (only active when RADAR_ADMIN_TOKEN env var is set)
+        if not self._is_authorized():
+            logger.warning("Unauthorized POST blocked path=%s ip=%s", parsed.path, client_ip)
+            self._send_json(
+                {"ok": False, "error": "Authentication required (set Authorization: Bearer <token> or sign in)."},
+                status=401,
+            )
+            return
+
+        # Feature flag gates (disable expensive operations without redeploying)
+        if parsed.path in ("/api/generate-factory-pack", "/api/generate-course-draft"):
+            if not _feature_enabled("FEATURE_AI_GENERATION", True):
+                self._send_json(
+                    {"ok": False, "error": "AI generation is temporarily disabled (FEATURE_AI_GENERATION=false)."},
+                    status=503,
+                )
+                return
+        elif parsed.path == "/api/run-radar":
+            if not _feature_enabled("FEATURE_MANUAL_SCAN", True):
+                self._send_json(
+                    {"ok": False, "error": "Manual radar scan is temporarily disabled (FEATURE_MANUAL_SCAN=false)."},
+                    status=503,
+                )
+                return
+
         if parsed.path == "/api/approve":
             body = self._read_json_body()
             item_ids = body.get("item_ids") or ([body["item_id"]] if body.get("item_id") else [])
@@ -1241,6 +1472,18 @@ def main() -> None:
     parser.add_argument("--host", default=default_host)
     parser.add_argument("--port", type=int, default=default_port)
     args = parser.parse_args()
+
+    logging.basicConfig(
+        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+        format="%(asctime)s %(levelname)s %(name)s — %(message)s",
+    )
+    sb_ok = is_supabase_configured()
+    auth_on = bool(_get_admin_token())
+    logger.info(
+        "Startup config: supabase_configured=%s, admin_token_auth=%s",
+        sb_ok,
+        auth_on,
+    )
 
     threading.Thread(target=_scheduler_loop, daemon=True).start()
     server = ThreadingHTTPServer((args.host, args.port), RadarDashboardHandler)

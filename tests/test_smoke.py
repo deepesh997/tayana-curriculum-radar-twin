@@ -176,6 +176,43 @@ class RadarTwinSmokeTests(unittest.TestCase):
         self.assertEqual(len(matrix["new_items"]), 60)
         self.assertEqual(len(matrix["retire_replace_pairs"]), 55)
 
+    def test_phase1_rate_limiter_blocks_over_limit(self) -> None:
+        from radar_twin.dashboard_server import _RateLimiter
+
+        rl = _RateLimiter()
+        self.assertEqual(rl.allow("k1", max_requests=2, window_sec=60.0)[0], True)
+        self.assertEqual(rl.allow("k1", max_requests=2, window_sec=60.0)[0], True)
+        allowed, retry_after = rl.allow("k1", max_requests=2, window_sec=60.0)
+        self.assertFalse(allowed)
+        self.assertGreaterEqual(retry_after, 1)
+
+    def test_phase1_admin_token_constant_time_check(self) -> None:
+        from radar_twin.dashboard_server import _is_expensive_post, _token_matches
+
+        self.assertTrue(_token_matches("", ""))  # auth disabled
+        self.assertFalse(_token_matches("", "secret123"))
+        self.assertFalse(_token_matches("wrong", "secret123"))
+        self.assertTrue(_token_matches("secret123", "secret123"))
+        self.assertTrue(_is_expensive_post("/api/generate-factory-pack"))
+        self.assertTrue(_is_expensive_post("/api/generate-course-draft"))
+        self.assertTrue(_is_expensive_post("/api/run-radar"))
+        self.assertFalse(_is_expensive_post("/api/approve"))
+
+    def test_phase2_feature_flags_parsing(self) -> None:
+        from unittest.mock import patch
+        from radar_twin.dashboard_server import _feature_enabled
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FEATURE_TEST_FLAG", None)
+            self.assertTrue(_feature_enabled("FEATURE_TEST_FLAG", default=True))
+            self.assertFalse(_feature_enabled("FEATURE_TEST_FLAG", default=False))
+        with patch.dict(os.environ, {"FEATURE_TEST_FLAG": "false"}):
+            self.assertFalse(_feature_enabled("FEATURE_TEST_FLAG", default=True))
+        with patch.dict(os.environ, {"FEATURE_TEST_FLAG": "0"}):
+            self.assertFalse(_feature_enabled("FEATURE_TEST_FLAG", default=True))
+        with patch.dict(os.environ, {"FEATURE_TEST_FLAG": "true"}):
+            self.assertTrue(_feature_enabled("FEATURE_TEST_FLAG", default=False))
+
 
 if __name__ == "__main__":
     unittest.main()
