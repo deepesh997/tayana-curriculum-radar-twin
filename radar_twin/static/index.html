@@ -1215,13 +1215,9 @@
               <div class="course-links">${links}</div>
             </div>
             <div class="course-footer">
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;align-items:center;">
                 <input type="text" id="champ-${c.course_id}" aria-label="Assign First Champion for ${escapeHtml(c.proposed_title)}" autocomplete="off" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion…" style="flex:1;" />
-                <select id="l4-${c.course_id}" aria-label="Topic 4 milestone for ${escapeHtml(c.proposed_title)}" onchange="updateLesson4('${c.course_id}', this.value)" style="height:27px;font-size:11px;width:140px;" title="Topic 4 Milestone">
-                  ${['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'].map(s =>
-                    `<option value="${s}" ${(c.lesson4_stage || 'Not Started') === s ? 'selected' : ''}>T4: ${s}</option>`
-                  ).join('')}
-                </select>
+                ${renderT4StageButton(c)}
               </div>
               <div class="btn-row">
                 <button class="btn btn-sm btn-primary" onclick="generateCourseDraft('${c.course_id}')">${c.has_draft ? 'View Topic Spec' : 'Draft Topic Spec'}</button>
@@ -1248,10 +1244,40 @@
         .replace(/\n/g, '<br/>');
     }
 
+    const T4_STAGES = ['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'];
+    const T4_STAGE_STYLES = {
+      'Not Started': 'background:#f8fafc;border-color:#cbd5e1;color:#475569;',
+      'Sandbox Tested': 'background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;',
+      'Walkthrough Recorded': 'background:#eef2ff;border-color:#a5b4fc;color:#4338ca;',
+      'Published': 'background:#ecfdf5;border-color:#6ee7b7;color:#047857;',
+    };
+
+    function renderT4StageButton(c) {
+      const stage = T4_STAGES.includes(c.lesson4_stage) ? c.lesson4_stage : 'Not Started';
+      const idx = T4_STAGES.indexOf(stage);
+      const next = T4_STAGES[(idx + 1) % T4_STAGES.length];
+      const prefix = stage === 'Published' ? '✓ ' : '';
+      const style = T4_STAGE_STYLES[stage] || T4_STAGE_STYLES['Not Started'];
+      return `<button type="button" id="l4-${c.course_id}" data-stage="${stage}" class="btn btn-sm"
+        style="height:27px;padding:0 10px;font-size:11px;font-weight:600;white-space:nowrap;${style}"
+        title="Click to move T4 stage → ${next}"
+        aria-label="Topic 4 stage ${stage}. Click to change to ${next}"
+        onclick="cycleLesson4('${c.course_id}')">${prefix}T4: ${stage}</button>`;
+    }
+
+    async function cycleLesson4(courseId) {
+      const btn = document.getElementById(`l4-${courseId}`);
+      const current = (btn && btn.getAttribute('data-stage')) || 'Not Started';
+      const idx = T4_STAGES.indexOf(current);
+      const next = T4_STAGES[(idx + 1) % T4_STAGES.length];
+      await updateLesson4(courseId, next);
+    }
+
     async function updateCourse(courseId, status) {
       const prev = (STATE.trending_courses || []).find(c => c.course_id === courseId)?.approval_status || 'Pending';
       const champion = document.getElementById(`champ-${courseId}`).value.trim();
-      const lesson4_stage = document.getElementById(`l4-${courseId}`).value;
+      const l4El = document.getElementById(`l4-${courseId}`);
+      const lesson4_stage = (l4El && (l4El.getAttribute('data-stage') || l4El.value)) || 'Not Started';
       const data = await postJson('/api/approve', { item_id: courseId, status, champion, lesson4_stage });
       if (data && data.ok) {
         STATE = data.state; renderAll();
@@ -1260,18 +1286,16 @@
     }
 
     async function updateLesson4(courseId, lesson4_stage) {
-      const sel = document.getElementById(`l4-${courseId}`);
-      const prev = (STATE.trending_courses || []).find(c => c.course_id === courseId)?.lesson4_stage || 'Not Started';
+      const btn = document.getElementById(`l4-${courseId}`);
       const champion = (document.getElementById(`champ-${courseId}`)?.value || '').trim();
-      if (sel) sel.disabled = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
       const data = await postJson('/api/approve', { item_id: courseId, status: null, champion, lesson4_stage });
       if (data && data.ok) {
         STATE = data.state;
         renderAll();
-        toast(`T4 Lifecycle saved: ${lesson4_stage}`);
-      } else if (sel) {
-        sel.value = prev;
-        sel.disabled = false;
+        toast(`T4 Lifecycle: ${lesson4_stage}`);
+      } else {
+        renderAll();
       }
     }
 
