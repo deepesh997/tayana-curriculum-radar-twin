@@ -1216,7 +1216,7 @@
             </div>
             <div class="course-footer">
               <div style="display:flex;gap:6px;align-items:center;">
-                <input type="text" id="champ-${c.course_id}" aria-label="Assign First Champion for ${escapeHtml(c.proposed_title)}" autocomplete="off" value="${escapeHtml(c.assigned_champion || '')}" placeholder="Assign First Champion…" style="flex:1;" />
+                ${renderChampionSelect(c)}
                 ${renderT4StageButton(c)}
               </div>
               <div class="btn-row">
@@ -1242,6 +1242,38 @@
         .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
         .replace(/<\/ul>\s*<ul>/g, '')
         .replace(/\n/g, '<br/>');
+    }
+
+    const CHAMPION_OPTIONS = [
+      'Deepesh (Low-Code Champion)',
+      'Durgesh (Pro-Code Champion)',
+      'First Champion',
+      '2027 Cohort',
+    ];
+
+    function renderChampionSelect(c) {
+      const cur = (c.assigned_champion || '').trim();
+      const opts = CHAMPION_OPTIONS.slice();
+      if (cur && !opts.includes(cur)) opts.unshift(cur);
+      return `<select id="champ-${c.course_id}" aria-label="Assign First Champion for ${escapeHtml(c.proposed_title)}"
+        onchange="updateChampion('${c.course_id}', this.value)"
+        style="flex:1;min-width:0;height:27px;font-size:11.5px;border:1px solid var(--border);border-radius:6px;padding:0 6px;background:var(--surface);color:var(--text);">
+        <option value="">Assign Champion…</option>
+        ${opts.map(name => `<option value="${escapeHtml(name)}" ${cur === name ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}
+      </select>`;
+    }
+
+    async function updateChampion(courseId, champion) {
+      const l4El = document.getElementById(`l4-${courseId}`);
+      const lesson4_stage = (l4El && (l4El.getAttribute('data-stage') || l4El.value)) || 'Not Started';
+      const data = await postJson('/api/approve', { item_id: courseId, status: null, champion, lesson4_stage });
+      if (data && data.ok) {
+        STATE = data.state;
+        renderAll();
+        toast(champion ? `Champion saved: ${champion}` : 'Champion cleared');
+      } else {
+        renderAll();
+      }
     }
 
     const T4_STAGES = ['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'];
