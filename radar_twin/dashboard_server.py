@@ -1056,12 +1056,18 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     approvals[iid] = entry
                 _save_approvals(approvals)
 
+            if status is None and lesson4_stage is not None:
+                task_label = f"Topic 4 Lifecycle ({lesson4_stage})"
+                detail_msg = f"Updated {len(item_ids)} item(s) to lifecycle stage '{lesson4_stage}'" + (f" · Champion: {champion}" if champion else "")
+            else:
+                task_label = f"Approval Update ({status})"
+                detail_msg = f"Updated {len(item_ids)} item(s) to '{status}'" + (f" · Champion: {champion}" if champion else "")
             _record_activity(
-                task_name=f"Approval Update ({status})",
+                task_name=task_label,
                 status="Completed",
                 actor=champion or "Reviewer",
                 duration_sec=0.05,
-                details=f"Updated {len(item_ids)} item(s) to '{status}'" + (f" · Champion: {champion}" if champion else ""),
+                details=detail_msg,
             )
             self._send_json({"ok": True, "updated": len(item_ids), "state": _build_dashboard_state()})
 

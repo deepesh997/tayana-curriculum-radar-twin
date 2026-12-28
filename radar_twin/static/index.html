@@ -1260,9 +1260,19 @@
     }
 
     async function updateLesson4(courseId, lesson4_stage) {
-      const champion = document.getElementById(`champ-${courseId}`).value.trim();
+      const sel = document.getElementById(`l4-${courseId}`);
+      const prev = (STATE.trending_courses || []).find(c => c.course_id === courseId)?.lesson4_stage || 'Not Started';
+      const champion = (document.getElementById(`champ-${courseId}`)?.value || '').trim();
+      if (sel) sel.disabled = true;
       const data = await postJson('/api/approve', { item_id: courseId, status: null, champion, lesson4_stage });
-      if (data && data.ok) { STATE = data.state; renderAll(); toast(`Lesson 4: ${lesson4_stage}`); }
+      if (data && data.ok) {
+        STATE = data.state;
+        renderAll();
+        toast(`T4 Lifecycle saved: ${lesson4_stage}`);
+      } else if (sel) {
+        sel.value = prev;
+        sel.disabled = false;
+      }
     }
 
     async function generateCourseDraft(courseId) {
