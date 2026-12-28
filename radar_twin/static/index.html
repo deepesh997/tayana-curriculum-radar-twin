@@ -422,7 +422,7 @@
 
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="lifecycleSearch" aria-label="Search lifecycle items" autocomplete="off" placeholder="Search lesson, replacement, or track…" oninput="RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle()" style="width:230px" />
+          <input type="text" id="lifecycleSearch" aria-label="Search lifecycle items" autocomplete="off" placeholder="Search lesson, replacement, or track…" oninput="debouncedLifecycle()" style="width:230px" />
           <select id="lifecycleTrackFilter" aria-label="Filter lifecycle by track" onchange="RETIRE_PAGE=1;NEW_PAGE=1;renderLifecycle()">
             <option value="">All Tracks</option>
           </select>
@@ -477,7 +477,7 @@
     <div id="coursesView" style="display:none;">
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="courseSearch" aria-label="Search trending courses" autocomplete="off" placeholder="Search course or track…" oninput="renderCourses()" style="width:210px" />
+          <input type="text" id="courseSearch" aria-label="Search trending courses" autocomplete="off" placeholder="Search course or track…" oninput="debouncedCourses()" style="width:210px" />
           <select id="courseEcoFilter" aria-label="Filter courses by track" onchange="renderCourses()">
             <option value="">All Tracks</option>
           </select>
@@ -503,7 +503,7 @@
     <div id="deltasView" style="display:none;">
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="searchBox" aria-label="Search deltas" autocomplete="off" placeholder="Search title, summary, or lesson…" oninput="PAGE=1; renderTable()" style="width:200px" />
+          <input type="text" id="searchBox" aria-label="Search deltas" autocomplete="off" placeholder="Search title, summary, or lesson…" oninput="debouncedDeltas()" style="width:200px" />
           <select id="ecoFilter" aria-label="Filter by ecosystem or AI track" onchange="ACTIVE_ECO=this.value; PAGE=1; renderTable()">
             <option value="">All Tracks</option>
           </select>
@@ -562,7 +562,7 @@
 
       <div class="toolbar">
         <div class="toolbar-group">
-          <input type="text" id="intelSearch" aria-label="Search competitor intel" autocomplete="off" placeholder="Search provider, offering, or gap…" oninput="renderCompetitorIntel()" style="width:220px" />
+          <input type="text" id="intelSearch" aria-label="Search competitor intel" autocomplete="off" placeholder="Search provider, offering, or gap…" oninput="debouncedIntel()" style="width:220px" />
           <select id="intelTrackFilter" aria-label="Filter competitor intel by track" onchange="renderCompetitorIntel()">
             <option value="">All Tracks (16)</option>
           </select>
@@ -1107,7 +1107,7 @@
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No retirement items match the selected filter.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No retirement items match the selected filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="clearLifecycleFilters()">Clear filters</button></div></td></tr>`;
 
       document.getElementById('newItemsRows').innerHTML = visibleNew.map(n => `
         <tr>
@@ -1132,7 +1132,7 @@
             </div>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No new items match the selected filter.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No new items match the selected filter. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="clearLifecycleFilters()">Clear filters</button></div></td></tr>`;
     }
 
     function closeRowMenus() {
@@ -1387,7 +1387,7 @@
       const pBar = document.getElementById('paginationBar');
 
       if (!total) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:28px;">No deltas match current filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:28px;">No deltas match current filters. <div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="clearDeltaFilters()">Clear filters</button></div></td></tr>`;
         pBar.innerHTML = `<span>Showing 0 of 0</span>`;
         return;
       }
@@ -1849,6 +1849,32 @@
     async function removeRssSource(ecosystem_id, url) {
       const data = await postJson('/api/rss-config', { action: 'remove_source', ecosystem_id, url });
       if (data && data.ok) { STATE = data.state; renderAll(); toast('Custom feed removed'); }
+    }
+
+    function debounce(fn, wait = 250) {
+      let t = null;
+      return (...args) => {
+        if (t) clearTimeout(t);
+        t = setTimeout(() => fn(...args), wait);
+      };
+    }
+    const debouncedLifecycle = debounce(() => { RETIRE_PAGE = 1; NEW_PAGE = 1; renderLifecycle(); }, 250);
+    const debouncedCourses = debounce(() => renderCourses(), 250);
+    const debouncedDeltas = debounce(() => { PAGE = 1; renderTable(); }, 250);
+    const debouncedIntel = debounce(() => renderCompetitorIntel(), 250);
+
+    function clearLifecycleFilters() {
+      ['lifecycleSearch', 'lifecycleTrackFilter', 'lifecycleStatusFilter'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      RETIRE_PAGE = 1; NEW_PAGE = 1; renderLifecycle();
+    }
+
+    function clearDeltaFilters() {
+      ['searchBox', 'ecoFilter', 'catFilter', 'impactFilter', 'statusFilter'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      ACTIVE_ECO = ''; PAGE = 1; renderTable();
     }
 
     function escapeHtml(s) {

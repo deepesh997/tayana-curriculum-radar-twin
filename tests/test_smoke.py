@@ -213,6 +213,23 @@ class RadarTwinSmokeTests(unittest.TestCase):
         with patch.dict(os.environ, {"FEATURE_TEST_FLAG": "true"}):
             self.assertTrue(_feature_enabled("FEATURE_TEST_FLAG", default=False))
 
+    def test_phase3_gzip_compression_helper(self) -> None:
+        from radar_twin.dashboard_server import _gzip_if_accepted
+
+        payload = (b'{"delta":"' + b"x" * 1024 + b'"}')
+        raw, gz_off = _gzip_if_accepted(payload, "application/json", "")
+        self.assertFalse(gz_off)
+        self.assertEqual(raw, payload)
+
+        comp, gz_on = _gzip_if_accepted(payload, "application/json; charset=utf-8", "gzip, deflate, br")
+        self.assertTrue(gz_on)
+        self.assertLess(len(comp), len(payload))
+
+        small = b'{"ok":true}'
+        same, gz_small = _gzip_if_accepted(small, "application/json", "gzip")
+        self.assertFalse(gz_small)
+        self.assertEqual(same, small)
+
 
 if __name__ == "__main__":
     unittest.main()

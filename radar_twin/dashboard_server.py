@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hmac
 import json
 import logging
@@ -101,6 +102,32 @@ def _token_matches(candidate: str, expected: str) -> bool:
     if not candidate:
         return False
     return hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8"))
+
+
+def _is_compressible_type(content_type: str) -> bool:
+    ct = (content_type or "").lower()
+    return (
+        ct.startswith("text/")
+        or "application/json" in ct
+        or "application/javascript" in ct
+        or "image/svg+xml" in ct
+    )
+
+
+def _gzip_if_accepted(
+    data: bytes,
+    content_type: str,
+    accept_encoding: str,
+    min_size: int = 512,
+) -> tuple[bytes, bool]:
+    if len(data) < min_size or not _is_compressible_type(content_type):
+        return data, False
+    if "gzip" not in (accept_encoding or "").lower():
+        return data, False
+    compressed = gzip.compress(data, compresslevel=5)
+    if len(compressed) < len(data):
+        return compressed, True
+    return data, False
 
 
 def _is_expensive_post(path: str) -> bool:
@@ -653,9 +680,17 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
         extra_headers: Dict[str, str] | None = None,
     ) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        body, is_gz = _gzip_if_accepted(
+            body,
+            "application/json; charset=utf-8",
+            self.headers.get("Accept-Encoding", ""),
+        )
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Vary", "Accept-Encoding")
+        if is_gz:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
         if extra_headers:
             for k, v in extra_headers.items():
@@ -689,10 +724,20 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             return
         with open(path, "rb") as f:
             data = f.read()
+        is_gz = False
+        if not download_name:
+            data, is_gz = _gzip_if_accepted(
+                data,
+                content_type,
+                self.headers.get("Accept-Encoding", ""),
+            )
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         if not download_name:
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+            self.send_header("Vary", "Accept-Encoding")
+        if is_gz:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(data)))
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
