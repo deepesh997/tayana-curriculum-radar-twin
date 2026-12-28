@@ -538,7 +538,6 @@ def _build_ho_gold_docs(
     concept_md = "\n".join([
         f"# Project {idx}: {project_title}",
         "## Concept Document (`concept_guide.md`)",
-        f"**Lead Course Director:** {LEAD_DIRECTOR}",
         "",
         "## Overview",
         f"Build a **{project_title}** for an enterprise **{eco}** team. {focus} "
@@ -566,7 +565,6 @@ def _build_ho_gold_docs(
     req_md = "\n".join([
         f"# Project {idx}: {project_title}",
         "## Requirement Document (`requirement_document.md`)",
-        f"**Lead Course Director:** {LEAD_DIRECTOR}",
         "",
         "## 1. Project Scope",
         f"Build a **{project_title}** for an enterprise **{eco}** team. {focus} "
@@ -600,7 +598,6 @@ def _build_ho_gold_docs(
     impl_md = "\n".join([
         f"# Project {idx}: {project_title}",
         "## Low-Code Step-by-Step Implementation Plan (`implementation_plan.md`)",
-        f"**Lead Course Director:** {LEAD_DIRECTOR}",
         f"**Build Tool:** {eco} Studio / Agent Builder (Sandbox tenant) * **First Champion:** {champ}",
         "",
         "## Step 0: Low-Code Setup (Do This First)",
@@ -814,7 +811,7 @@ def _write_ho_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
     readme_lines = [
         f"# {course_title} — Hands-On (`HO`) Project Pack",
         "",
-        f"> **Lead Course Director:** {LEAD_DIRECTOR} | **Assigned First Champion:** {champ} | **Generated:** {today}",
+        f"> **Assigned First Champion:** {champ} | **Generated:** {today}",
         "",
         "## Projects Index (4-Document Standard Per Project)",
         "",
@@ -872,7 +869,7 @@ def _write_ho_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
     _write_styled_tracker(
         xlsx_path=xlsx_path,
         course_title=f"{course_title} — Hands-On (HO) Project Tracker",
-        subtitle=f"Mode: Hands-On (HO) | Lead Course Director: {LEAD_DIRECTOR} | Champion: {champ} | Generated: {today}",
+        subtitle=f"Mode: Hands-On (HO) | Champion: {champ} | Generated: {today}",
         main_sheet_name="HO Projects",
         rows=tracker_rows,
         assets=assets,
@@ -882,7 +879,6 @@ def _write_ho_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
             "Total Projects": len(projects),
             "Total Time (min)": sum(p["mins"] for p in projects),
             "Embedded Screenshots": 0,
-            "Lead Course Director": LEAD_DIRECTOR,
             "Assigned First Champion": champ,
             "Generated Date": today,
         },
@@ -906,7 +902,7 @@ def _write_ku_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
     readme_lines = [
         f"# {course_title} — Knowledge Universe (`KU`) Module Pack",
         "",
-        f"> **Lead Course Director:** {LEAD_DIRECTOR} | **Assigned First Champion:** {champ} | **Generated:** {today}",
+        f"> **Assigned First Champion:** {champ} | **Generated:** {today}",
         "",
         "## Modules Index",
         "",
@@ -927,7 +923,6 @@ def _write_ku_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
             "## 1. Header & Official Mapping",
             f"- **Course:** {course_title}",
             f"- **Ecosystem:** {eco}",
-            f"- **Lead Course Director:** {LEAD_DIRECTOR}",
             f"- **Assigned First Champion:** {champ}",
             f"- **Format / Tag:** {t.get('type', 'Concept')} · `{t.get('source_tag', 'Core')}`",
             f"- **Estimated Time:** {t.get('mins', 45)} min",
@@ -999,7 +994,7 @@ def _write_ku_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
     _write_styled_tracker(
         xlsx_path=xlsx_path,
         course_title=f"{course_title} — Knowledge Universe (KU) Tracker",
-        subtitle=f"Mode: Knowledge Universe (KU) | Lead Course Director: {LEAD_DIRECTOR} | Champion: {champ} | Generated: {today}",
+        subtitle=f"Mode: Knowledge Universe (KU) | Champion: {champ} | Generated: {today}",
         main_sheet_name="KU Modules",
         rows=tracker_rows,
         assets=assets,
@@ -1009,7 +1004,6 @@ def _write_ku_pack(course: Dict[str, Any], out_root: str) -> Dict[str, Any]:
             "Total Modules": len(blueprint),
             "Total Time (min)": sum(t.get("mins", 45) for t in blueprint),
             "Embedded Screenshots": 0,
-            "Lead Course Director": LEAD_DIRECTOR,
             "Assigned First Champion": champ,
             "Generated Date": today,
         },
@@ -1123,7 +1117,6 @@ def generate_single_topic_pack(
             "## 1. Header & Official Mapping",
             f"- **Course:** {course_title}",
             f"- **Ecosystem:** {eco}",
-            f"- **Lead Course Director:** {LEAD_DIRECTOR}",
             f"- **Assigned First Champion:** {champ}",
             f"- **Format / Tag:** {topic.get('type', 'Concept')} · `{topic.get('source_tag', 'Core')}`",
             f"- **Estimated Time:** {topic.get('mins', 45)} min",
@@ -1175,7 +1168,7 @@ def generate_single_topic_pack(
             + _load_skill_text(os.path.join("references", "ku-template.md"))
         )
         user_ctx = (
-            f"Course: {course_title}\nEcosystem: {eco}\nLead Course Director: {LEAD_DIRECTOR}\n"
+            f"Course: {course_title}\nEcosystem: {eco}\n"
             f"Assigned First Champion: {champ}\nModule Number: {topic_index}\n"
             f"Module Title: {topic_title}\nFormat/Tag: {topic.get('type', 'Concept')} / {topic.get('source_tag', 'Core')}\n"
             f"Duration: {topic.get('mins', 45)} min\n"
@@ -1239,7 +1232,7 @@ def generate_single_topic_pack(
         + _load_skill_text(os.path.join("references", "ho-template.md"))
     )
     user_ctx = (
-        f"Course: {course_title}\nEcosystem: {eco}\nLead Course Director: {LEAD_DIRECTOR}\n"
+        f"Course: {course_title}\nEcosystem: {eco}\n"
         f"Assigned First Champion: {champ}\nProject Number: {topic_index}\n"
         f"Project Title: {topic_title}\nApp Name: {app_name}\nDuration: {topic.get('mins', 45)} min\n"
         f"Planned Scope:\n" + "\n".join(f"- {l}" for l in lessons) + "\n"

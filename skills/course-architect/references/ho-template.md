@@ -18,7 +18,6 @@
 1. **`concept_guide.md`**
    * Title: `# 📘 Project {N}: {Title} ({AppName})`
    * `## Concept Document (\`concept_guide.md\`)`
-   * `### Lead Course Director: Deepesh Jain` (or specified director)
    * Overview + Estimated Time + Mode/Model
    * `### 1. Core Concepts Taught` (bulleted)
    * `mermaid` `flowchart LR` diagram (quote node labels containing parentheses/brackets)
