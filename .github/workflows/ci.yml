@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check Python modules
+        run: python -m py_compile radar_twin/*.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, tempfile, sys
+          failed = False
+          for html_path in ["radar_twin/static/index.html", "radar_twin/static/course.html", "radar_twin/static/intel.html"]:
+              text = pathlib.Path(html_path).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", text)
+              for idx, code in enumerate(scripts, 1):
+                  if not code.strip():
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                      tf.write(code)
+                      tmp = tf.name
+                  res = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+                  if res.returncode != 0:
+                      print(f"FAIL {html_path} script #{idx}:\n{res.stderr}")
+                      failed = True
+                  else:
+                      print(f"OK   {html_path} script #{idx}")
+          if failed:
+              sys.exit(1)
+          PY

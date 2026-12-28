@@ -52,6 +52,9 @@ CONFIG_PATH = os.path.join(PKG_DIR, "ecosystems.yaml")
 _STATE_LOCK = threading.Lock()
 _RADAR_LOCK = threading.Lock()
 _LOG_LOCK = threading.Lock()
+_JOBS_LOCK = threading.Lock()
+_FACTORY_JOBS: Dict[str, Dict[str, Any]] = {}
+_MAX_FACTORY_JOBS = 100
 
 logger = logging.getLogger("radar_twin.server")
 ADMIN_COOKIE_NAME = "radar_admin_token"
@@ -907,6 +910,18 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             fpath = os.path.join(FACTORY_DIR, cid, "single_topics", fname)
             ctype = "text/markdown; charset=utf-8" if fname.endswith(".md") else "application/zip"
             self._send_file(fpath, ctype, fname)
+        elif parsed.path == "/api/factory/job":
+            qs = parse_qs(parsed.query)
+            job_id = (qs.get("id") or [""])[0].strip()
+            with _JOBS_LOCK:
+                job = dict(_FACTORY_JOBS.get(job_id) or {})
+            if not job:
+                self._send_json({"ok": False, "error": "Job not found"}, status=404)
+                return
+            if job.get("status") in ("queued", "running"):
+                job["elapsed_sec"] = round(time.monotonic() - job.get("_t0", time.monotonic()), 1)
+            job.pop("_t0", None)
+            self._send_json({"ok": True, **job})
         elif parsed.path == "/api/list-factory-docs":
             qs = parse_qs(parsed.query)
             cid = os.path.basename((qs.get("id") or [""])[0].strip())
@@ -1096,16 +1111,19 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             cid = body.get("course_id")
             mode = (body.get("mode") or "both").strip().lower()
             topic_index = body.get("topic_index")
+            is_async = bool(body.get("async", False))
             if not cid:
                 self._send_json({"error": "course_id required"}, status=400)
                 return
-            try:
+
+            state = _build_dashboard_state()
+            course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
+            if course is None:
+                self._send_json({"error": f"Unknown course_id: {cid}"}, status=404)
+                return
+
+            def _execute_factory_job() -> Dict[str, Any]:
                 t0 = time.monotonic()
-                state = _build_dashboard_state()
-                course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
-                if course is None:
-                    self._send_json({"error": f"Unknown course_id: {cid}"}, status=404)
-                    return
                 if topic_index is not None:
                     res = generate_single_topic_pack(course, FACTORY_DIR, int(topic_index), mode=mode)
                     u = res.get("usage") or {}
@@ -1120,7 +1138,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         duration_sec=time.monotonic() - t0,
                         details=f"{course['proposed_title']} -> {res['file_name']}{cost_note}",
                     )
-                    self._send_json({
+                    return {
                         "ok": True,
                         "course_id": cid,
                         "mode": mode,
@@ -1129,8 +1147,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         "generated_by": res.get("generated_by", "template"),
                         "usage": u,
                         "download_url": f"/api/download/factory-file?id={cid}&file={res['file_name']}",
-                    })
-                    return
+                    }
 
                 res = generate_factory_package(course, FACTORY_DIR, mode=mode)
                 _record_activity(
@@ -1143,7 +1160,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         f"{res['ku_modules']} KU modules"
                     ),
                 )
-                self._send_json({
+                return {
                     "ok": res["ok"],
                     "mode": res["mode"],
                     "course_id": cid,
@@ -1153,7 +1170,52 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     "download_url": f"/api/download/factory?id={cid}&mode={res['mode']}",
                     "ho_verify": res["ho_verify"],
                     "ku_verify": res["ku_verify"],
-                })
+                }
+
+            if is_async:
+                job_id = uuid.uuid4().hex[:12]
+                t_start = time.monotonic()
+                with _JOBS_LOCK:
+                    if len(_FACTORY_JOBS) >= _MAX_FACTORY_JOBS:
+                        oldest = next(iter(_FACTORY_JOBS))
+                        _FACTORY_JOBS.pop(oldest, None)
+                    _FACTORY_JOBS[job_id] = {
+                        "job_id": job_id,
+                        "course_id": cid,
+                        "mode": mode,
+                        "topic_index": int(topic_index) if topic_index is not None else None,
+                        "status": "queued",
+                        "elapsed_sec": 0.0,
+                        "result": None,
+                        "error": None,
+                        "_t0": t_start,
+                    }
+
+                def _worker() -> None:
+                    with _JOBS_LOCK:
+                        if job_id in _FACTORY_JOBS:
+                            _FACTORY_JOBS[job_id]["status"] = "running"
+                    try:
+                        payload = _execute_factory_job()
+                        with _JOBS_LOCK:
+                            if job_id in _FACTORY_JOBS:
+                                _FACTORY_JOBS[job_id]["status"] = "done"
+                                _FACTORY_JOBS[job_id]["result"] = payload
+                                _FACTORY_JOBS[job_id]["elapsed_sec"] = round(time.monotonic() - t_start, 1)
+                    except Exception as exc:
+                        logger.error("Async factory job %s failed: %s", job_id, exc)
+                        with _JOBS_LOCK:
+                            if job_id in _FACTORY_JOBS:
+                                _FACTORY_JOBS[job_id]["status"] = "error"
+                                _FACTORY_JOBS[job_id]["error"] = str(exc)
+                                _FACTORY_JOBS[job_id]["elapsed_sec"] = round(time.monotonic() - t_start, 1)
+
+                threading.Thread(target=_worker, daemon=True).start()
+                self._send_json({"ok": True, "job_id": job_id, "status": "queued"}, status=202)
+                return
+
+            try:
+                self._send_json(_execute_factory_job())
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
         elif parsed.path == "/api/save-topic-doc":

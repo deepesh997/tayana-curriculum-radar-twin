@@ -715,6 +715,19 @@
       }
     }
 
+    async function pollFactoryJob(jobId, onTick) {
+      for (let i = 0; i < 180; i++) {
+        await new Promise(r => setTimeout(r, 2500));
+        const res = await fetch(`/api/factory/job?id=${encodeURIComponent(jobId)}`);
+        const job = await res.json();
+        if (!res.ok || !job.ok) throw new Error(job.error || 'Job lookup failed');
+        if (onTick) onTick(job.elapsed_sec || 0);
+        if (job.status === 'done') return job.result;
+        if (job.status === 'error') throw new Error(job.error || 'Generation failed');
+      }
+      throw new Error('Generation timed out after 7.5 minutes');
+    }
+
     async function generateTopicDoc(topicIndex, mode, btnEl) {
       if (!COURSE || !COURSE.course_id) return;
       const prev = btnEl ? btnEl.textContent : 'Generate';
@@ -723,10 +736,15 @@
         const res = await fetch('/api/generate-factory-pack', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ course_id: COURSE.course_id, mode, topic_index: topicIndex })
+          body: JSON.stringify({ course_id: COURSE.course_id, mode, topic_index: topicIndex, async: true })
         });
-        const data = await res.json();
+        let data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Generation failed');
+        if (res.status === 202 && data.job_id) {
+          data = await pollFactoryJob(data.job_id, (sec) => {
+            if (btnEl) btnEl.textContent = `Generating… ${Math.round(sec)}s`;
+          });
+        }
         const genBy = data.generated_by || 'template';
         const u = data.usage || {};
         const costTxt = (u.total_tokens > 0) ? ` · ${u.total_tokens.toLocaleString()} tok · $${Number(u.cost_usd || 0).toFixed(4)}` : '';
