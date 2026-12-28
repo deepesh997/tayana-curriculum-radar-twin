@@ -817,6 +817,8 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_file(os.path.join(STATIC_DIR, "intel.html"), "text/html; charset=utf-8")
         elif parsed.path == "/tayana-logo.png":
             self._send_file(os.path.join(STATIC_DIR, "tayana-logo.png"), "image/png")
+        elif parsed.path == "/auth.js":
+            self._send_file(os.path.join(STATIC_DIR, "auth.js"), "application/javascript; charset=utf-8")
         elif parsed.path == "/converter":
             self.send_response(302)
             self.send_header("Location", "/converter/")
