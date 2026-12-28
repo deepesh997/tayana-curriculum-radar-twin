@@ -43,12 +43,20 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
   const [isGeneratingDocx, setIsGeneratingDocx] = useState(false);
   const [renderedHtml, setRenderedHtml] = useState<string>('');
 
+  const notifyParentExport = (format: 'md' | 'docx' | 'pdf', status: 'done' | 'error', error?: string) => {
+    if (isEmbed && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'EXPORT_STATUS', format, status, error }, window.location.origin);
+    }
+  };
+
   const handleDocxClick = async () => {
     setIsGeneratingDocx(true);
     try {
       await onDownloadDocx(file);
+      notifyParentExport('docx', 'done');
     } catch (err) {
       console.error('DOCX export failed:', err);
+      notifyParentExport('docx', 'error', err instanceof Error ? err.message : String(err));
     } finally {
       setIsGeneratingDocx(false);
     }
@@ -58,8 +66,10 @@ export const MarkdownEditorPreview: React.FC<MarkdownEditorPreviewProps> = ({
     setIsGeneratingPdf(true);
     try {
       await onDownloadPdf(file);
+      notifyParentExport('pdf', 'done');
     } catch (err) {
       console.error('PDF export failed:', err);
+      notifyParentExport('pdf', 'error', err instanceof Error ? err.message : String(err));
     } finally {
       setIsGeneratingPdf(false);
     }

@@ -111,9 +111,28 @@ function extractInlineChunks(tokens?: any[]): InlineChunk[] {
 
   function walk(
     tokenList: any[],
-    inherited: { bold: boolean; italic: boolean; isCode: boolean; link: string | null }
+    inherited: { bold: boolean; italic: boolean; isCode: boolean; link: string | null },
+    depth = 0,
+    allowRelex = true
   ) {
-    if (!tokenList || !Array.isArray(tokenList)) return;
+    if (!tokenList || !Array.isArray(tokenList) || depth > 8) return;
+
+    const pushPlainText = (rawText: string) => {
+      const cleaned = cleanPdfText(rawText);
+      const parts = cleaned.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        const isSpace = /^\s+$/.test(part);
+        chunks.push({
+          text: isSpace ? ' ' : part,
+          bold: inherited.bold,
+          italic: inherited.italic,
+          isCode: inherited.isCode,
+          link: inherited.link,
+          isSpace,
+        });
+      }
+    };
 
     for (const t of tokenList) {
       if (!t) continue;
@@ -130,22 +149,32 @@ function extractInlineChunks(tokens?: any[]): InlineChunk[] {
         continue;
       }
 
-      if (t.type === 'strong') {
+      if (t.type === 'escape') {
+        pushPlainText(t.text || '');
+      } else if (t.type === 'strong') {
         const subTokens =
           t.tokens && t.tokens.length > 0
             ? t.tokens
-            : t.text
+            : allowRelex && t.text
             ? marked.Lexer.lexInline(t.text)
             : [];
-        walk(subTokens, { ...inherited, bold: true });
+        if (subTokens.length > 0) {
+          walk(subTokens, { ...inherited, bold: true }, depth + 1, false);
+        } else if (t.text) {
+          pushPlainText(t.text);
+        }
       } else if (t.type === 'em') {
         const subTokens =
           t.tokens && t.tokens.length > 0
             ? t.tokens
-            : t.text
+            : allowRelex && t.text
             ? marked.Lexer.lexInline(t.text)
             : [];
-        walk(subTokens, { ...inherited, italic: true });
+        if (subTokens.length > 0) {
+          walk(subTokens, { ...inherited, italic: true }, depth + 1, false);
+        } else if (t.text) {
+          pushPlainText(t.text);
+        }
       } else if (t.type === 'codespan') {
         const raw = cleanPdfText(t.text || '');
         const parts = raw.split(/(\s+)/);
@@ -165,18 +194,26 @@ function extractInlineChunks(tokens?: any[]): InlineChunk[] {
         const subTokens =
           t.tokens && t.tokens.length > 0
             ? t.tokens
-            : t.text
+            : allowRelex && t.text
             ? marked.Lexer.lexInline(t.text)
             : [];
-        walk(subTokens, { ...inherited, link: t.href || inherited.link });
+        if (subTokens.length > 0) {
+          walk(subTokens, { ...inherited, link: t.href || inherited.link }, depth + 1, false);
+        } else if (t.text) {
+          pushPlainText(t.text);
+        }
       } else if (t.type === 'del') {
         const subTokens =
           t.tokens && t.tokens.length > 0
             ? t.tokens
-            : t.text
+            : allowRelex && t.text
             ? marked.Lexer.lexInline(t.text)
             : [];
-        walk(subTokens, inherited);
+        if (subTokens.length > 0) {
+          walk(subTokens, inherited, depth + 1, false);
+        } else if (t.text) {
+          pushPlainText(t.text);
+        }
       } else if (t.type === 'br') {
         chunks.push({
           text: '',
@@ -189,54 +226,21 @@ function extractInlineChunks(tokens?: any[]): InlineChunk[] {
         });
       } else if (t.tokens && t.tokens.length > 0) {
         // Recurse into nested token array
-        walk(t.tokens, inherited);
+        walk(t.tokens, inherited, depth + 1, allowRelex);
       } else if (t.type === 'text') {
         const raw = t.text || '';
-        // If text contains unparsed markdown symbols (e.g. **bold**, *italic*, `code`), lex inline
-        if (/(\*\*|__|\*|_|`|\[|~~)/.test(raw)) {
+        // If text contains unparsed markdown symbols, re-lex once (never infinitely)
+        if (allowRelex && /(\*\*|__|\*|_|`|\[|~~)/.test(raw)) {
           const inlines = marked.Lexer.lexInline(raw);
           if (inlines.length > 1 || (inlines.length === 1 && inlines[0].type !== 'text')) {
-            walk(inlines, inherited);
+            walk(inlines, inherited, depth + 1, false);
             continue;
           }
         }
-        const cleaned = cleanPdfText(raw);
-        const parts = cleaned.split(/(\s+)/);
-        for (const part of parts) {
-          if (!part) continue;
-          const isSpace = /^\s+$/.test(part);
-          chunks.push({
-            text: isSpace ? ' ' : part,
-            bold: inherited.bold,
-            italic: inherited.italic,
-            isCode: inherited.isCode,
-            link: inherited.link,
-            isSpace,
-          });
-        }
+        pushPlainText(raw);
       } else if (t.raw || t.text) {
-        const raw = t.raw || t.text || '';
-        if (/(\*\*|__|\*|_|`|\[|~~)/.test(raw)) {
-          const inlines = marked.Lexer.lexInline(raw);
-          if (inlines.length > 1 || (inlines.length === 1 && inlines[0].type !== 'text')) {
-            walk(inlines, inherited);
-            continue;
-          }
-        }
-        const cleaned = cleanPdfText(raw);
-        const parts = cleaned.split(/(\s+)/);
-        for (const part of parts) {
-          if (!part) continue;
-          const isSpace = /^\s+$/.test(part);
-          chunks.push({
-            text: isSpace ? ' ' : part,
-            bold: inherited.bold,
-            italic: inherited.italic,
-            isCode: inherited.isCode,
-            link: inherited.link,
-            isSpace,
-          });
-        }
+        const raw = t.text || t.raw || '';
+        pushPlainText(raw);
       }
     }
   }

@@ -618,6 +618,13 @@
       if (ev.origin !== window.location.origin) return;
       if (ev.data && ev.data.type === 'CONVERTER_READY') {
         sendDocToConverterFrame();
+      } else if (ev.data && ev.data.type === 'EXPORT_STATUS') {
+        const fmt = (ev.data.format || 'file').toUpperCase();
+        if (ev.data.status === 'done') {
+          toast(`${fmt} downloaded!`);
+        } else {
+          toast(`${fmt} export failed: ${ev.data.error || 'Unknown error'}`);
+        }
       }
     });
 
