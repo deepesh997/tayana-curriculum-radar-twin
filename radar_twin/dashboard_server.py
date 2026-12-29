@@ -928,7 +928,15 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/list-factory-docs":
             qs = parse_qs(parsed.query)
             cid = os.path.basename((qs.get("id") or [""])[0].strip())
-            self._send_json({"ok": True, "docs": list_single_topic_docs(FACTORY_DIR, cid)})
+            docs = list_single_topic_docs(FACTORY_DIR, cid)
+            approvals = _load_approvals()
+            for d in docs:
+                key = f"docreview::{cid}::{d.get('file_name', '')}"
+                app = approvals.get(key) or {}
+                d["reviewed_status"] = app.get("status", "")
+                d["reviewed_at"] = app.get("updated_at", "")
+                d["reviewed_notes"] = app.get("notes", "")
+            self._send_json({"ok": True, "docs": docs})
         elif parsed.path == "/api/preview-topic-doc":
             qs = parse_qs(parsed.query)
             cid = os.path.basename((qs.get("id") or [""])[0].strip())

@@ -214,7 +214,8 @@
           <div id="reviewModalSub" style="font-size:11.5px;color:var(--text-muted);">Automated rubric audit against Tayana Academy course-architect standards.</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <button type="button" id="reviewFixRegenBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;background:#059669;border-color:#059669;color:#fff;font-weight:600;" onclick="fixAndRegenerateFromReview()">Fix &amp; Regenerate</button>
+          <button type="button" id="reviewGoodToGoBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;background:#059669;border-color:#059669;color:#fff;font-weight:600;" onclick="markDocGoodToGo()">✓ Reviewed &amp; Good to Go</button>
+          <button type="button" id="reviewFixRegenBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;background:#d97706;border-color:#d97706;color:#fff;font-weight:600;" onclick="fixAndRegenerateFromReview()">Fix &amp; Regenerate</button>
           <button type="button" id="reviewDeepAiBtn" class="btn btn-primary" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="triggerDeepAiReview()">Deep AI Review</button>
           <button type="button" class="btn" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="document.getElementById('reviewModal').style.display='none'">Close</button>
         </div>
@@ -712,26 +713,37 @@
           box.innerHTML = `<div style="color:var(--text-muted);">No documents generated yet — click <strong>Generate</strong> on any topic row above.</div>`;
           return;
         }
-        box.innerHTML = docs.map(d => `
+        box.innerHTML = docs.map(d => {
+          const isApproved = d.reviewed_status === 'Approved';
+          const badge = isApproved
+            ? `<span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;font-weight:600;white-space:nowrap;" title="${escapeHtml(d.reviewed_notes || 'Reviewed & Good to Go')}">✓ Good to Go</span>`
+            : '';
+          const reviewBtnStyle = isApproved
+            ? 'height:26px;padding:0 10px;font-size:11px;background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:600;'
+            : 'height:26px;padding:0 10px;font-size:11px;background:#eef2ff;border-color:#c7d2fe;color:#3730a3;';
+          const reviewBtnLabel = isApproved ? '✓ Reviewed' : 'Review';
+          return `
           <div class="evidence-item">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;">
               <span class="status-tag" style="font-size:10.5px;padding:1px 7px;">${escapeHtml(d.mode.toUpperCase())}</span>
               <span style="font-weight:500;color:var(--text);overflow-wrap:anywhere;">${d.topic_index ? `Topic ${d.topic_index} · ` : ''}${escapeHtml(d.file_name)}</span>
+              ${badge}
               <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(d.updated_at)}</span>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;background:#eef2ff;border-color:#c7d2fe;color:#3730a3;" onclick="runCourseReview('${escapeHtml(d.file_name)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0}, false)">Review</button>
+              <button type="button" class="btn" style="${reviewBtnStyle}" onclick="runCourseReview('${escapeHtml(d.file_name)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0}, false)">${reviewBtnLabel}</button>
               <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="previewSavedDoc('${escapeHtml(d.file_name)}', '${escapeHtml(d.download_url)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0})">View / Edit</button>
               <a class="btn" style="height:26px;padding:0 10px;font-size:11px;" href="${escapeHtml(d.download_url)}" download="${escapeHtml(d.file_name)}">Download</a>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       } catch (err) {
         box.innerHTML = `<div style="color:var(--text-muted);">Unable to load generated documents.</div>`;
       }
     }
 
-    let REVIEW_CTX = { fileName: '', mode: 'ku', topicIndex: 0, fixes: [] };
+    let REVIEW_CTX = { fileName: '', mode: 'ku', topicIndex: 0, fixes: [], lastScore: 0, lastVerdict: '' };
 
     function renderReviewResult(data) {
       const body = document.getElementById('reviewModalBody');
@@ -741,10 +753,18 @@
         for (const fx of (data.ai_review.recommended_fixes || [])) allFixes.push(`[AI Fix] ${fx}`);
       }
       REVIEW_CTX.fixes = allFixes;
+      REVIEW_CTX.lastScore = data.score || 0;
+      REVIEW_CTX.lastVerdict = data.verdict || '';
       const fixBtn = document.getElementById('reviewFixRegenBtn');
       if (fixBtn) {
         fixBtn.style.display = (allFixes.length > 0 && REVIEW_CTX.topicIndex > 0) ? 'inline-flex' : 'none';
         fixBtn.textContent = allFixes.length ? `Fix & Regenerate (${allFixes.length})` : 'Fix & Regenerate';
+      }
+      const goBtn = document.getElementById('reviewGoodToGoBtn');
+      if (goBtn) {
+        goBtn.style.display = (data.score >= 80 || data.verdict === 'Ready for Champion') ? 'inline-flex' : 'none';
+        goBtn.disabled = false;
+        goBtn.textContent = '✓ Reviewed & Good to Go';
       }
       const vColor = data.verdict === 'Ready for Champion'
         ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857;'
@@ -845,6 +865,34 @@
     function triggerDeepAiReview() {
       if (!REVIEW_CTX.fileName) return;
       runCourseReview(REVIEW_CTX.fileName, REVIEW_CTX.mode, REVIEW_CTX.topicIndex, true);
+    }
+
+    async function markDocGoodToGo() {
+      if (!COURSE || !COURSE.course_id || !REVIEW_CTX.fileName) return;
+      const goBtn = document.getElementById('reviewGoodToGoBtn');
+      if (goBtn) { goBtn.disabled = true; goBtn.textContent = 'Saving…'; }
+      try {
+        const key = `docreview::${COURSE.course_id}::${REVIEW_CTX.fileName}`;
+        const notes = `Reviewed & Good to Go · ${REVIEW_CTX.lastScore}/100 (${REVIEW_CTX.lastVerdict})`;
+        const res = await fetch('/api/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            item_id: key,
+            status: 'Approved',
+            champion: COURSE.assigned_champion || '',
+            notes
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        toast('Marked as Reviewed & Good to Go ✓');
+        await loadGeneratedDocs();
+        document.getElementById('reviewModal').style.display = 'none';
+      } catch (err) {
+        toast(`Approval error: ${err.message}`);
+        if (goBtn) { goBtn.disabled = false; goBtn.textContent = '✓ Reviewed & Good to Go'; }
+      }
     }
 
     async function fixAndRegenerateFromReview() {
