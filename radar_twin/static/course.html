@@ -213,7 +213,8 @@
           <div id="reviewModalTitle" style="font-size:15px;font-weight:700;">Course Review Twin</div>
           <div id="reviewModalSub" style="font-size:11.5px;color:var(--text-muted);">Automated rubric audit against Tayana Academy course-architect standards.</div>
         </div>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="reviewFixRegenBtn" class="btn" style="display:none;height:28px;padding:0 12px;font-size:11.5px;background:#059669;border-color:#059669;color:#fff;font-weight:600;" onclick="fixAndRegenerateFromReview()">Fix &amp; Regenerate</button>
           <button type="button" id="reviewDeepAiBtn" class="btn btn-primary" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="triggerDeepAiReview()">Deep AI Review</button>
           <button type="button" class="btn" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="document.getElementById('reviewModal').style.display='none'">Close</button>
         </div>
@@ -717,10 +718,21 @@
       }
     }
 
-    let REVIEW_CTX = { fileName: '', mode: 'ku', topicIndex: 0 };
+    let REVIEW_CTX = { fileName: '', mode: 'ku', topicIndex: 0, fixes: [] };
 
     function renderReviewResult(data) {
       const body = document.getElementById('reviewModalBody');
+      const allFixes = [...(data.recommended_fixes || [])];
+      if (data.ai_review) {
+        for (const iss of (data.ai_review.issues || [])) allFixes.push(`[AI Issue] ${iss}`);
+        for (const fx of (data.ai_review.recommended_fixes || [])) allFixes.push(`[AI Fix] ${fx}`);
+      }
+      REVIEW_CTX.fixes = allFixes;
+      const fixBtn = document.getElementById('reviewFixRegenBtn');
+      if (fixBtn) {
+        fixBtn.style.display = (allFixes.length > 0 && REVIEW_CTX.topicIndex > 0) ? 'inline-flex' : 'none';
+        fixBtn.textContent = allFixes.length ? `Fix & Regenerate (${allFixes.length})` : 'Fix & Regenerate';
+      }
       const vColor = data.verdict === 'Ready for Champion'
         ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857;'
         : (data.verdict === 'Needs Revision'
@@ -820,6 +832,52 @@
     function triggerDeepAiReview() {
       if (!REVIEW_CTX.fileName) return;
       runCourseReview(REVIEW_CTX.fileName, REVIEW_CTX.mode, REVIEW_CTX.topicIndex, true);
+    }
+
+    async function fixAndRegenerateFromReview() {
+      if (!COURSE || !COURSE.course_id || !REVIEW_CTX.topicIndex) {
+        toast('Cannot regenerate: missing topic index.');
+        return;
+      }
+      const fixBtn = document.getElementById('reviewFixRegenBtn');
+      const aiBtn = document.getElementById('reviewDeepAiBtn');
+      const body = document.getElementById('reviewModalBody');
+      const feedback = (REVIEW_CTX.fixes || []).map(f => `- ${f}`).join('\n');
+      if (fixBtn) { fixBtn.disabled = true; fixBtn.textContent = 'Regenerating…'; }
+      if (aiBtn) aiBtn.disabled = true;
+      body.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);">
+        <div style="font-weight:600;color:var(--text);margin-bottom:6px;">Regenerating Topic ${REVIEW_CTX.topicIndex} ${String(REVIEW_CTX.mode).toUpperCase()} with review fixes…</div>
+        <div style="font-size:12px;">Passing ${REVIEW_CTX.fixes.length} fix item(s) to the Course Factory Twin. This will auto re-review once complete.</div>
+      </div>`;
+      try {
+        const res = await fetch('/api/generate-factory-pack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_id: COURSE.course_id,
+            mode: REVIEW_CTX.mode,
+            topic_index: REVIEW_CTX.topicIndex,
+            review_feedback: feedback,
+            async: true
+          })
+        });
+        let data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        if (res.status === 202 && data.job_id) {
+          data = await pollFactoryJob(data.job_id, (sec) => {
+            if (fixBtn) fixBtn.textContent = `Regenerating… ${Math.round(sec)}s`;
+          });
+        }
+        toast(`Topic ${REVIEW_CTX.topicIndex} regenerated — re-running review…`);
+        await loadGeneratedDocs();
+        await runCourseReview(data.file_name || REVIEW_CTX.fileName, REVIEW_CTX.mode, REVIEW_CTX.topicIndex, false);
+      } catch (err) {
+        body.innerHTML = `<div style="padding:18px;color:#b91c1c;">Regeneration error: ${escapeHtml(err.message)}</div>`;
+        toast(`Regeneration failed: ${err.message}`);
+      } finally {
+        if (fixBtn) fixBtn.disabled = false;
+        if (aiBtn) aiBtn.disabled = false;
+      }
     }
 
     async function previewSavedDoc(fileName, downloadUrl, mode, topicIndex) {

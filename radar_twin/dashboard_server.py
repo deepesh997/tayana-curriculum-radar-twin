@@ -1120,6 +1120,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             cid = body.get("course_id")
             mode = (body.get("mode") or "both").strip().lower()
             topic_index = body.get("topic_index")
+            review_feedback = str(body.get("review_feedback") or "").strip()
             is_async = bool(body.get("async", False))
             if not cid:
                 self._send_json({"error": "course_id required"}, status=400)
@@ -1134,7 +1135,13 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             def _execute_factory_job() -> Dict[str, Any]:
                 t0 = time.monotonic()
                 if topic_index is not None:
-                    res = generate_single_topic_pack(course, FACTORY_DIR, int(topic_index), mode=mode)
+                    res = generate_single_topic_pack(
+                        course,
+                        FACTORY_DIR,
+                        int(topic_index),
+                        mode=mode,
+                        review_feedback=review_feedback,
+                    )
                     u = res.get("usage") or {}
                     cost_note = (
                         f" · {u.get('total_tokens', 0)} tok · ${u.get('cost_usd', 0):.4f}"

@@ -1083,6 +1083,7 @@ def generate_single_topic_pack(
     factory_root: str,
     topic_index: int,
     mode: str = "ku",
+    review_feedback: str = "",
 ) -> Dict[str, Any]:
     """Generate a KU module (.md) or HO 4-doc project pack (.zip) for a single blueprint topic (1-based index)."""
     blueprint = course.get("blueprint") or []
@@ -1176,6 +1177,13 @@ def generate_single_topic_pack(
             f"Pain Points:\n" + "\n".join(f"- {p}" for p in (course.get("buyer_pain_points") or [])) + "\n"
             f"Evidence Links:\n" + ("\n".join(ev_links) if ev_links else "None")
         )
+        if review_feedback.strip():
+            user_ctx += (
+                "\n\nMANDATORY COURSE REVIEW FIXES (apply every item below strictly; "
+                "do NOT include any deprecated `Lead Course Director` header line; "
+                "include at least one valid `flowchart LR` Mermaid diagram with quoted labels and no escaped quotes):\n"
+                + review_feedback.strip()
+            )
         ai_text, gen_by, usage = _call_llm(skill_sys, user_ctx)
         if ai_text:
             mod_md = _sanitize_mermaid_blocks(ai_text) + "\n"
@@ -1239,6 +1247,13 @@ def generate_single_topic_pack(
         f"Pain Points:\n" + "\n".join(f"- {p}" for p in (course.get("buyer_pain_points") or [])) + "\n"
         f"Evidence Links:\n" + ("\n".join(ev_links) if ev_links else "None")
     )
+    if review_feedback.strip():
+        user_ctx += (
+            "\n\nMANDATORY COURSE REVIEW FIXES (apply every item below strictly; "
+            "do NOT include any deprecated `Lead Course Director` header line; "
+            "include at least one valid `flowchart LR` Mermaid diagram with quoted labels and no escaped quotes):\n"
+            + review_feedback.strip()
+        )
     ai_raw, gen_by, usage = _call_llm(skill_sys, user_ctx)
     ai_docs = _extract_json_object(ai_raw or "")
     expected_keys = {"concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md"}
