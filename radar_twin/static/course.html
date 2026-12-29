@@ -659,6 +659,61 @@
       }
     }
 
+    let PENDING_EXPORT = null;
+
+    function closeAllDocDlMenus() {
+      document.querySelectorAll('.doc-dl-menu').forEach(m => { m.style.display = 'none'; });
+    }
+
+    function toggleDocDownloadMenu(ev, btn) {
+      ev.stopPropagation();
+      const menu = btn.parentElement.querySelector('.doc-dl-menu');
+      const isOpen = menu.style.display === 'flex';
+      closeAllDocDlMenus();
+      menu.style.display = isOpen ? 'none' : 'flex';
+    }
+
+    document.addEventListener('click', () => closeAllDocDlMenus());
+
+    async function quickDownloadDoc(fileName, downloadUrl, mode, topicIndex, format) {
+      if (format === 'md') {
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = fileName;
+        a.click();
+        return;
+      }
+      toast(`Preparing .${format} download…`);
+      try {
+        const res = await fetch(`/api/preview-topic-doc?id=${encodeURIComponent(COURSE.course_id)}&file=${encodeURIComponent(fileName)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load document');
+        const keys = Object.keys(data.files || {});
+        const baseName = fileName.replace(/\.(zip|md)$/i, '') + '.md';
+        const combinedMd = keys.length > 1
+          ? keys.map(k => data.files[k]).join('\n\n---\n\n')
+          : (data.files[keys[0]] || '');
+        if (!combinedMd.trim()) throw new Error('Document is empty');
+
+        PENDING_EXPORT = { fileName: baseName, content: combinedMd, format };
+        const fr = document.getElementById('modalConverterFrame');
+        if (fr && !fr.getAttribute('src')) {
+          fr.setAttribute('src', '/converter/?embed=1');
+        } else if (fr && fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: 'LOAD_MARKDOWN_DOC', fileName: baseName, content: combinedMd }, window.location.origin);
+          setTimeout(() => {
+            if (PENDING_EXPORT && PENDING_EXPORT.format === format) {
+              fr.contentWindow.postMessage({ type: 'DOWNLOAD_FORMAT', format }, window.location.origin);
+              PENDING_EXPORT = null;
+            }
+          }, 500);
+        }
+      } catch (err) {
+        PENDING_EXPORT = null;
+        toast(`Download error: ${err.message}`);
+      }
+    }
+
     function sendDocToConverterFrame() {
       const fr = document.getElementById('modalConverterFrame');
       if (!fr || !fr.contentWindow) return;
@@ -673,7 +728,19 @@
     window.addEventListener('message', (ev) => {
       if (ev.origin !== window.location.origin) return;
       if (ev.data && ev.data.type === 'CONVERTER_READY') {
-        sendDocToConverterFrame();
+        if (PENDING_EXPORT) {
+          const job = PENDING_EXPORT;
+          PENDING_EXPORT = null;
+          const fr = document.getElementById('modalConverterFrame');
+          if (fr && fr.contentWindow) {
+            fr.contentWindow.postMessage({ type: 'LOAD_MARKDOWN_DOC', fileName: job.fileName, content: job.content }, window.location.origin);
+            setTimeout(() => {
+              fr.contentWindow.postMessage({ type: 'DOWNLOAD_FORMAT', format: job.format }, window.location.origin);
+            }, 600);
+          }
+        } else {
+          sendDocToConverterFrame();
+        }
       } else if (ev.data && ev.data.type === 'EXPORT_STATUS') {
         const fmt = (ev.data.format || 'file').toUpperCase();
         if (ev.data.status === 'done') {
@@ -754,10 +821,17 @@
               ${badge}
               <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(d.updated_at)}</span>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
+            <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
               <button type="button" class="btn" style="${reviewBtnStyle}" onclick="runCourseReview('${escapeHtml(d.file_name)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0}, false)">${reviewBtnLabel}</button>
               <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="previewSavedDoc('${escapeHtml(d.file_name)}', '${escapeHtml(d.download_url)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0})">View / Edit</button>
-              <a class="btn" style="height:26px;padding:0 10px;font-size:11px;" href="${escapeHtml(d.download_url)}" download="${escapeHtml(d.file_name)}">Download</a>
+              <div style="position:relative;display:inline-flex;">
+                <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="toggleDocDownloadMenu(event, this)">Download ▾</button>
+                <div class="doc-dl-menu" style="display:none;position:absolute;right:0;top:30px;min-width:130px;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 24px rgba(15,23,42,0.14);padding:4px;z-index:40;flex-direction:column;gap:2px;">
+                  <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'pdf')">Download .pdf</button>
+                  <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'docx')">Download .docx</button>
+                  <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'md')">Download .md${d.file_name.endsWith('.zip') ? ' (.zip)' : ''}</button>
+                </div>
+              </div>
             </div>
           </div>
         `;
