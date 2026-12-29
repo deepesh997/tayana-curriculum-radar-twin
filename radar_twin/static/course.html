@@ -509,16 +509,29 @@
       if (!COURSE || !COURSE.course_id) return;
       const btn = document.getElementById('factoryBtn');
       const prev = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.textContent = `Building ${mode.toUpperCase()}…`; }
+      if (btn) { btn.disabled = true; btn.textContent = `AI ${mode.toUpperCase()}… starting`; }
+      toast(`Starting real-time AI generation for ${mode.toUpperCase()} pack…`);
       try {
         const res = await fetch('/api/generate-factory-pack', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ course_id: COURSE.course_id, mode })
+          body: JSON.stringify({ course_id: COURSE.course_id, mode, use_ai: true, async: true })
         });
-        const data = await res.json();
+        let data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Verification failed');
-        toast(`Pack ready (${mode.toUpperCase()}): ${data.ho_projects} HO + ${data.ku_modules} KU`);
+        if (res.status === 202 && data.job_id) {
+          data = await pollFactoryJob(data.job_id, (sec, prog) => {
+            if (!btn) return;
+            if (prog && prog.total > 0) {
+              btn.textContent = `AI ${mode.toUpperCase()} ${prog.done}/${prog.total} · ${Math.round(sec)}s`;
+            } else {
+              btn.textContent = `AI ${mode.toUpperCase()}… ${Math.round(sec)}s`;
+            }
+          });
+        }
+        const costTxt = data.total_tokens > 0 ? ` · ${Number(data.total_tokens).toLocaleString()} tok · $${Number(data.total_cost_usd || 0).toFixed(4)}` : '';
+        toast(`Pack ready (${mode.toUpperCase()}): ${data.ho_projects} HO + ${data.ku_modules} KU${costTxt}`);
+        loadGeneratedDocs();
         const a = document.createElement('a');
         a.href = data.download_url;
         a.download = data.file_name || `${COURSE.course_id}_${mode.toUpperCase()}_Pack.zip`;
@@ -897,16 +910,16 @@
     }
 
     async function pollFactoryJob(jobId, onTick) {
-      for (let i = 0; i < 180; i++) {
+      for (let i = 0; i < 360; i++) {
         await new Promise(r => setTimeout(r, 2500));
         const res = await fetch(`/api/factory/job?id=${encodeURIComponent(jobId)}`);
         const job = await res.json();
         if (!res.ok || !job.ok) throw new Error(job.error || 'Job lookup failed');
-        if (onTick) onTick(job.elapsed_sec || 0);
+        if (onTick) onTick(job.elapsed_sec || 0, job.progress || null);
         if (job.status === 'done') return job.result;
         if (job.status === 'error') throw new Error(job.error || 'Generation failed');
       }
-      throw new Error('Generation timed out after 7.5 minutes');
+      throw new Error('Generation timed out after 15 minutes');
     }
 
     async function generateTopicDoc(topicIndex, mode, btnEl) {

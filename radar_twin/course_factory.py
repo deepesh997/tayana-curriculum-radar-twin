@@ -1028,8 +1028,14 @@ def _run_verify_script(course_dir: str, mode: str) -> Dict[str, Any]:
     }
 
 
-def generate_factory_package(course: Dict[str, Any], factory_root: str, mode: str = "both") -> Dict[str, Any]:
-    """Generate HO, KU, or both course packs, verify with verify_course.py, and build a ZIP bundle."""
+def generate_factory_package(
+    course: Dict[str, Any],
+    factory_root: str,
+    mode: str = "both",
+    use_ai: bool = False,
+    progress_cb: Any = None,
+) -> Dict[str, Any]:
+    """Generate HO, KU, or both course packs (optionally using real-time AI per topic), verify, and ZIP."""
     mode = (mode or "both").lower()
     if mode not in ("both", "ho", "ku"):
         mode = "both"
@@ -1046,12 +1052,61 @@ def generate_factory_package(course: Dict[str, Any], factory_root: str, mode: st
 
     if mode in ("both", "ho"):
         ho = _write_ho_pack(course, out_root)
-        ho_verify = _run_verify_script(ho["dir"], "ho")
         bases.append(ho["dir"])
     if mode in ("both", "ku"):
         ku = _write_ku_pack(course, out_root)
-        ku_verify = _run_verify_script(ku["dir"], "ku")
         bases.append(ku["dir"])
+
+    total_tokens = 0
+    total_cost_usd = 0.0
+    ai_generated = 0
+    blueprint = course.get("blueprint") or []
+    tasks: List[tuple[str, int]] = []
+    if use_ai and blueprint:
+        if mode in ("both", "ho"):
+            for i in range(1, len(blueprint) + 1):
+                tasks.append(("ho", i))
+        if mode in ("both", "ku"):
+            for i in range(1, len(blueprint) + 1):
+                tasks.append(("ku", i))
+
+    for step_idx, (m, t_idx) in enumerate(tasks, 1):
+        if progress_cb:
+            progress_cb(step_idx - 1, len(tasks), f"Topic {t_idx} {m.upper()}")
+        single = generate_single_topic_pack(course, factory_root, t_idx, mode=m)
+        u = single.get("usage") or {}
+        total_tokens += int(u.get("total_tokens", 0))
+        total_cost_usd += float(u.get("cost_usd", 0.0))
+        if str(single.get("generated_by", "")).lower().startswith(("azure", "gemini", "openai", "anthropic")):
+            ai_generated += 1
+
+        # Copy real-time AI output into the bulk pack folder so the ZIP contains live AI docs
+        if m == "ku" and ku["dir"] and os.path.isfile(single.get("file_path", "")):
+            import shutil
+            target_matches = [
+                f for f in os.listdir(ku["dir"])
+                if f.startswith(f"Module_{t_idx}_") and f.endswith(".md")
+            ]
+            dst_name = target_matches[0] if target_matches else f"Module_{t_idx}.md"
+            shutil.copyfile(single["file_path"], os.path.join(ku["dir"], dst_name))
+        elif m == "ho" and ho["dir"]:
+            import shutil
+            src_dir = os.path.join(factory_root, course_id, "single_topics", f"Project_{t_idx}")
+            dst_dir = os.path.join(ho["dir"], f"Project_{t_idx}")
+            if os.path.isdir(src_dir):
+                os.makedirs(dst_dir, exist_ok=True)
+                for fn in ("concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md"):
+                    sf = os.path.join(src_dir, fn)
+                    if os.path.isfile(sf):
+                        shutil.copyfile(sf, os.path.join(dst_dir, fn))
+
+        if progress_cb:
+            progress_cb(step_idx, len(tasks), f"Topic {t_idx} {m.upper()} done")
+
+    if mode in ("both", "ho"):
+        ho_verify = _run_verify_script(ho["dir"], "ho")
+    if mode in ("both", "ku"):
+        ku_verify = _run_verify_script(ku["dir"], "ku")
 
     suffix = "KU_HO_Pack" if mode == "both" else ("HO_Pack" if mode == "ho" else "KU_Pack")
     zip_path = os.path.join(factory_root, f"{course_id}_{suffix}.zip")
@@ -1067,6 +1122,10 @@ def generate_factory_package(course: Dict[str, Any], factory_root: str, mode: st
         "ok": ho_verify["ok"] and ku_verify["ok"],
         "mode": mode,
         "course_id": course_id,
+        "use_ai": use_ai,
+        "ai_generated_count": ai_generated,
+        "total_tokens": total_tokens,
+        "total_cost_usd": round(total_cost_usd, 6),
         "ho_dir": ho["dir"],
         "ho_projects": ho["projects"],
         "ku_dir": ku["dir"],

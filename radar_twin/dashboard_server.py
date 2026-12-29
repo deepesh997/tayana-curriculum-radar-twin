@@ -1121,6 +1121,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             mode = (body.get("mode") or "both").strip().lower()
             topic_index = body.get("topic_index")
             review_feedback = str(body.get("review_feedback") or "").strip()
+            use_ai = bool(body.get("use_ai", False))
             is_async = bool(body.get("async", False))
             if not cid:
                 self._send_json({"error": "course_id required"}, status=400)
@@ -1132,7 +1133,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"error": f"Unknown course_id: {cid}"}, status=404)
                 return
 
-            def _execute_factory_job() -> Dict[str, Any]:
+            def _execute_factory_job(progress_cb: Any = None) -> Dict[str, Any]:
                 t0 = time.monotonic()
                 if topic_index is not None:
                     res = generate_single_topic_pack(
@@ -1165,21 +1166,35 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         "download_url": f"/api/download/factory-file?id={cid}&file={res['file_name']}",
                     }
 
-                res = generate_factory_package(course, FACTORY_DIR, mode=mode)
+                res = generate_factory_package(
+                    course,
+                    FACTORY_DIR,
+                    mode=mode,
+                    use_ai=use_ai,
+                    progress_cb=progress_cb,
+                )
+                cost_note = (
+                    f" · AI {res['ai_generated_count']} topics · {res['total_tokens']} tok · ${res['total_cost_usd']:.4f}"
+                    if res.get("use_ai") and res.get("total_tokens", 0) > 0 else ""
+                )
                 _record_activity(
-                    task_name=f"Curriculum Factory Pack ({mode.upper()})",
+                    task_name=f"Curriculum Factory Pack ({mode.upper()}{' · AI' if use_ai else ''})",
                     status="Completed" if res["ok"] else "Failed",
                     actor="Course Architect Factory",
                     duration_sec=time.monotonic() - t0,
                     details=(
                         f"{course['proposed_title']}: {res['ho_projects']} HO projects + "
-                        f"{res['ku_modules']} KU modules"
+                        f"{res['ku_modules']} KU modules{cost_note}"
                     ),
                 )
                 return {
                     "ok": res["ok"],
                     "mode": res["mode"],
                     "course_id": cid,
+                    "use_ai": res.get("use_ai", False),
+                    "ai_generated_count": res.get("ai_generated_count", 0),
+                    "total_tokens": res.get("total_tokens", 0),
+                    "total_cost_usd": res.get("total_cost_usd", 0.0),
                     "ho_projects": res["ho_projects"],
                     "ku_modules": res["ku_modules"],
                     "file_name": res["zip_name"],
@@ -1201,18 +1216,24 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                         "mode": mode,
                         "topic_index": int(topic_index) if topic_index is not None else None,
                         "status": "queued",
+                        "progress": {"done": 0, "total": 0, "label": "Starting…"},
                         "elapsed_sec": 0.0,
                         "result": None,
                         "error": None,
                         "_t0": t_start,
                     }
 
+                def _progress_cb(done: int, total: int, label: str) -> None:
+                    with _JOBS_LOCK:
+                        if job_id in _FACTORY_JOBS:
+                            _FACTORY_JOBS[job_id]["progress"] = {"done": done, "total": total, "label": label}
+
                 def _worker() -> None:
                     with _JOBS_LOCK:
                         if job_id in _FACTORY_JOBS:
                             _FACTORY_JOBS[job_id]["status"] = "running"
                     try:
-                        payload = _execute_factory_job()
+                        payload = _execute_factory_job(progress_cb=_progress_cb)
                         with _JOBS_LOCK:
                             if job_id in _FACTORY_JOBS:
                                 _FACTORY_JOBS[job_id]["status"] = "done"
