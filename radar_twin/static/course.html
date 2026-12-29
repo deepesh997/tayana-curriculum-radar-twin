@@ -206,6 +206,22 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div id="reviewModal" style="display:none;position:fixed;inset:0;z-index:90;background:rgba(15,23,42,0.5);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;width:min(820px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.22);overflow:hidden;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div id="reviewModalTitle" style="font-size:15px;font-weight:700;">Course Review Twin</div>
+          <div id="reviewModalSub" style="font-size:11.5px;color:var(--text-muted);">Automated rubric audit against Tayana Academy course-architect standards.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="reviewDeepAiBtn" class="btn btn-primary" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="triggerDeepAiReview()">Deep AI Review</button>
+          <button type="button" class="btn" style="height:28px;padding:0 12px;font-size:11.5px;" onclick="document.getElementById('reviewModal').style.display='none'">Close</button>
+        </div>
+      </div>
+      <div id="reviewModalBody" style="padding:16px 18px;overflow-y:auto;flex:1;font-size:13px;line-height:1.5;"></div>
+    </div>
+  </div>
+
   <div id="docPreviewModal" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.45);align-items:center;justify-content:center;padding:20px;">
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.2);overflow:hidden;">
       <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
@@ -690,6 +706,7 @@
               <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(d.updated_at)}</span>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;background:#eef2ff;border-color:#c7d2fe;color:#3730a3;" onclick="runCourseReview('${escapeHtml(d.file_name)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0}, false)">Review</button>
               <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="previewSavedDoc('${escapeHtml(d.file_name)}', '${escapeHtml(d.download_url)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0})">View / Edit</button>
               <a class="btn" style="height:26px;padding:0 10px;font-size:11px;" href="${escapeHtml(d.download_url)}" download="${escapeHtml(d.file_name)}">Download</a>
             </div>
@@ -698,6 +715,111 @@
       } catch (err) {
         box.innerHTML = `<div style="color:var(--text-muted);">Unable to load generated documents.</div>`;
       }
+    }
+
+    let REVIEW_CTX = { fileName: '', mode: 'ku', topicIndex: 0 };
+
+    function renderReviewResult(data) {
+      const body = document.getElementById('reviewModalBody');
+      const vColor = data.verdict === 'Ready for Champion'
+        ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857;'
+        : (data.verdict === 'Needs Revision'
+          ? 'background:#fffbeb;border-color:#fcd34d;color:#b45309;'
+          : 'background:#fef2f2;border-color:#fca5a5;color:#b91c1c;');
+      const rows = (data.checks || []).map(c => {
+        const badge = c.status === 'pass'
+          ? '<span style="color:#047857;font-weight:700;">PASS</span>'
+          : (c.status === 'warn'
+            ? '<span style="color:#b45309;font-weight:700;">WARN</span>'
+            : '<span style="color:#b91c1c;font-weight:700;">FAIL</span>');
+        return `<tr>
+          <td style="padding:7px 8px;border-bottom:1px solid var(--border);font-weight:600;">${escapeHtml(c.title)}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid var(--border);text-align:center;">${badge}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;">${c.points}/${c.max_points}</td>
+          <td style="padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text-secondary);">${escapeHtml(c.detail)}${c.fix ? `<div style="margin-top:3px;font-size:11.5px;color:#b45309;">Fix: ${escapeHtml(c.fix)}</div>` : ''}</td>
+        </tr>`;
+      }).join('');
+
+      let aiHtml = '';
+      if (data.ai_review) {
+        const ar = data.ai_review;
+        const u = data.ai_usage || {};
+        const costTxt = u.total_tokens ? ` · ${u.total_tokens.toLocaleString()} tok · $${Number(u.cost_usd || 0).toFixed(4)}` : '';
+        aiHtml = `<div style="margin-top:16px;padding:12px 14px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:10px;">
+          <div style="font-weight:700;color:#312e81;margin-bottom:4px;">Deep AI Review (${escapeHtml(ar.generated_by || 'ai')}${costTxt})${ar.ai_score != null ? ` · AI Score: ${escapeHtml(String(ar.ai_score))}/100` : ''}</div>
+          <div style="margin-bottom:8px;color:#1e293b;">${escapeHtml(ar.summary || '')}</div>
+          ${(ar.strengths && ar.strengths.length) ? `<div style="margin-top:6px;"><strong>Strengths:</strong><ul style="margin:4px 0 0 18px;">${ar.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+          ${(ar.issues && ar.issues.length) ? `<div style="margin-top:6px;"><strong>Issues Found:</strong><ul style="margin:4px 0 0 18px;">${ar.issues.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+          ${(ar.recommended_fixes && ar.recommended_fixes.length) ? `<div style="margin-top:6px;"><strong>Recommended Fixes:</strong><ul style="margin:4px 0 0 18px;">${ar.recommended_fixes.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+        </div>`;
+      }
+
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">${data.score}<span style="font-size:15px;font-weight:500;color:var(--text-muted);">/100</span></div>
+            <span style="padding:4px 10px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;${vColor}">${escapeHtml(data.verdict)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">
+            ${data.word_count.toLocaleString()} words · ${data.code_blocks} prompt/code blocks · ${data.url_count} URLs · Reviewed ${escapeHtml(data.reviewed_at)}
+          </div>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:#f8fafc;text-align:left;">
+                <th style="padding:7px 8px;border-bottom:1px solid var(--border);">Rubric Check</th>
+                <th style="padding:7px 8px;border-bottom:1px solid var(--border);text-align:center;">Status</th>
+                <th style="padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;">Score</th>
+                <th style="padding:7px 8px;border-bottom:1px solid var(--border);">Findings &amp; Fix</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        ${aiHtml}
+      `;
+    }
+
+    async function runCourseReview(fileName, mode, topicIndex, useAi) {
+      if (!COURSE || !COURSE.course_id) return;
+      REVIEW_CTX = { fileName, mode, topicIndex: topicIndex || 0 };
+      const modal = document.getElementById('reviewModal');
+      const titleEl = document.getElementById('reviewModalTitle');
+      const subEl = document.getElementById('reviewModalSub');
+      const body = document.getElementById('reviewModalBody');
+      const aiBtn = document.getElementById('reviewDeepAiBtn');
+      titleEl.textContent = `Course Review Twin — ${topicIndex ? `Topic ${topicIndex} ` : ''}${String(mode || '').toUpperCase()}`;
+      subEl.textContent = fileName;
+      modal.style.display = 'flex';
+      if (aiBtn) { aiBtn.disabled = true; aiBtn.textContent = useAi ? 'Running AI Review…' : 'Deep AI Review'; }
+      body.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);">${useAi ? 'Running rubric checks + deep AI review (may take 15–45s)…' : 'Running instant rubric audit…'}</div>`;
+      try {
+        const res = await fetch('/api/review-topic-doc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_id: COURSE.course_id,
+            file_name: fileName,
+            mode,
+            topic_index: topicIndex || 0,
+            use_ai: Boolean(useAi)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `Review failed (HTTP ${res.status})`);
+        renderReviewResult(data);
+        toast(`Review complete: ${data.score}/100 (${data.verdict})`);
+      } catch (err) {
+        body.innerHTML = `<div style="padding:18px;color:#b91c1c;">Review error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        if (aiBtn) { aiBtn.disabled = false; aiBtn.textContent = 'Deep AI Review'; }
+      }
+    }
+
+    function triggerDeepAiReview() {
+      if (!REVIEW_CTX.fileName) return;
+      runCourseReview(REVIEW_CTX.fileName, REVIEW_CTX.mode, REVIEW_CTX.topicIndex, true);
     }
 
     async function previewSavedDoc(fileName, downloadUrl, mode, topicIndex) {

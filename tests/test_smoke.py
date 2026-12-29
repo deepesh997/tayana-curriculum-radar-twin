@@ -243,6 +243,28 @@ class RadarTwinSmokeTests(unittest.TestCase):
         # Already ran today -> skip
         self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 8, "2026-12-29"), (False, False))
 
+    def test_course_review_twin_rubric_and_security_gates(self) -> None:
+        from radar_twin.course_reviewer import review_topic_doc
+
+        good_ho = {
+            "concept_guide.md": "# Project 1\n## Core Concepts\nOverview.\n```mermaid\nflowchart LR\n  A[\"User\"] --> B[\"Agent\"]\n```\n" + ("word " * 250),
+            "requirement_document.md": "### Security & Error-Handling Gates\nNever hardcode API keys.\n" + ("req " * 200),
+            "implementation_plan.md": "### Step 0: Prerequisites\n### Phase 1: Build\n```text\nprompt\n```\n" + ("step " * 250),
+            "test_plan.md": "### QA Test Matrix\n### Marking Criteria (100 Marks)\nPassing: >= 75\n" + ("test " * 200),
+        }
+        res_good = review_topic_doc("c1", "Test Course", "p1.zip", "ho", good_ho, topic_index=2, use_ai=False)
+        self.assertGreaterEqual(res_good["score"], 85)
+        self.assertEqual(res_good["verdict"], "Ready for Champion")
+
+        bad_ku = {
+            "mod.md": "TODO finish this\nLead Course Director: X\n```mermaid\nflowchart LR\n  A[\"\"Bad\"\"] --> B[X]\n```\nKey: sk-1234567890abcdefghijklmnop"
+        }
+        res_bad = review_topic_doc("c1", "Test Course", "m2.md", "ku", bad_ku, topic_index=2, use_ai=False)
+        self.assertEqual(res_bad["verdict"], "Reject")
+        failed_ids = {c["id"] for c in res_bad["checks"] if c["status"] == "fail"}
+        self.assertIn("secrets", failed_ids)
+        self.assertIn("mermaid", failed_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

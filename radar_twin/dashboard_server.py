@@ -31,6 +31,7 @@ from .course_factory import (
     read_single_topic_docs,
     save_single_topic_doc,
 )
+from .course_reviewer import review_topic_doc
 from .fetcher import load_rss_config, save_rss_config
 from .market_intel import build_competitor_intel, build_costing_stack, build_course_blueprint
 from .run_radar import main as run_radar_main
@@ -1247,6 +1248,42 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 self._send_json(res)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
+        elif parsed.path == "/api/review-topic-doc":
+            body = self._read_json_body()
+            cid = os.path.basename(str(body.get("course_id", "")).strip())
+            fname = os.path.basename(str(body.get("file_name", "")).strip())
+            mode = str(body.get("mode", "")).strip().lower()
+            topic_index = int(body.get("topic_index") or 0)
+            use_ai = bool(body.get("use_ai", False))
+            if not (cid and fname):
+                self._send_json({"ok": False, "error": "course_id and file_name required"}, status=400)
+                return
+            try:
+                t0 = time.monotonic()
+                doc_data = read_single_topic_docs(FACTORY_DIR, cid, fname)
+                state = _build_dashboard_state()
+                course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
+                course_title = course["proposed_title"] if course else cid
+                review = review_topic_doc(
+                    course_id=cid,
+                    course_title=course_title,
+                    file_name=fname,
+                    mode=mode or doc_data.get("mode", "ku"),
+                    files=doc_data.get("files") or {},
+                    topic_index=topic_index,
+                    use_ai=use_ai,
+                )
+                _record_activity(
+                    task_name=f"Course Review Twin ({'AI Deep' if use_ai else 'Rubric'} · {review['mode'].upper()})",
+                    status="Completed",
+                    actor="Course Review Twin",
+                    duration_sec=time.monotonic() - t0,
+                    details=f"{fname} -> Score {review['score']}/100 ({review['verdict']})",
+                )
+                self._send_json(review)
+            except Exception as exc:
+                logger.error("Course Review Twin failed: %s", exc)
+                self._send_json({"ok": False, "error": str(exc)}, status=500)
         elif parsed.path == "/api/generate-course-draft":
             body = self._read_json_body()
             cid = body.get("course_id")
