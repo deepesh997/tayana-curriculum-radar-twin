@@ -230,6 +230,19 @@ class RadarTwinSmokeTests(unittest.TestCase):
         self.assertFalse(gz_small)
         self.assertEqual(same, small)
 
+    def test_scheduler_does_not_fire_before_8am_ist(self) -> None:
+        from radar_twin.dashboard_server import _should_run_daily_scan
+
+        # Midnight (00:01 IST) must NOT trigger stale catch-up scan
+        self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 0, ""), (False, False))
+        self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 7, ""), (False, False))
+        # At 08:00 IST -> scheduled run
+        self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 8, ""), (True, False))
+        # After 08:00 IST with stale digest -> catch-up run
+        self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 11, ""), (True, True))
+        # Already ran today -> skip
+        self.assertEqual(_should_run_daily_scan("2026-12-28", "2026-12-29", 8, "2026-12-29"), (False, False))
+
 
 if __name__ == "__main__":
     unittest.main()

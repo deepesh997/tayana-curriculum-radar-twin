@@ -1535,8 +1535,25 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Not found"}, status=404)
 
 
+def _should_run_daily_scan(
+    digest_date: str,
+    ist_date: str,
+    ist_hour: int,
+    last_run_date: str,
+) -> tuple[bool, bool]:
+    """Return (should_run, is_catchup). Only triggers at or after 08:00 IST."""
+    if last_run_date == ist_date:
+        return False, False
+    is_stale = bool(digest_date and digest_date < ist_date and ist_hour >= 8)
+    if ist_hour == 8:
+        return True, False
+    if is_stale:
+        return True, True
+    return False, False
+
+
 def _scheduler_loop() -> None:
-    """Background loop that triggers daily 08:00 IST scan (and auto-catches up if digest is stale)."""
+    """Runs daily scan at/after 08:00 IST (never at midnight) and logs any errors."""
     last_run_date = ""
     while True:
         try:
@@ -1544,8 +1561,8 @@ def _scheduler_loop() -> None:
             ist_hour = now_ist.hour
             ist_date = now_ist.strftime("%Y-%m-%d")
             digest_date = (_load_latest_digest().get("run_date") or "")
-            is_stale = bool(digest_date and digest_date < ist_date)
-            if (is_stale or ist_hour == 8) and last_run_date != ist_date:
+            should_run, is_stale = _should_run_daily_scan(digest_date, ist_date, ist_hour, last_run_date)
+            if should_run:
                 tasks = _load_scheduled_tasks()
                 scan_task = next((t for t in tasks if t["task_id"] == "sched-daily-scan"), None)
                 if scan_task and scan_task.get("status") == "Scheduled":
@@ -1572,11 +1589,32 @@ def _scheduler_loop() -> None:
                                 details=f"Completed {trigger_note} and lifecycle audit.",
                                 log_id=lid,
                             )
+                            if is_supabase_configured():
+                                approvals = _load_approvals()
+                                if approvals:
+                                    sb_ok = upsert_approvals_db(approvals)
+                                    _record_activity(
+                                        task_name="Supabase Cloud State Sync",
+                                        status="Completed" if sb_ok else "Failed",
+                                        actor="Automated Scheduler",
+                                        duration_sec=0.1,
+                                        details=f"Synced {len(approvals)} approval record(s) to Supabase." if sb_ok else "Supabase sync returned error — see server logs.",
+                                    )
+                        except Exception as scan_exc:
+                            logger.error("Scheduled daily scan failed: %s", scan_exc)
+                            _record_activity(
+                                task_name="Scheduled Daily 10-Ecosystem Market Scan",
+                                status="Failed",
+                                actor="Automated Scheduler",
+                                duration_sec=time.monotonic() - t0,
+                                details=str(scan_exc)[:240],
+                                log_id=lid,
+                            )
                         finally:
                             _RADAR_LOCK.release()
                     last_run_date = ist_date
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.error("Scheduler loop error: %s", exc)
         time.sleep(60)
 
 
