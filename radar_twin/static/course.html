@@ -450,26 +450,46 @@
 
             <section class="card">
               <h2>First Champion Execution Checklist (Topic 4 Standard)</h2>
-              <ul class="checklist">
+              <ul class="checklist" id="t4Checklist">
                 ${[
-                  'Validate vendor API / studio workflow in sandbox',
-                  'Record end-to-end walkthrough & architecture diagram',
-                  'Package prompt templates, n8n/Python starter repo, and assessment rubric'
-                ].map((label, i) => {
-                  const key = `l4chk:${c.course_id}:${i}`;
-                  const checked = localStorage.getItem(key) === '1' ? 'checked' : '';
-                  return `<li><label><input type="checkbox" ${checked} onchange="localStorage.setItem('${key}', this.checked ? '1' : '0')" /> ${escapeHtml(label)}</label></li>`;
+                  { label: 'Validate vendor API / studio workflow in sandbox', stage: 'Sandbox Tested', rank: 1 },
+                  { label: 'Record end-to-end walkthrough & architecture diagram', stage: 'Walkthrough Recorded', rank: 2 },
+                  { label: 'Package prompt templates, n8n/Python starter repo, and assessment rubric', stage: 'Published', rank: 3 }
+                ].map((item) => {
+                  const stageRank = { 'Not Started': 0, 'Sandbox Tested': 1, 'Walkthrough Recorded': 2, 'Published': 3 }[c.lesson4_stage || 'Not Started'] || 0;
+                  const checked = stageRank >= item.rank ? 'checked' : '';
+                  return `<li><label><input type="checkbox" data-t4-rank="${item.rank}" ${checked} onchange="onT4ChecklistChange(${item.rank}, this.checked)" /> ${escapeHtml(item.label)}</label></li>`;
                 }).join('')}
               </ul>
+              <div id="t4ChecklistStatus" style="font-size:11px;color:var(--text-muted);margin-top:8px;">Synced with Supabase · Current stage: <strong>${escapeHtml(c.lesson4_stage || 'Not Started')}</strong></div>
             </section>
           </div>
         </div>
       `;
     }
 
+    const T4_RANK_TO_STAGE = ['Not Started', 'Sandbox Tested', 'Walkthrough Recorded', 'Published'];
+    const T4_STAGE_TO_RANK = { 'Not Started': 0, 'Sandbox Tested': 1, 'Walkthrough Recorded': 2, 'Published': 3 };
+
+    function syncT4ChecklistUI(stage) {
+      const rank = T4_STAGE_TO_RANK[stage] || 0;
+      document.querySelectorAll('#t4Checklist input[data-t4-rank]').forEach(cb => {
+        cb.checked = Number(cb.getAttribute('data-t4-rank')) <= rank;
+      });
+      const stEl = document.getElementById('t4ChecklistStatus');
+      if (stEl) stEl.innerHTML = `Synced with Supabase · Current stage: <strong>${escapeHtml(stage)}</strong>`;
+    }
+
+    async function onT4ChecklistChange(rank, isChecked) {
+      const nextRank = isChecked ? rank : Math.max(0, rank - 1);
+      const nextStage = T4_RANK_TO_STAGE[nextRank] || 'Not Started';
+      syncT4ChecklistUI(nextStage);
+      await updateL4(nextStage);
+    }
+
     async function updateL4(stage) {
       const sel = document.getElementById('l4Select');
-      sel.disabled = true;
+      if (sel) sel.disabled = true;
       try {
         const res = await fetch('/api/approve', {
           method: 'POST',
@@ -478,12 +498,16 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         COURSE.lesson4_stage = stage;
-        toast(`Lesson 4 updated: ${stage}`);
+        if (sel) sel.value = stage;
+        syncT4ChecklistUI(stage);
+        toast(`Topic 4 lifecycle saved: ${stage}`);
       } catch (err) {
-        sel.value = COURSE.lesson4_stage || 'Not Started';
-        toast('Failed to update Lesson 4 status — please retry');
+        const prev = (COURSE && COURSE.lesson4_stage) || 'Not Started';
+        if (sel) sel.value = prev;
+        syncT4ChecklistUI(prev);
+        toast('Failed to update Topic 4 status — please retry');
       } finally {
-        sel.disabled = false;
+        if (sel) sel.disabled = false;
       }
     }
 
