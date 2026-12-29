@@ -32,6 +32,7 @@ from .course_factory import (
     save_single_topic_doc,
 )
 from .course_reviewer import review_topic_doc
+from .html_renderer import render_master_course_html
 from .fetcher import load_rss_config, save_rss_config
 from .market_intel import build_competitor_intel, build_costing_stack, build_course_blueprint
 from .run_radar import main as run_radar_main
@@ -937,6 +938,55 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 d["reviewed_at"] = app.get("updated_at", "")
                 d["reviewed_notes"] = app.get("notes", "")
             self._send_json({"ok": True, "docs": docs})
+        elif parsed.path == "/view-doc" or parsed.path == "/api/download/html":
+            qs = parse_qs(parsed.query)
+            cid = os.path.basename((qs.get("id") or [""])[0].strip())
+            fname = os.path.basename((qs.get("file") or [""])[0].strip())
+            try:
+                doc_data = read_single_topic_docs(FACTORY_DIR, cid, fname)
+                state = _build_dashboard_state()
+                course = next((c for c in state["trending_courses"] if c["course_id"] == cid), None)
+                approvals = _load_approvals()
+                rev = approvals.get(f"docreview::{cid}::{fname}") or {}
+                docs_meta = list_single_topic_docs(FACTORY_DIR, cid)
+                meta = next((d for d in docs_meta if d.get("file_name") == fname), {})
+                html_out = render_master_course_html(
+                    course_id=cid,
+                    title=(course["proposed_title"] if course else fname),
+                    ecosystem=(course["ecosystem"] if course else ""),
+                    mode=doc_data.get("mode", meta.get("mode", "ku")),
+                    file_name=fname,
+                    files=doc_data.get("files") or {},
+                    topic_index=int(meta.get("topic_index") or 0),
+                    champion=(course.get("assigned_champion", "") if course else ""),
+                    updated_at=meta.get("updated_at", ""),
+                    review_status=rev.get("status", ""),
+                    review_notes=rev.get("notes", ""),
+                )
+                raw = html_out.encode("utf-8")
+                is_gz = False
+                is_dl = parsed.path == "/api/download/html"
+                if not is_dl:
+                    raw, is_gz = _gzip_if_accepted(
+                        raw,
+                        "text/html; charset=utf-8",
+                        self.headers.get("Accept-Encoding", ""),
+                    )
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                if is_dl:
+                    dl_name = os.path.splitext(fname)[0] + ".html"
+                    self.send_header("Content-Disposition", f'attachment; filename="{dl_name}"')
+                else:
+                    self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+                    self.send_header("Vary", "Accept-Encoding")
+                if is_gz:
+                    self.send_header("Content-Encoding", "gzip")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=404)
         elif parsed.path == "/api/preview-topic-doc":
             qs = parse_qs(parsed.query)
             cid = os.path.basename((qs.get("id") or [""])[0].strip())

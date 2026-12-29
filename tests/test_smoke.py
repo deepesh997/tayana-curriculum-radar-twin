@@ -265,6 +265,29 @@ class RadarTwinSmokeTests(unittest.TestCase):
         self.assertIn("secrets", failed_ids)
         self.assertIn("mermaid", failed_ids)
 
+    def test_master_html_template_renders_safely(self) -> None:
+        from radar_twin.html_renderer import render_master_course_html
+
+        out = render_master_course_html(
+            course_id="course-sn-1",
+            title="ServiceNow: Agentic AI",
+            ecosystem="ServiceNow",
+            mode="ho",
+            file_name="topic1_ho.zip",
+            files={
+                "concept_guide.md": "# Concept\n</script> safe test",
+                "implementation_plan.md": "## Step 0\n```mermaid\nflowchart LR\n  A[\"Start\"] --> B[\"End\"]\n```",
+            },
+            topic_index=1,
+            champion="Durgesh",
+            review_status="Approved",
+        )
+        self.assertIn("Tayana Academy", out)
+        self.assertIn("ServiceNow: Agentic AI", out)
+        self.assertIn("doc-payload", out)
+        self.assertNotIn("</script> safe test", out)
+        self.assertIn("<\\/script> safe test", out)
+
 
 if __name__ == "__main__":
     unittest.main()

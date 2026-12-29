@@ -821,14 +821,16 @@
               ${badge}
               <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(d.updated_at)}</span>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+            <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap;">
               <button type="button" class="btn" style="${reviewBtnStyle}" onclick="runCourseReview('${escapeHtml(d.file_name)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0}, false)">${reviewBtnLabel}</button>
+              <a class="btn" style="height:26px;padding:0 10px;font-size:11px;background:#f0f9ff;border-color:#bae6fd;color:#0369a1;" href="/view-doc?id=${encodeURIComponent(COURSE.course_id)}&file=${encodeURIComponent(d.file_name)}" target="_blank" rel="noopener noreferrer">View HTML</a>
               <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="previewSavedDoc('${escapeHtml(d.file_name)}', '${escapeHtml(d.download_url)}', '${escapeHtml(d.mode)}', ${d.topic_index || 0})">View / Edit</button>
               <div style="position:relative;display:inline-flex;">
                 <button type="button" class="btn" style="height:26px;padding:0 10px;font-size:11px;" onclick="toggleDocDownloadMenu(event, this)">Download ▾</button>
-                <div class="doc-dl-menu" style="display:none;position:absolute;right:0;top:30px;min-width:130px;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 24px rgba(15,23,42,0.14);padding:4px;z-index:40;flex-direction:column;gap:2px;">
+                <div class="doc-dl-menu" style="display:none;position:absolute;right:0;top:30px;min-width:140px;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 24px rgba(15,23,42,0.14);padding:4px;z-index:40;flex-direction:column;gap:2px;">
                   <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'pdf')">Download .pdf</button>
                   <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'docx')">Download .docx</button>
+                  <a class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;text-decoration:none;color:var(--text);" href="/api/download/html?id=${encodeURIComponent(COURSE.course_id)}&file=${encodeURIComponent(d.file_name)}" onclick="closeAllDocDlMenus()">Download .html</a>
                   <button type="button" class="btn" style="border:none;justify-content:flex-start;height:28px;font-size:11.5px;background:transparent;" onclick="closeAllDocDlMenus();quickDownloadDoc('${escapeHtml(d.file_name)}','${escapeHtml(d.download_url)}','${escapeHtml(d.mode)}',${d.topic_index || 0},'md')">Download .md${d.file_name.endsWith('.zip') ? ' (.zip)' : ''}</button>
                 </div>
               </div>
