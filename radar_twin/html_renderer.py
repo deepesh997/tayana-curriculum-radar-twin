@@ -30,6 +30,7 @@ def render_master_course_html(
     updated_at: str = "",
     review_status: str = "",
     review_notes: str = "",
+    all_docs: list[Dict[str, Any]] | None = None,
 ) -> str:
     """Return a self-contained branded HTML page built from the single Master HTML Template."""
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
@@ -47,6 +48,7 @@ def render_master_course_html(
         "review_status": review_status,
         "review_notes": review_notes,
         "files": files or {},
+        "all_docs": all_docs or [],
     }
 
     dl_url = f"/api/download/html?id={quote(course_id)}&file={quote(file_name)}"

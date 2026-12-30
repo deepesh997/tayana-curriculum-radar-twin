@@ -950,6 +950,15 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                 rev = approvals.get(f"docreview::{cid}::{fname}") or {}
                 docs_meta = list_single_topic_docs(FACTORY_DIR, cid)
                 meta = next((d for d in docs_meta if d.get("file_name") == fname), {})
+                sidebar_docs = [
+                    {
+                        "file_name": d.get("file_name", ""),
+                        "mode": d.get("mode", "ku"),
+                        "topic_index": int(d.get("topic_index") or 0),
+                        "reviewed": (approvals.get(f"docreview::{cid}::{d.get('file_name', '')}") or {}).get("status", "") == "Approved",
+                    }
+                    for d in sorted(docs_meta, key=lambda x: (int(x.get("topic_index") or 0), x.get("mode", "")))
+                ]
                 html_out = render_master_course_html(
                     course_id=cid,
                     title=(course["proposed_title"] if course else fname),
@@ -962,6 +971,7 @@ class RadarDashboardHandler(BaseHTTPRequestHandler):
                     updated_at=meta.get("updated_at", ""),
                     review_status=rev.get("status", ""),
                     review_notes=rev.get("notes", ""),
+                    all_docs=sidebar_docs,
                 )
                 raw = html_out.encode("utf-8")
                 is_gz = False

@@ -6,15 +6,16 @@
   <title>{{TITLE}} — Tayana Academy</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
       --text-secondary: #334155;
       --text-muted: #64748b;
       --brand: #1e3a8a;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --accent: #0ea5e9;
+      --accent-dark: #0284c7;
+      --accent-soft: #f0f9ff;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
       --inline-code-bg: #f1f5f9;
@@ -22,7 +23,9 @@
       --ok-bg: #ecfdf5;
       --ok-border: #6ee7b7;
       --ok-text: #047857;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --rail-w: 58px;
+      --side-w: 292px;
+      --top-h: 56px;
     }
     html[data-theme="dark"] {
       --bg: #0b1120;
@@ -32,8 +35,9 @@
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --brand: #93c5fd;
-      --accent: #60a5fa;
-      --accent-soft: #172554;
+      --accent: #38bdf8;
+      --accent-dark: #0ea5e9;
+      --accent-soft: #0c4a6e;
       --code-bg: #020617;
       --code-text: #e2e8f0;
       --inline-code-bg: #1e293b;
@@ -41,7 +45,6 @@
       --ok-bg: #064e3b;
       --ok-border: #10b981;
       --ok-text: #a7f3d0;
-      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
@@ -49,46 +52,102 @@
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.6;
     }
+
+    /* ── Left Icon Rail (Orion LMS style) ── */
+    .rail {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--rail-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 6px;
+      z-index: 50;
+    }
+    .rail-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      text-decoration: none;
+    }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .rail-btn:hover { background: var(--bg); color: var(--text); }
+    .rail-btn.active {
+      background: var(--accent-soft);
+      border-color: #bae6fd;
+      color: var(--accent-dark);
+    }
+    .rail-spacer { flex: 1; }
+    .rail-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #1e3a8a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Top Header Bar (Orion LMS style) ── */
     .topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 40;
+      left: var(--rail-w);
+      right: 0;
+      height: var(--top-h);
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow);
+      z-index: 40;
     }
-    .brand {
+    .topbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--brand);
-      letter-spacing: -0.01em;
-    }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       font-size: 13px;
+      font-weight: 700;
+      color: var(--brand);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .btn {
       height: 32px;
-      padding: 0 12px;
+      padding: 0 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -98,65 +157,80 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { border-color: var(--accent-dark); color: var(--accent-dark); }
+    .btn-primary { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
     .btn-primary:hover { color: #fff; opacity: 0.92; }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 10px;
+      margin-left: 4px;
+      border-left: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .user-chip small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 400; line-height: 1.1; }
 
-    .layout {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 24px;
+    /* ── Main App Shell ── */
+    .shell {
+      margin-left: var(--rail-w);
+      margin-top: var(--top-h);
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) var(--side-w);
+      min-height: calc(100vh - var(--top-h));
     }
-    .toc {
-      position: sticky;
-      top: 76px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      max-height: calc(100vh - 100px);
-      overflow-y: auto;
-      box-shadow: var(--shadow);
+
+    /* ── Center Reading Area ── */
+    .center-col {
+      padding: 16px 22px 32px;
+      min-width: 0;
     }
-    .toc-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
+    .crumb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .toc a {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      padding: 4px 6px;
-      border-radius: 6px;
-      line-height: 1.35;
+    .crumb-btns { display: flex; align-items: center; gap: 6px; }
+    .crumb-path {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
-    .toc a.h3 { padding-left: 16px; font-size: 11.5px; color: var(--text-muted); }
-    .toc a:hover { background: var(--accent-soft); color: var(--accent); }
+    .crumb-path strong { color: var(--text); }
+    .pill-done {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
 
-    .doc-shell {
+    .doc-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 28px 34px;
-      box-shadow: var(--shadow);
+      padding: 26px 32px;
       min-width: 0;
-    }
-    .meta-banner {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
-      margin-bottom: 20px;
     }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .pill {
@@ -165,14 +239,10 @@
       padding: 2px 9px;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-dark);
       border: 1px solid var(--border);
     }
-    .pill-ok {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
+    .pill-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
     .doc-title {
       margin: 0 0 6px;
       font-size: 24px;
@@ -183,48 +253,26 @@
     .meta-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
       font-size: 12px;
       color: var(--text-muted);
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
-    .tab-btn {
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
 
-    .prose { font-size: 14.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
-    .prose h1 { font-size: 22px; color: var(--brand); margin: 22px 0 10px; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
-    .prose h2 { font-size: 18px; color: var(--brand); margin: 24px 0 8px; }
-    .prose h3 { font-size: 15px; color: var(--text); margin: 18px 0 6px; }
+    .prose { font-size: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .prose h1 { font-size: 21px; color: var(--brand); margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1.5px solid var(--border); }
+    .prose h2 { font-size: 17px; color: var(--brand); margin: 22px 0 8px; }
+    .prose h3 { font-size: 14.5px; color: var(--text); margin: 16px 0 6px; }
     .prose p, .prose li { margin: 6px 0; }
-    .prose a { color: var(--accent); }
+    .prose a { color: var(--accent-dark); }
     .prose blockquote {
-      margin: 14px 0;
+      margin: 12px 0;
       padding: 10px 14px;
       border-left: 3.5px solid var(--accent);
       background: var(--accent-soft);
       border-radius: 6px;
-      color: var(--text-secondary);
     }
     .prose code:not(pre code) {
       background: var(--inline-code-bg);
@@ -258,23 +306,11 @@
       line-height: 1.5;
       margin: 0;
     }
-    .prose table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0;
-      display: block;
-      overflow-x: auto;
-      font-size: 13px;
-    }
-    .prose th, .prose td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
+    .prose table { width: 100%; border-collapse: collapse; margin: 14px 0; display: block; overflow-x: auto; font-size: 13px; }
+    .prose th, .prose td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
     .prose th { background: var(--accent-soft); color: var(--brand); font-weight: 700; }
     .mermaid-box {
-      background: #ffffff;
+      background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
@@ -282,140 +318,380 @@
       overflow-x: auto;
       text-align: center;
     }
-    .footer {
-      max-width: 1280px;
-      margin: 8px auto 28px;
-      padding: 0 24px;
-      font-size: 12px;
-      color: var(--text-muted);
+
+    .bottom-bar {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 8px;
     }
 
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; padding: 14px; }
-      .toc { position: static; max-height: 220px; }
-      .doc-shell { padding: 18px; }
+    /* ── Right Course Content Sidebar (Orion LMS style) ── */
+    .course-sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      position: sticky;
+      top: var(--top-h);
+      height: calc(100vh - var(--top-h));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
     }
-    body.embed .topbar, body.embed .footer { display: none !important; }
-    body.embed .layout { max-width: 100%; padding: 12px; }
+    .cs-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cs-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+    .cs-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .cs-progress {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .cs-progress > div {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .cs-group-title {
+      padding: 12px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cs-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border-left: 3px solid transparent;
+    }
+    .cs-item:hover { background: var(--bg); }
+    .cs-item.active {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      border-radius: 0;
+    }
+    .cs-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: transparent;
+    }
+    .cs-check.done {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .cs-item-title { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+    .cs-item-type { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Embed mode (if embedded inside Orion LMS iframe directly) */
+    body.embed .rail, body.embed .topbar, body.embed .course-sidebar, body.embed .crumb-row, body.embed .crumb-path, body.embed .bottom-bar { display: none !important; }
+    body.embed .shell { margin: 0; grid-template-columns: 1fr; }
+    body.embed .center-col { padding: 8px; }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .course-sidebar { position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 640px) {
+      .rail { display: none; }
+      .topbar { left: 0; }
+      .shell { margin-left: 0; }
+      .doc-card { padding: 18px; }
+      .user-chip { display: none; }
+    }
     @media print {
-      .topbar, .toc, .tabs, .copy-btn { display: none !important; }
-      body { background: #fff; color: #000; }
-      .layout { display: block; padding: 0; }
-      .doc-shell { border: none; box-shadow: none; padding: 0; }
+      .rail, .topbar, .course-sidebar, .crumb-row, .bottom-bar, .copy-btn { display: none !important; }
+      .shell { margin: 0; display: block; }
+      .center-col { padding: 0; }
+      .doc-card { border: none; padding: 0; }
     }
   </style>
 </head>
 <body>
+  <!-- Left Icon Rail -->
+  <aside class="rail" aria-label="Primary navigation">
+    <a class="rail-logo" href="/" title="Tayana Academy Dashboard">TA</a>
+    <a class="rail-btn" href="/" title="Home / Dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+    </a>
+    <a class="rail-btn active" href="/?tab=courses" title="Courses">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </a>
+    <a class="rail-btn" href="/?tab=lifecycle" title="Daily Lifecycle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </a>
+    <a class="rail-btn" href="/?tab=intel" title="Competitor Intel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+    </a>
+    <a class="rail-btn" href="/?tab=ops" title="Ops & Logs">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+    </a>
+    <div class="rail-spacer"></div>
+    <div class="rail-avatar" id="railAvatar" title="Champion">TA</div>
+  </aside>
+
+  <!-- Top Header Bar -->
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">TA</span>
-      <span>Tayana Academy · Master Course Document</span>
+    <div class="topbar-left">
+      <span>Tayana Academy</span>
+      <span style="color:var(--border);">·</span>
+      <span style="font-weight:500;color:var(--text-muted);" id="topCourseName">{{TITLE}}</span>
     </div>
-    <div class="actions">
-      <button type="button" class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="themeBtn" onclick="toggleTheme()" title="Toggle Light/Dark mode">☀ Theme</button>
       <a class="btn" href="{{DOWNLOAD_HTML_URL}}">Download .html</a>
-      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / PDF</button>
+      <div class="user-chip">
+        <div class="rail-avatar" id="topAvatar" style="width:28px;height:28px;font-size:10px;">TA</div>
+        <div>
+          <span id="topChampName">Champion</span>
+          <small>Course Viewer</small>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="layout">
-    <aside class="toc" aria-label="Table of contents">
-      <div class="toc-title">On This Page</div>
-      <div id="tocList"><span style="font-size:12px;color:var(--text-muted);">Loading sections…</span></div>
-    </aside>
-
-    <article class="doc-shell">
-      <div class="meta-banner">
-        <div class="pills" id="metaPills"></div>
-        <h1 class="doc-title">{{TITLE}}</h1>
-        <div class="meta-grid" id="metaGrid"></div>
+  <!-- Shell: Center Doc + Right Course Content Sidebar -->
+  <div class="shell">
+    <main class="center-col">
+      <div class="crumb-row">
+        <div class="crumb-btns">
+          <a class="btn" id="backCourseBtn" href="/?tab=courses">← Back</a>
+          <a class="btn" href="/">Home</a>
+        </div>
+        <button type="button" class="pill-done" id="completeTopBtn" onclick="toggleCompleted()">✓ Mark Completed</button>
       </div>
+      <div class="crumb-path" id="breadcrumb"></div>
 
-      <div class="tabs" id="docTabs" style="display:none;"></div>
-      <div class="prose" id="docBody">Rendering document…</div>
-    </article>
-  </main>
+      <article class="doc-card">
+        <div class="pills" id="metaPills"></div>
+        <h1 class="doc-title" id="docTitle">{{TITLE}}</h1>
+        <div class="meta-grid" id="metaGrid"></div>
+        <div class="prose" id="docBody">Rendering document…</div>
+      </article>
 
-  <footer class="footer">
-    <span>Tayana Academy · Master HTML Template</span>
-    <span>Source: {{FILE_NAME}}</span>
-  </footer>
+      <div class="bottom-bar">
+        <div>
+          <div style="font-weight:700;font-size:13.5px;" id="bottomDocLabel">{{FILE_NAME}}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);" id="bottomDocMeta">Tayana Academy · Master HTML Document</div>
+        </div>
+        <button type="button" class="pill-done" id="completeBottomBtn" onclick="toggleCompleted()">✓ Mark Completed</button>
+      </div>
+    </main>
+
+    <!-- Right Course Content Sidebar -->
+    <aside class="course-sidebar" aria-label="Course Content">
+      <div class="cs-head">
+        <div class="cs-title">Course Content</div>
+        <div class="cs-sub" id="csProgressText">0/0 lessons completed · 0% Done</div>
+        <div class="cs-progress"><div id="csProgressBar" style="width:0%"></div></div>
+      </div>
+      <div class="cs-group-title">
+        <span id="csGroupName">{{TITLE}}</span>
+        <span style="color:var(--text-muted);font-size:11px;">▾</span>
+      </div>
+      <div id="csList"></div>
+    </aside>
+  </div>
 
   <script id="doc-payload" type="application/json">{{PAYLOAD_JSON}}</script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script>
     const PAYLOAD = JSON.parse(document.getElementById('doc-payload').textContent);
-    if (new URLSearchParams(window.location.search).get('embed') === '1') document.body.classList.add('embed');
     const DOC_KEYS = Object.keys(PAYLOAD.files || {});
     let ACTIVE_KEY = DOC_KEYS[0] || '';
 
-    function toggleTheme() {
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      document.getElementById('themeBtn').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
-      try { localStorage.setItem('ta_doc_theme', next); } catch (_) {}
-    }
-
-    (function restoreTheme() {
-      try {
-        const saved = localStorage.getItem('ta_doc_theme');
-        if (saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          document.getElementById('themeBtn').textContent = 'Light Mode';
-        }
-      } catch (_) {}
-    })();
-
-    function labelForKey(k) {
-      const map = {
-        'concept_guide.md': 'Concept Guide',
-        'requirement_document.md': 'Requirements',
-        'implementation_plan.md': 'Implementation Plan',
-        'test_plan.md': 'Test Plan',
-      };
-      return map[k] || k;
-    }
-
-    function renderMeta() {
-      const pills = document.getElementById('metaPills');
-      const items = [];
-      if (PAYLOAD.ecosystem) items.push(`<span class="pill">${esc(PAYLOAD.ecosystem)}</span>`);
-      if (PAYLOAD.mode) items.push(`<span class="pill">${esc(PAYLOAD.mode.toUpperCase())}</span>`);
-      if (PAYLOAD.topic_index) items.push(`<span class="pill">Topic ${esc(PAYLOAD.topic_index)}</span>`);
-      if (PAYLOAD.review_status === 'Approved') {
-        items.push(`<span class="pill pill-ok">✓ Reviewed &amp; Good to Go</span>`);
-      }
-      pills.innerHTML = items.join('');
-
-      const meta = [];
-      if (PAYLOAD.champion) meta.push(`<span><strong>Champion:</strong> ${esc(PAYLOAD.champion)}</span>`);
-      if (PAYLOAD.updated_at) meta.push(`<span><strong>Updated:</strong> ${esc(PAYLOAD.updated_at)}</span>`);
-      if (PAYLOAD.file_name) meta.push(`<span><strong>File:</strong> ${esc(PAYLOAD.file_name)}</span>`);
-      document.getElementById('metaGrid').innerHTML = meta.join('');
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.body.classList.add('embed');
     }
 
     function esc(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderTabs() {
-      const bar = document.getElementById('docTabs');
-      if (DOC_KEYS.length <= 1) { bar.style.display = 'none'; return; }
-      bar.style.display = 'flex';
-      bar.innerHTML = DOC_KEYS.map(k =>
-        `<button type="button" class="tab-btn ${k === ACTIVE_KEY ? 'active' : ''}" onclick="switchTab('${esc(k)}')">${esc(labelForKey(k))}</button>`
-      ).join('');
+    function labelForKey(k) {
+      const map = {
+        'concept_guide.md': 'Concept Guide',
+        'requirement_document.md': 'Requirement Document',
+        'implementation_plan.md': 'Implementation Document',
+        'test_plan.md': 'Test Cases',
+      };
+      return map[k] || k.replace(/\.md$/i, '').replace(/_/g, ' ');
     }
 
-    function switchTab(k) {
+    function doneStorageKey(id) {
+      return `ta_done:${PAYLOAD.course_id}:${id}`;
+    }
+
+    function isItemDone(id) {
+      try { return localStorage.getItem(doneStorageKey(id)) === '1'; } catch (_) { return false; }
+    }
+
+    function currentItemId() {
+      return DOC_KEYS.length > 1 ? `${PAYLOAD.file_name}::${ACTIVE_KEY}` : PAYLOAD.file_name;
+    }
+
+    function toggleCompleted() {
+      const id = currentItemId();
+      const next = !isItemDone(id);
+      try { localStorage.setItem(doneStorageKey(id), next ? '1' : '0'); } catch (_) {}
+      updateCompletedUI();
+      renderSidebar();
+    }
+
+    function updateCompletedUI() {
+      const done = isItemDone(currentItemId()) || PAYLOAD.review_status === 'Approved';
+      const label = done ? '✓ Completed' : 'Mark Completed';
+      ['completeTopBtn', 'completeBottomBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = label;
+        el.style.opacity = done ? '1' : '0.82';
+      });
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '🌙 Dark' : '☀ Light';
+      try { localStorage.setItem('ta_doc_theme', next); } catch (_) {}
+    }
+
+    (function initChrome() {
+      try {
+        if (localStorage.getItem('ta_doc_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.getElementById('themeBtn').textContent = '🌙 Dark';
+        }
+      } catch (_) {}
+      const champ = (PAYLOAD.champion || 'First Champion').trim();
+      const initials = champ.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'TA';
+      document.getElementById('topChampName').textContent = champ.split('(')[0].trim();
+      document.getElementById('topAvatar').textContent = initials;
+      document.getElementById('railAvatar').textContent = initials;
+      document.getElementById('backCourseBtn').href = `/course?id=${encodeURIComponent(PAYLOAD.course_id || '')}`;
+      document.getElementById('csGroupName').textContent = PAYLOAD.topic_index
+        ? `Topic ${PAYLOAD.topic_index} · ${PAYLOAD.ecosystem || 'Course'}`
+        : (PAYLOAD.title || 'Course Content');
+    })();
+
+    function renderMeta() {
+      const activeTitle = DOC_KEYS.length > 1 ? labelForKey(ACTIVE_KEY) : (PAYLOAD.mode === 'ho' ? 'Hands-On Pack' : 'Knowledge Universe');
+      document.getElementById('breadcrumb').innerHTML =
+        `<span>My Courses</span><span>›</span><span>${esc(PAYLOAD.title)}</span><span>›</span><strong>${esc(activeTitle)}</strong>`;
+
+      const pills = [];
+      if (PAYLOAD.ecosystem) pills.push(`<span class="pill">${esc(PAYLOAD.ecosystem)}</span>`);
+      if (PAYLOAD.mode) pills.push(`<span class="pill">${esc(PAYLOAD.mode.toUpperCase())}</span>`);
+      if (PAYLOAD.topic_index) pills.push(`<span class="pill">Topic ${esc(PAYLOAD.topic_index)}</span>`);
+      if (PAYLOAD.review_status === 'Approved') pills.push(`<span class="pill pill-ok">✓ Reviewed &amp; Good to Go</span>`);
+      document.getElementById('metaPills').innerHTML = pills.join('');
+
+      document.getElementById('docTitle').textContent = DOC_KEYS.length > 1
+        ? `${activeTitle}: ${PAYLOAD.title}`
+        : PAYLOAD.title;
+
+      const meta = [];
+      if (PAYLOAD.champion) meta.push(`<span><strong>Champion:</strong> ${esc(PAYLOAD.champion)}</span>`);
+      if (PAYLOAD.updated_at) meta.push(`<span><strong>Updated:</strong> ${esc(PAYLOAD.updated_at)}</span>`);
+      document.getElementById('metaGrid').innerHTML = meta.join('');
+
+      document.getElementById('bottomDocLabel').textContent = activeTitle;
+      document.getElementById('bottomDocMeta').textContent = `${PAYLOAD.file_name} · ${String(PAYLOAD.mode || 'ku').toUpperCase()}`;
+      updateCompletedUI();
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('csList');
+      const items = [];
+
+      // If current doc is a multi-file HO pack, list its 4 sub-documents first
+      if (DOC_KEYS.length > 1) {
+        const order = ['concept_guide.md', 'requirement_document.md', 'implementation_plan.md', 'test_plan.md']
+          .filter(k => DOC_KEYS.includes(k));
+        const rest = DOC_KEYS.filter(k => !order.includes(k));
+        for (const k of [...order, ...rest]) {
+          const itemId = `${PAYLOAD.file_name}::${k}`;
+          const done = isItemDone(itemId) || PAYLOAD.review_status === 'Approved';
+          items.push({
+            title: labelForKey(k),
+            type: 'HTML / MD Doc',
+            active: k === ACTIVE_KEY,
+            done,
+            onclick: `switchDocKey('${esc(k)}')`,
+            href: '',
+          });
+        }
+      }
+
+      // Also list all other generated docs in the same course
+      const allDocs = Array.isArray(PAYLOAD.all_docs) ? PAYLOAD.all_docs : [];
+      for (const d of allDocs) {
+        if (DOC_KEYS.length > 1 && d.file_name === PAYLOAD.file_name) continue;
+        const label = `${d.topic_index ? `Topic ${d.topic_index} · ` : ''}${String(d.mode || 'ku').toUpperCase()}`;
+        const done = Boolean(d.reviewed) || isItemDone(d.file_name);
+        items.push({
+          title: label,
+          type: d.file_name,
+          active: DOC_KEYS.length <= 1 && d.file_name === PAYLOAD.file_name,
+          done,
+          href: `/view-doc?id=${encodeURIComponent(PAYLOAD.course_id)}&file=${encodeURIComponent(d.file_name)}`,
+          onclick: '',
+        });
+      }
+
+      const doneCount = items.filter(i => i.done).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      document.getElementById('csProgressText').textContent = `${doneCount}/${items.length} lessons completed · ${pct}% Done`;
+      document.getElementById('csProgressBar').style.width = `${pct}%`;
+
+      list.innerHTML = items.map(it => {
+        const inner = `<span class="cs-check ${it.done ? 'done' : ''}">✓</span>
+          <div style="min-width:0;">
+            <div class="cs-item-title">${esc(it.title)}</div>
+            <div class="cs-item-type">${esc(it.type)}</div>
+          </div>`;
+        if (it.href) {
+          return `<a class="cs-item ${it.active ? 'active' : ''}" href="${it.href}">${inner}</a>`;
+        }
+        return `<div class="cs-item ${it.active ? 'active' : ''}" onclick="${it.onclick}">${inner}</div>`;
+      }).join('');
+    }
+
+    function switchDocKey(k) {
       ACTIVE_KEY = k;
-      renderTabs();
+      renderMeta();
+      renderSidebar();
       renderActiveDoc();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -430,7 +706,6 @@
         body.innerHTML = `<pre>${esc(md)}</pre>`;
       }
 
-      // Wrap code blocks with Copy button & upgrade Mermaid blocks
       const pres = Array.from(body.querySelectorAll('pre'));
       let mIdx = 0;
       for (const pre of pres) {
@@ -466,17 +741,6 @@
         wrap.appendChild(pre);
       }
 
-      // Build Table of Contents
-      const toc = document.getElementById('tocList');
-      const headings = Array.from(body.querySelectorAll('h2, h3'));
-      headings.forEach((h, i) => {
-        if (!h.id) h.id = `sec-${i + 1}`;
-      });
-      toc.innerHTML = headings.length
-        ? headings.map(h => `<a href="#${h.id}" class="${h.tagName.toLowerCase()}">${esc(h.textContent)}</a>`).join('')
-        : '<span style="font-size:12px;color:var(--text-muted);">No sections</span>';
-
-      // Render Mermaid diagrams if CDN loaded
       if (window.mermaid) {
         try {
           window.mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
@@ -488,7 +752,7 @@
     }
 
     renderMeta();
-    renderTabs();
+    renderSidebar();
     renderActiveDoc();
   </script>
 </body>
