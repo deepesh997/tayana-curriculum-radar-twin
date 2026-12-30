@@ -6,417 +6,353 @@
   <title>{{TITLE}} — Tayana Academy</title>
   <style>
     :root {
-      --bg: #eef2f6;
-      --sheet-bg: #ffffff;
-      --border: #d1d5db;
-      --border-soft: #e5e7eb;
-      --text: #111827;
-      --text-secondary: #374151;
-      --text-muted: #6b7280;
-      --navy: #1e3a8a;
-      --blue: #2563eb;
-      --th-bg: #e5e7eb;
-      --code-bg: #f8fafc;
-      --code-border: #cbd5e1;
-      --inline-code-bg: #f3f4f6;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --brand: #1e3a8a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --inline-code-bg: #f1f5f9;
       --inline-code-text: #991b1b;
       --ok-bg: #ecfdf5;
       --ok-border: #6ee7b7;
       --ok-text: #047857;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
     html[data-theme="dark"] {
       --bg: #0b1120;
-      --sheet-bg: #111827;
-      --border: #334155;
-      --border-soft: #1e293b;
+      --surface: #111827;
+      --border: #1e293b;
       --text: #f1f5f9;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --navy: #93c5fd;
-      --blue: #60a5fa;
-      --th-bg: #1e293b;
+      --brand: #93c5fd;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
       --code-bg: #020617;
-      --code-border: #334155;
+      --code-text: #e2e8f0;
       --inline-code-bg: #1e293b;
       --inline-code-text: #fca5a5;
       --ok-bg: #064e3b;
       --ok-border: #10b981;
       --ok-text: #a7f3d0;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
     }
-
-    /* Outer viewer bar (hidden in ?embed=1 mode for Orion LMS iframe & in print) */
-    .viewer-bar {
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--sheet-bg);
-      border-bottom: 1px solid var(--border-soft);
-      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      box-shadow: var(--shadow);
     }
-    .viewer-brand {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--navy);
+    .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--brand);
+      letter-spacing: -0.01em;
     }
-    .viewer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      height: 30px;
-      padding: 0 11px;
-      border: 1px solid var(--border);
-      background: var(--sheet-bg);
-      color: var(--text);
+    .brand-mark {
+      width: 28px;
+      height: 28px;
       border-radius: 7px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       text-decoration: none;
     }
-    .btn:hover { border-color: var(--blue); color: var(--blue); }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { color: #fff; opacity: 0.92; }
 
-    /* Centered Orion LMS document paper sheet */
-    .page-wrap {
-      max-width: 860px;
-      margin: 24px auto;
-      padding: 0 16px;
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
     }
-    body.embed .viewer-bar { display: none; }
-    body.embed .page-wrap { margin: 0 auto; padding: 0; max-width: 100%; }
-    body.embed .sheet { border-radius: 0; box-shadow: none; border-left: none; border-right: none; }
-
-    .sheet {
-      background: var(--sheet-bg);
-      border: 1px solid var(--border-soft);
+    .toc {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .toc a {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 4px 6px;
       border-radius: 6px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
-      padding: 36px 48px 44px;
+      line-height: 1.35;
+    }
+    .toc a.h3 { padding-left: 16px; font-size: 11.5px; color: var(--text-muted); }
+    .toc a:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .doc-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 34px;
+      box-shadow: var(--shadow);
       min-width: 0;
     }
-
-    /* Running top header matching Orion LMS PDF */
-    .running-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-      border-bottom: 1.5px solid var(--border);
+    .meta-banner {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
       font-size: 11px;
-      color: var(--text-muted);
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
     }
-    .running-header .brand-left strong {
-      color: var(--navy);
-      font-weight: 700;
+    .pill-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
-    .running-header .brand-left .sep {
-      margin: 0 6px;
-      color: var(--border);
-    }
-    .running-header a {
-      color: var(--text-muted);
-      text-decoration: none;
-    }
-    .running-header a:hover { color: var(--blue); }
-
-    /* Main Title + Topic Subtitle + Document Navigation */
     .doc-title {
-      margin: 0 0 10px;
-      font-size: 26px;
+      margin: 0 0 6px;
+      font-size: 24px;
       line-height: 1.25;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.015em;
+      color: var(--brand);
+      letter-spacing: -0.02em;
     }
-    .doc-subtitle {
-      margin: 0 0 18px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-soft);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--blue);
-    }
-    .doc-nav {
-      margin: 0 0 22px;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-    .doc-nav-label {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .doc-nav-links {
+    .meta-grid {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
-    .doc-nav-links button,
-    .doc-nav-links span.active-nav {
-      background: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-      font-size: 13px;
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .doc-nav-links button { color: var(--blue); text-decoration: none; }
-    .doc-nav-links button:hover { text-decoration: underline; }
-    .doc-nav-links span.active-nav { font-weight: 700; color: var(--text); cursor: default; }
-    .doc-nav-links .pipe { color: var(--border); user-select: none; }
-
-    .badge-ok {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      color: var(--ok-text);
-      margin-left: 8px;
-      vertical-align: middle;
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
-    /* Document Control table (exact Orion LMS Field | Value look) */
-    .control-section { margin: 8px 0 24px; }
-    .section-h {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      margin: 0 0 10px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 18px;
-      font-size: 12.5px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      background: var(--th-bg);
-      color: var(--text);
-      font-weight: 700;
-    }
-    .control-table th:first-child,
-    .control-table td:first-child {
-      width: 30%;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    /* Body prose styling */
-    .prose {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      overflow-wrap: anywhere;
-    }
-    .prose h1 {
-      font-size: 20px;
-      color: var(--navy);
-      margin: 24px 0 8px;
-      padding-bottom: 5px;
-      border-bottom: 1.5px solid var(--border);
-    }
-    .prose h2 {
-      font-size: 16.5px;
-      color: var(--text);
-      margin: 22px 0 8px;
-      font-weight: 700;
-    }
-    .prose h3 {
-      font-size: 14.5px;
-      color: var(--navy);
-      margin: 16px 0 6px;
-      font-weight: 700;
-    }
+    .prose { font-size: 14.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .prose h1 { font-size: 22px; color: var(--brand); margin: 22px 0 10px; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    .prose h2 { font-size: 18px; color: var(--brand); margin: 24px 0 8px; }
+    .prose h3 { font-size: 15px; color: var(--text); margin: 18px 0 6px; }
     .prose p, .prose li { margin: 6px 0; }
-    .prose a { color: var(--blue); text-decoration: none; }
-    .prose a:hover { text-decoration: underline; }
+    .prose a { color: var(--accent); }
     .prose blockquote {
-      margin: 12px 0;
+      margin: 14px 0;
       padding: 10px 14px;
-      border-left: 3.5px solid var(--blue);
-      background: #eff6ff;
-      color: #1e293b;
-      border-radius: 4px;
-    }
-    html[data-theme="dark"] .prose blockquote {
-      background: #172554;
-      color: #e2e8f0;
+      border-left: 3.5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      color: var(--text-secondary);
     }
     .prose code:not(pre code) {
       background: var(--inline-code-bg);
       color: var(--inline-code-text);
-      padding: 1px 4px;
-      border-radius: 3px;
+      padding: 1px 5px;
+      border-radius: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.9em;
     }
     .code-wrap { position: relative; margin: 12px 0; }
     .copy-btn {
       position: absolute;
-      top: 7px;
-      right: 7px;
-      height: 22px;
+      top: 8px;
+      right: 8px;
+      height: 24px;
       padding: 0 8px;
       font-size: 11px;
-      border-radius: 5px;
-      border: 1px solid var(--code-border);
-      background: var(--sheet-bg);
-      color: var(--text-secondary);
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
       cursor: pointer;
     }
-    .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
     .prose pre {
       background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-left: 3.5px solid var(--blue);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 5px;
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
       overflow-x: auto;
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.5;
       margin: 0;
     }
-    .prose table { display: block; overflow-x: auto; }
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      display: block;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    .prose th, .prose td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .prose th { background: var(--accent-soft); color: var(--brand); font-weight: 700; }
     .mermaid-box {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 14px;
       margin: 14px 0;
       overflow-x: auto;
       text-align: center;
     }
-
-    /* Running bottom footer */
-    .running-footer {
-      margin-top: 30px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .footer {
+      max-width: 1280px;
+      margin: 8px auto 28px;
+      padding: 0 24px;
+      font-size: 12px;
+      color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--text-muted);
-      gap: 12px;
       flex-wrap: wrap;
+      gap: 8px;
     }
 
-    @media (max-width: 720px) {
-      .page-wrap { margin: 0; padding: 0; }
-      .sheet { padding: 20px 18px 28px; border-radius: 0; }
-      .doc-title { font-size: 21px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 14px; }
+      .toc { position: static; max-height: 220px; }
+      .doc-shell { padding: 18px; }
     }
+    body.embed .topbar, body.embed .footer { display: none !important; }
+    body.embed .layout { max-width: 100%; padding: 12px; }
     @media print {
+      .topbar, .toc, .tabs, .copy-btn { display: none !important; }
       body { background: #fff; color: #000; }
-      .viewer-bar, .copy-btn { display: none !important; }
-      .page-wrap { max-width: 100%; margin: 0; padding: 0; }
-      .sheet { border: none; box-shadow: none; padding: 12mm 14mm; }
-      @page { size: A4; margin: 10mm; }
+      .layout { display: block; padding: 0; }
+      .doc-shell { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="viewer-bar">
-    <div class="viewer-brand">
-      <span>Tayana Academy</span>
-      <span style="color:var(--border);">|</span>
-      <span style="font-weight:500;color:var(--text-muted);">Master HTML Document</span>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TA</span>
+      <span>Tayana Academy · Master Course Document</span>
     </div>
-    <div class="viewer-actions">
+    <div class="actions">
       <button type="button" class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
       <a class="btn" href="{{DOWNLOAD_HTML_URL}}">Download .html</a>
       <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
     </div>
-  </div>
+  </header>
 
-  <div class="page-wrap">
-    <article class="sheet">
-      <header class="running-header">
-        <div class="brand-left">
-          <strong>Tayana Academy</strong>
-          <span class="sep">|</span>
-          <span>tayanaacademy.com</span>
-        </div>
-        <a href="https://tayanaacademy.com/" target="_blank" rel="noopener noreferrer">https://tayanaacademy.com/</a>
-      </header>
+  <main class="layout">
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-title">On This Page</div>
+      <div id="tocList"><span style="font-size:12px;color:var(--text-muted);">Loading sections…</span></div>
+    </aside>
 
-      <h1 class="doc-title" id="mainDocTitle">{{TITLE}}</h1>
-      <div class="doc-subtitle" id="subDocTitle"></div>
+    <article class="doc-shell">
+      <div class="meta-banner">
+        <div class="pills" id="metaPills"></div>
+        <h1 class="doc-title">{{TITLE}}</h1>
+        <div class="meta-grid" id="metaGrid"></div>
+      </div>
 
-      <nav class="doc-nav" id="docNav" aria-label="Document Navigation" style="display:none;">
-        <div class="doc-nav-label">Document Navigation</div>
-        <div class="doc-nav-links" id="docNavLinks"></div>
-      </nav>
-
-      <section class="control-section">
-        <h2 class="section-h">1. Document Control</h2>
-        <table class="control-table">
-          <thead>
-            <tr>
-              <th>Field</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody id="controlRows"></tbody>
-        </table>
-      </section>
-
+      <div class="tabs" id="docTabs" style="display:none;"></div>
       <div class="prose" id="docBody">Rendering document…</div>
-
-      <footer class="running-footer">
-        <span>All rights reserved. Tayana Academy · {{FILE_NAME}}</span>
-        <span id="footerModeLabel">Master HTML Template</span>
-      </footer>
     </article>
-  </div>
+  </main>
+
+  <footer class="footer">
+    <span>Tayana Academy · Master HTML Template</span>
+    <span>Source: {{FILE_NAME}}</span>
+  </footer>
 
   <script id="doc-payload" type="application/json">{{PAYLOAD_JSON}}</script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script>
     const PAYLOAD = JSON.parse(document.getElementById('doc-payload').textContent);
+    if (new URLSearchParams(window.location.search).get('embed') === '1') document.body.classList.add('embed');
     const DOC_KEYS = Object.keys(PAYLOAD.files || {});
-    let ACTIVE_KEY = DOC_KEYS.includes('requirement_document.md') ? 'requirement_document.md' : (DOC_KEYS[0] || '');
-
-    if (new URLSearchParams(window.location.search).get('embed') === '1') {
-      document.body.classList.add('embed');
-    }
-
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    let ACTIVE_KEY = DOC_KEYS[0] || '';
 
     function toggleTheme() {
       const root = document.documentElement;
@@ -427,7 +363,6 @@
     }
 
     (function restoreTheme() {
-      if (document.body.classList.contains('embed')) return;
       try {
         const saved = localStorage.getItem('ta_doc_theme');
         if (saved === 'dark') {
@@ -440,71 +375,52 @@
     function labelForKey(k) {
       const map = {
         'concept_guide.md': 'Concept Guide',
-        'requirement_document.md': 'Requirement Document',
-        'implementation_plan.md': 'Step-by-Step Implementation Plan',
+        'requirement_document.md': 'Requirements',
+        'implementation_plan.md': 'Implementation Plan',
         'test_plan.md': 'Test Plan',
       };
-      return map[k] || k.replace(/\.md$/i, '').replace(/_/g, ' ');
+      return map[k] || k;
     }
 
-    function renderHeaderAndControl() {
-      const docLabel = DOC_KEYS.length > 1
-        ? labelForKey(ACTIVE_KEY)
-        : (PAYLOAD.mode === 'ho' ? 'Hands-On Project Pack' : 'Knowledge Universe Module');
-      const mainTitle = DOC_KEYS.length > 1
-        ? `${docLabel}: ${PAYLOAD.title}`
-        : `${PAYLOAD.title}`;
-      const badgeHtml = PAYLOAD.review_status === 'Approved'
-        ? `<span class="badge-ok">✓ Reviewed &amp; Good to Go</span>`
-        : '';
-      document.getElementById('mainDocTitle').innerHTML = `${esc(mainTitle)}${badgeHtml}`;
-
-      const topicPart = PAYLOAD.topic_index ? `Topic ${PAYLOAD.topic_index}: ` : '';
-      document.getElementById('subDocTitle').textContent = `${topicPart}${PAYLOAD.ecosystem || 'Tayana Academy'} (${String(PAYLOAD.mode || 'ku').toUpperCase()})`;
-      document.getElementById('footerModeLabel').textContent = `${String(PAYLOAD.mode || 'ku').toUpperCase()} · Tayana Academy`;
-
-      // Document Navigation (inline pipe-separated matching Orion LMS)
-      const nav = document.getElementById('docNav');
-      const links = document.getElementById('docNavLinks');
-      if (DOC_KEYS.length > 1) {
-        const ordered = ['concept_guide.md', 'requirement_document.md', 'implementation_plan.md', 'test_plan.md']
-          .filter(k => DOC_KEYS.includes(k));
-        const rest = DOC_KEYS.filter(k => !ordered.includes(k));
-        const allKeys = [...ordered, ...rest];
-        nav.style.display = 'block';
-        links.innerHTML = allKeys.map((k, idx) => {
-          const item = k === ACTIVE_KEY
-            ? `<span class="active-nav">${esc(labelForKey(k))}</span>`
-            : `<button type="button" onclick="switchDoc('${esc(k)}')">${esc(labelForKey(k))}</button>`;
-          return idx < allKeys.length - 1 ? `${item}<span class="pipe">|</span>` : item;
-        }).join('');
-      } else {
-        nav.style.display = 'none';
+    function renderMeta() {
+      const pills = document.getElementById('metaPills');
+      const items = [];
+      if (PAYLOAD.ecosystem) items.push(`<span class="pill">${esc(PAYLOAD.ecosystem)}</span>`);
+      if (PAYLOAD.mode) items.push(`<span class="pill">${esc(PAYLOAD.mode.toUpperCase())}</span>`);
+      if (PAYLOAD.topic_index) items.push(`<span class="pill">Topic ${esc(PAYLOAD.topic_index)}</span>`);
+      if (PAYLOAD.review_status === 'Approved') {
+        items.push(`<span class="pill pill-ok">✓ Reviewed &amp; Good to Go</span>`);
       }
+      pills.innerHTML = items.join('');
 
-      // 1. Document Control table
-      const rows = [
-        ['Document Title', docLabel],
-        ['Course', PAYLOAD.title || PAYLOAD.file_name],
-        ['Ecosystem / Track', PAYLOAD.ecosystem || 'Enterprise AI'],
-        ['Target Audience', 'Learner / Trainee'],
-        ['Assigned Champion', PAYLOAD.champion || 'First Champion'],
-        ['Review Status', PAYLOAD.review_status === 'Approved' ? '✓ Reviewed & Good to Go' : 'Draft / Ready for Review'],
-        ['Last Updated', PAYLOAD.updated_at || 'Latest'],
-      ];
-      document.getElementById('controlRows').innerHTML = rows
-        .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
-        .join('');
+      const meta = [];
+      if (PAYLOAD.champion) meta.push(`<span><strong>Champion:</strong> ${esc(PAYLOAD.champion)}</span>`);
+      if (PAYLOAD.updated_at) meta.push(`<span><strong>Updated:</strong> ${esc(PAYLOAD.updated_at)}</span>`);
+      if (PAYLOAD.file_name) meta.push(`<span><strong>File:</strong> ${esc(PAYLOAD.file_name)}</span>`);
+      document.getElementById('metaGrid').innerHTML = meta.join('');
     }
 
-    function switchDoc(key) {
-      ACTIVE_KEY = key;
-      renderHeaderAndControl();
-      renderBody();
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById('docTabs');
+      if (DOC_KEYS.length <= 1) { bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      bar.innerHTML = DOC_KEYS.map(k =>
+        `<button type="button" class="tab-btn ${k === ACTIVE_KEY ? 'active' : ''}" onclick="switchTab('${esc(k)}')">${esc(labelForKey(k))}</button>`
+      ).join('');
+    }
+
+    function switchTab(k) {
+      ACTIVE_KEY = k;
+      renderTabs();
+      renderActiveDoc();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function renderBody() {
+    async function renderActiveDoc() {
       const body = document.getElementById('docBody');
       const md = (PAYLOAD.files && PAYLOAD.files[ACTIVE_KEY]) || '';
       if (window.marked && typeof window.marked.parse === 'function') {
@@ -514,6 +430,7 @@
         body.innerHTML = `<pre>${esc(md)}</pre>`;
       }
 
+      // Wrap code blocks with Copy button & upgrade Mermaid blocks
       const pres = Array.from(body.querySelectorAll('pre'));
       let mIdx = 0;
       for (const pre of pres) {
@@ -549,6 +466,17 @@
         wrap.appendChild(pre);
       }
 
+      // Build Table of Contents
+      const toc = document.getElementById('tocList');
+      const headings = Array.from(body.querySelectorAll('h2, h3'));
+      headings.forEach((h, i) => {
+        if (!h.id) h.id = `sec-${i + 1}`;
+      });
+      toc.innerHTML = headings.length
+        ? headings.map(h => `<a href="#${h.id}" class="${h.tagName.toLowerCase()}">${esc(h.textContent)}</a>`).join('')
+        : '<span style="font-size:12px;color:var(--text-muted);">No sections</span>';
+
+      // Render Mermaid diagrams if CDN loaded
       if (window.mermaid) {
         try {
           window.mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
@@ -559,8 +487,9 @@
       }
     }
 
-    renderHeaderAndControl();
-    renderBody();
+    renderMeta();
+    renderTabs();
+    renderActiveDoc();
   </script>
 </body>
 </html>
