@@ -23,9 +23,11 @@
    * `mermaid` `flowchart LR` diagram (quote node labels containing parentheses/brackets)
 
 2. **`requirement_document.md`**
-   * `### 1. Project Scope`
-   * `### 2. Functional & Non-Functional Requirements` table (`ID | Requirement | Priority | Acceptance Criteria`)
-   * `### 3. Security, Privacy & Error-Handling Gates` (never hardcode API keys; input validation; safe JSON/DB rules)
+   * `### 1. Project Overview` (concise summary of what is being built, target users, ecosystem/platform, and expected outcome)
+   * `### 2. Problem Statement` (specific business/practitioner pain point, why legacy approaches fail, and how this solution solves it)
+   * `### 3. Project Scope`
+   * `### 4. Functional & Non-Functional Requirements` table (`ID | Requirement | Priority | Acceptance Criteria`)
+   * `### 5. Security, Privacy & Error-Handling Gates` (never hardcode API keys; input validation; safe JSON/DB rules)
 
 3. **`implementation_plan.md`**
    * Strict chronological **"what to do first → next → last"** structure:

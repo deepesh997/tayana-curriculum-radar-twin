@@ -566,13 +566,24 @@ def _build_ho_gold_docs(
         f"# Project {idx}: {project_title}",
         "## Requirement Document (`requirement_document.md`)",
         "",
-        "## 1. Project Scope",
+        "## 1. Project Overview",
+        f"This project guides learners to build **{project_title}** for an enterprise **{eco}** environment as part of **{course_title}**. "
+        f"{focus} Using a closed, fictional sample dataset ({dataset_desc}), learners practice designing safe, grounded, auditable AI workflows "
+        f"that can be evaluated reliably before connecting to production systems.",
+        "",
+        "## 2. Problem Statement",
+        f"Enterprise **{eco}** teams frequently struggle with fragmented workflows, inconsistent manual checks, and ungrounded AI outputs "
+        f"when handling operational requests across records and systems. Legacy static templates fail to surface exceptions early, enforce "
+        f"read-only safety, or explain the exact data behind a recommendation. This solution addresses that gap by answering questions strictly "
+        f"from traceable records, flagging missing or unconfirmed data explicitly, and refusing unauthorized write actions.",
+        "",
+        "## 3. Project Scope",
         f"Build a **{project_title}** for an enterprise **{eco}** team. {focus} "
         f"The build runs on a built-in sample dataset held inside the solution: {dataset_desc}. "
         f"It must never modify live records. This document sets out the functional and non-functional requirements "
         f"with their acceptance criteria, then the security, privacy and guardrail gates the build must hold before it is handed over.",
         "",
-        "## 2. Functional & Non-Functional Requirements",
+        "## 4. Functional & Non-Functional Requirements",
         "",
         "| ID | Requirement | Priority | Acceptance Criteria |",
         "| :--- | :--- | :---: | :--- |",
@@ -585,7 +596,7 @@ def _build_ho_gold_docs(
         f"| REQ-07 | Build, tests and Preview | Must Have | The solution builds with a test suite covering the normal question, the refusal, an unknown id and the edge case. Testing shows runs with today's date, and Preview with Mock Data answers the five scenarios on the implementation plan. |",
         f'| REQ-08 | Scoped follow-up question | Nice to Have | "What do the next seven days look like?" is answered from the same records, filtered to that scope, with the ids listed and nothing outside the filter shown. |',
         "",
-        "## 3. Security, Privacy & Guardrails Gates",
+        "## 5. Security, Privacy & Guardrails Gates",
         "- **Read-only, always:** No request from a user, a pasted document or a test changes a record.",
         f"- **Sample data only:** Every record in the build is fictional and lives in the solution's assets folder. Nothing connects to a live {eco} system, no credentials are stored in the build, and nothing is deployed.",
         "- **Refusal comes first:** The refusal is the first line of the answer, before any helpful detail. The agent never describes a proposal as done or labels a projected value as confirmed.",
@@ -1289,7 +1300,9 @@ def generate_single_topic_pack(
     skill_sys = (
         "You are Tayana Academy's senior curriculum architect. Produce a complete, "
         "buildable Hands-On (HO) 4-document project pack strictly following the skill "
-        "and template below. Include concrete sequential copy-pasteable prompts, valid "
+        "and template below. In `requirement_document.md`, ALWAYS include `Project Overview`, "
+        "`Problem Statement`, `Project Scope`, Functional/Non-Functional Requirements table, and "
+        "Security/Error-Handling Gates. Include concrete sequential copy-pasteable prompts, valid "
         "JSON responseSchema, Mermaid flowchart, QA test matrix, troubleshooting, and "
         "100-mark rubric. Return ONLY a valid JSON object with EXACTLY these 4 keys: "
         '"concept_guide.md", "requirement_document.md", "implementation_plan.md", "test_plan.md" '

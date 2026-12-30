@@ -144,6 +144,16 @@ def review_topic_doc(
             checks.append(_check("ho_qa", "QA Test Matrix & Rubric", "fail", 0, 15, "Missing QA Test Matrix and Marking Criteria.", "Add structured QA tests, troubleshooting fixes, and rubric to `test_plan.md`."))
 
         req_md = files.get("requirement_document.md", "")
+        has_overview = bool(re.search(r"project\s*overview", req_md, re.I))
+        has_problem = bool(re.search(r"problem\s*statement", req_md, re.I))
+        if has_overview and has_problem:
+            checks.append(_check("ho_req_intro", "Project Overview & Problem Statement", "pass", 10, 10, "Both Project Overview and Problem Statement are documented in `requirement_document.md`."))
+        elif has_overview or has_problem:
+            missing_part = "Problem Statement" if has_overview else "Project Overview"
+            checks.append(_check("ho_req_intro", "Project Overview & Problem Statement", "warn", 5, 10, f"Missing `{missing_part}` in `requirement_document.md`.", f"Add a concise `{missing_part}` section before Project Scope."))
+        else:
+            checks.append(_check("ho_req_intro", "Project Overview & Problem Statement", "warn", 0, 10, "Missing both `Project Overview` and `Problem Statement` in `requirement_document.md`.", "Add `## 1. Project Overview` and `## 2. Problem Statement` before Project Scope."))
+
         has_sec = bool(re.search(r"security|privacy|error[\s\-]*handling|api\s*key", req_md, re.I))
         checks.append(_check(
             "ho_security", "Security & Error-Handling Gates",

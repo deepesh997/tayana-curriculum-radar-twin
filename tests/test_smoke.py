@@ -248,7 +248,7 @@ class RadarTwinSmokeTests(unittest.TestCase):
 
         good_ho = {
             "concept_guide.md": "# Project 1\n## Core Concepts\nOverview.\n```mermaid\nflowchart LR\n  A[\"User\"] --> B[\"Agent\"]\n```\n" + ("word " * 250),
-            "requirement_document.md": "### Security & Error-Handling Gates\nNever hardcode API keys.\n" + ("req " * 200),
+            "requirement_document.md": "## 1. Project Overview\nBuild overview.\n## 2. Problem Statement\nPain point solved.\n### Security & Error-Handling Gates\nNever hardcode API keys.\n" + ("req " * 200),
             "implementation_plan.md": "### Step 0: Prerequisites\n### Phase 1: Build\n```text\nprompt\n```\n" + ("step " * 250),
             "test_plan.md": "### QA Test Matrix\n### Marking Criteria (100 Marks)\nPassing: >= 75\n" + ("test " * 200),
         }
